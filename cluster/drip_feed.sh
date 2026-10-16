@@ -24,6 +24,14 @@ LOG="$ROOT/cluster/drip.log"
 INTERVAL="${INTERVAL:-600}"
 MAX_QUEUED="${MAX_QUEUED:-25}"
 
+# The ledger below records FULL PATHS and is matched with `grep -Fxq`, so this
+# must stay in step with where the slides actually live. When the slides moved
+# from /scratch to /project the existing 261 entries stopped matching and the
+# next tick would have resubmitted the entire cohort; `cluster/.dripped` was
+# rewritten to the new prefix at the same time. If you move the slides again,
+# rewrite the ledger too -- or the drip feed silently reprocesses everything.
+REMOTE_SLIDES="${REMOTE_SLIDES:-/project/def-wangd123/davidg25/slides}"
+
 touch "$SEEN"
 log() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 
@@ -40,7 +48,7 @@ while :; do
     # bash 3.2 (macOS default) has no mapfile
     READY=()
     while IFS= read -r L; do [ -n "$L" ] && READY+=("$L"); done < <(
-        ssh fir 'find /scratch/davidg25/slides -name "*.svs" -not -name ".*" 2>/dev/null | sort')
+        ssh fir "find '$REMOTE_SLIDES' -name '*.svs' -not -name '.*' 2>/dev/null | sort")
     QUEUED=$(ssh fir 'squeue -u davidg25 -h -o "%i" 2>/dev/null | wc -l' | tr -d ' ')
 
     NEW=0

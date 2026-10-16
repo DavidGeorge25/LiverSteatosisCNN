@@ -21,6 +21,7 @@ from ...core.io import SlideOutputs
 from ...core.slide import SLIDE_EXTENSIONS, Slide, find_slides
 from ...core.tiling import Tile, count_candidate_tiles, iter_tiles
 from ...core.tissue import TissueMask, detect_tissue
+from ...core.zonation import ZoneTally, qc_overlay, tally_tile, zone_map
 from ...core.viz import grid, label_panel, save_rgb
 from .viz import tile_qc_figure
 
@@ -121,6 +122,16 @@ def run_slide(cfg: Config, verbose_tiles: int = 20, detail: bool = True) -> dict
 
         um2_px = slide.um2_per_pixel(cfg.tiling.level)
 
+        # ---- zonation (optional) ----
+        zmap, zagg = None, ZoneTally()
+        if cfg.zonation.enabled:
+            t0 = time.time()
+            zmap = zone_map(slide, tissue, cfg.zonation)
+            print(f"zones:  {zmap.note} [{time.time()-t0:.1f}s]")
+            out.write_table([vars(v) for v in zmap.vessels], FEATURE, "vessels")
+            out.write_qc(qc_overlay(slide, zmap, cfg.qc.thumbnail_max_dim),
+                         FEATURE, "zonation")
+
         rows: list[dict[str, Any]] = []
         macro_areas: list[np.ndarray] = []
         micro_areas: list[np.ndarray] = []
@@ -141,9 +152,14 @@ def run_slide(cfg: Config, verbose_tiles: int = 20, detail: bool = True) -> dict
         for i, tile in enumerate(iter_tiles(slide, tissue, cfg.tiling, limit=cfg.limit)):
             rgb = tile.read(slide, cfg.tiling.level)
             tmask = tissue.tile_mask(tile.x, tile.y, tile.size, tile.size)
-            res = detect_fat(rgb, tmask, cfg.fat, um2_px)
+            # `tile.own` is None unless tiling.own_centre is set, so this is a
+            # no-op for every existing run and the only wiring the flag needs.
+            res = detect_fat(rgb, tmask, cfg.fat, um2_px, own=tile.own)
 
             rows.append(_tile_row(tile, res))
+            if zmap is not None:
+                zagg += tally_tile(zmap, tile.x, tile.y, tile.size, tmask,
+                                   res.droplets, um2_px, own=tile.own)
             macro_areas.append(res.areas(MACRO))
             micro_areas.append(res.areas(MICRO))
             border_area_total += res.border_area_um2
@@ -218,6 +234,16 @@ def run_slide(cfg: Config, verbose_tiles: int = 20, detail: bool = True) -> dict
             ),
             "seconds": elapsed,
         }
+        if zmap is not None:
+            summary.update(
+                portal_n=zmap.count("portal"),
+                central_n=zmap.count("central"),
+                lobule_length_um=zmap.lobule_length_um,
+                zoned_two_sided=zmap.two_sided_share,
+                zoned_one_sided=zmap.one_sided_share,
+                zonation_note=zmap.note,
+                **zagg.summary((MACRO, MICRO)),
+            )
 
         # ---- contact sheet ----
         if sheet_panels:
@@ -412,6 +438,15 @@ def _print_summary(
           f"{s['macro_area_mm2']+s['micro_area_mm2']:>12.4f}"
           f"{s['total_fat_fraction']*100:>14.2f}%")
     print()
+    if "zonation_note" in s:
+        print(f"  zonation: {s['zonation_note']}")
+        print(f"  {'':<12}{'zone1':>10}{'zone2':>10}{'zone3':>10}{'z3/z1':>8}")
+        print(f"  {'macro %':<12}" + "".join(
+            f"{s[f'macro_zone{k}_fraction']*100:>10.2f}" for k in (1, 2, 3))
+            + f"{s['macro_z3_over_z1']:>8.2f}")
+        print("  macro % along the axis, portal -> central: " + " ".join(
+            f"{s[f'macro_axis{k}']*100:.1f}" for k in range(10)))
+        print()
     print(f"  microvesicular in exported labels: "
           f"{'YES' if cfg.fat.include_microvesicular else 'NO (measured, not labeled)'}")
     print()

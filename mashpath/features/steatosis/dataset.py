@@ -30,7 +30,7 @@ import pandas as pd
 from ...config import MashConfig as Config
 from .ensemble import EnsembleMember, consensus, default_ensemble
 from ...core.slide import Slide
-from ...core.tiling import iter_tiles
+from ...core.tiling import iter_tiles, reject_ownership
 from ...core.tissue import detect_tissue
 from ...core.viz import save_rgb
 
@@ -117,6 +117,7 @@ def estimate_slide_fat(
     """Rough slide-level fat fraction from a few tiles, for stratifying splits."""
     slide = Slide(str(slide_path), cfg.slide)
     try:
+        reject_ownership(cfg, "the training-dataset export")
         tissue = detect_tissue(slide, cfg.tissue)
         tiles = list(iter_tiles(slide, tissue, cfg.tiling))
         if not tiles:
@@ -161,6 +162,7 @@ def export_slide(
     slide = Slide(str(slide_path), cfg.slide)
     rows: list[dict] = []
     try:
+        reject_ownership(cfg, "the training-dataset export")
         tissue = detect_tissue(slide, cfg.tissue)
         tiles = list(iter_tiles(slide, tissue, cfg.tiling))
         if not tiles:
@@ -410,11 +412,21 @@ def export_one(slide_path: str | Path, cfg: Config, out_dir: str | Path,
 
 
 def finalize_flat_dataset(out_dir: str | Path, cfg: Config | None = None,
-                          negative_below: float = 0.01) -> pd.DataFrame:
+                          negative_below: float = 0.01,
+                          expect_slides: Iterable[str] | None = None) -> pd.DataFrame:
     """Concatenate the fragments an array run left, and write the manifest.
 
     Deliberately separate from the export so it can be rerun after a failed
     task is resubmitted, without re-exporting the 250 slides that worked.
+
+    `expect_slides` is the slide list the array was given. Pass it. Without it
+    this function cannot tell a complete export from one missing four animals,
+    because a failed array task leaves no fragment and nothing else downstream
+    ever looks for one -- the manifest is simply smaller, the folds train on
+    less, and every number afterwards is quietly computed over a cohort short
+    the slides whose tasks happened to hit a bad node. Array tasks DO fail
+    here: on 2026-09-18 a Lustre stat fault killed several of them two seconds
+    in.
     """
     out_dir = Path(out_dir)
     parts = sorted((out_dir / "manifest_parts").glob("*.csv"))
@@ -427,6 +439,25 @@ def finalize_flat_dataset(out_dir: str | Path, cfg: Config | None = None,
             f"{dupes} duplicate tile id(s) across fragments -- a slide was "
             f"exported by more than one task. Fix the slide list before "
             f"training; duplicate rows weight that animal double.")
+
+    if expect_slides is not None:
+        want = {Path(str(s)).stem for s in expect_slides}
+        have = set(df["slide"].astype(str))
+        missing = sorted(want - have)
+        if missing:
+            raise ValueError(
+                f"{len(missing)} of {len(want)} slides produced no manifest "
+                f"fragment, so this export is INCOMPLETE:\n  "
+                + "\n  ".join(missing[:20])
+                + (f"\n  ... and {len(missing) - 20} more" if len(missing) > 20 else "")
+                + "\n\nResubmit those array tasks and rerun finalize. Writing "
+                  "the manifest now would produce a dataset silently short "
+                  "those animals, and nothing downstream would notice.")
+        extra = sorted(have - want)
+        if extra:
+            print(f"note: {len(extra)} slide(s) in the fragments were not in the "
+                  f"expected list: {extra[:5]}", flush=True)
+
     df = _assign_cohort(df, negative_below)
     df.to_csv(out_dir / "manifest.csv", index=False)
     (out_dir / "provenance.json").write_text(json.dumps({

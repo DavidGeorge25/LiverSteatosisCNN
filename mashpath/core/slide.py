@@ -24,6 +24,7 @@ still look plausible.
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -287,7 +288,12 @@ class Slide:
 
     def __init__(self, path: str | Path, cfg: SlideConfig | None = None):
         self.path = Path(path)
-        if not self.path.exists():
+        # Retried, and the distinction matters: `_stat_retrying` raises OSError
+        # for a filesystem fault and returns False only for a file that really
+        # is not there. Conflating the two would turn a Lustre hiccup into
+        # "FileNotFoundError", which reads like a bad path and sends whoever
+        # hits it looking in the wrong place.
+        if not _stat_retrying(self.path):
             raise FileNotFoundError(self.path)
         self.cfg = cfg or SlideConfig()
         self._backend = self._open_backend()
@@ -463,6 +469,42 @@ def open_slide(path: str | Path, cfg: SlideConfig | None = None) -> Slide:
     return Slide(path, cfg)
 
 
+def _stat_retrying(p: Path, want_file: bool = False,
+                   attempts: int = 5, delay: float = 2.0) -> bool:
+    """Stat `p`, retried past a transient filesystem fault.
+
+    Lustre on Fir intermittently fails a plain stat with
+
+        BrokenPipeError: [Errno 108] Cannot send after transport endpoint
+        shutdown
+
+    and the same path stats fine seconds later. Unhandled it kills whatever
+    touched it, two to three seconds in and before any real work has started.
+    Observed on 2026-09-18 in three separate places: four surveys died in
+    `find_slides` during directory enumeration, all four on the same 1.36 GB
+    file, and dataset-export array tasks died in `Slide.__init__`.
+
+    Retried and then RAISED, never swallowed. Returning False for an
+    unstattable path would drop that slide from the cohort silently, and a
+    cohort quietly short one animal is a far worse outcome than a job that
+    stops and names the file it could not read. `FileNotFoundError` is
+    reserved for a path that genuinely is not there.
+    """
+    last: OSError | None = None
+    for i in range(attempts):
+        try:
+            return p.is_file() if want_file else p.exists()
+        except OSError as exc:
+            last = exc
+            if i + 1 < attempts:
+                time.sleep(delay * (i + 1))
+    raise OSError(
+        f"could not stat {p} after {attempts} attempts ({last}). This is a "
+        f"filesystem fault, not a missing file; nothing is being skipped, "
+        f"because a cohort silently short one animal is worse than a stop."
+    ) from last
+
+
 def find_slides(folder: str | Path, pattern: str = "*") -> list[Path]:
     """Whole-slide files in `folder`, sorted naturally by name."""
     folder = Path(folder)
@@ -470,8 +512,9 @@ def find_slides(folder: str | Path, pattern: str = "*") -> list[Path]:
         raise NotADirectoryError(folder)
     found = [
         p for p in sorted(folder.glob(pattern))
-        if p.is_file() and p.suffix.lower() in SLIDE_EXTENSIONS
-        and not p.name.startswith(".")
+        if not p.name.startswith(".")
+        and p.suffix.lower() in SLIDE_EXTENSIONS
+        and _stat_retrying(p, want_file=True)
     ]
 
     def key(p: Path):

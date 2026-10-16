@@ -1,0 +1,221 @@
+{
+  "tile_size": 512,
+  "tiles": [
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-33_HE_92.svs",
+      "cohort": "CCl4",
+      "x": 4096,
+      "y": 22528,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-33_HE_92.svs",
+      "cohort": "CCl4",
+      "x": 4096,
+      "y": 23552,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-33_HE_92.svs",
+      "cohort": "CCl4",
+      "x": 18944,
+      "y": 11776,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-33_HE_92.svs",
+      "cohort": "CCl4",
+      "x": 8704,
+      "y": 25088,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-10_HE_79.svs",
+      "cohort": "CCl4",
+      "x": 19456,
+      "y": 15360,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-10_HE_79.svs",
+      "cohort": "CCl4",
+      "x": 18944,
+      "y": 15360,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-10_HE_79.svs",
+      "cohort": "CCl4",
+      "x": 10240,
+      "y": 6144,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-10_HE_79.svs",
+      "cohort": "CCl4",
+      "x": 22016,
+      "y": 11264,
+      "property": "most_blood",
+      "why": "a blood-filled vessel in the tile: the case the erythrocyte rule exists for, and the case where it could eat real droplets instead"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-10_HE_79.svs",
+      "cohort": "CCl4",
+      "x": 7680,
+      "y": 11264,
+      "property": "most_blood",
+      "why": "a blood-filled vessel in the tile: the case the erythrocyte rule exists for, and the case where it could eat real droplets instead"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-1_HE_70.svs",
+      "cohort": "CCl4",
+      "x": 24064,
+      "y": 6656,
+      "property": "biggest_lumen",
+      "why": "contains the largest white object on the slide -- a vein or portal lumen, and the round bays around its wall"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-1_HE_70.svs",
+      "cohort": "CCl4",
+      "x": 15872,
+      "y": 15872,
+      "property": "biggest_lumen",
+      "why": "contains the largest white object on the slide -- a vein or portal lumen, and the round bays around its wall"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-19_HE_103.svs",
+      "cohort": "CCl4",
+      "x": 12288,
+      "y": 26624,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/2026-04-20_CCl4_HE/R26-122-19_HE_103.svs",
+      "cohort": "CCl4",
+      "x": 8192,
+      "y": 19456,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-1.svs",
+      "cohort": "MASH",
+      "x": 12800,
+      "y": 4096,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-1.svs",
+      "cohort": "MASH",
+      "x": 7168,
+      "y": 11264,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-1.svs",
+      "cohort": "MASH",
+      "x": 18944,
+      "y": 28672,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-1.svs",
+      "cohort": "MASH",
+      "x": 15360,
+      "y": 24576,
+      "property": "most_blood",
+      "why": "a blood-filled vessel in the tile: the case the erythrocyte rule exists for, and the case where it could eat real droplets instead"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-1.svs",
+      "cohort": "MASH",
+      "x": 29184,
+      "y": 31744,
+      "property": "most_blood",
+      "why": "a blood-filled vessel in the tile: the case the erythrocyte rule exists for, and the case where it could eat real droplets instead"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-34.svs",
+      "cohort": "MASH",
+      "x": 27136,
+      "y": 13312,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-34.svs",
+      "cohort": "MASH",
+      "x": 38912,
+      "y": 18944,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-34.svs",
+      "cohort": "MASH",
+      "x": 28160,
+      "y": 16896,
+      "property": "most_fat",
+      "why": "highest accepted fat fraction -- on CCl4 every pixel of it is a false positive, on MASH it is the signal"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-34.svs",
+      "cohort": "MASH",
+      "x": 26624,
+      "y": 21504,
+      "property": "biggest_lumen",
+      "why": "contains the largest white object on the slide -- a vein or portal lumen, and the round bays around its wall"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-34.svs",
+      "cohort": "MASH",
+      "x": 33280,
+      "y": 7680,
+      "property": "biggest_lumen",
+      "why": "contains the largest white object on the slide -- a vein or portal lumen, and the round bays around its wall"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-10.svs",
+      "cohort": "MASH",
+      "x": 9216,
+      "y": 17920,
+      "property": "most_rejected",
+      "why": "most area thrown away by the shape filters: confluent droplets, which is where signal is lost rather than false positives removed"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-10.svs",
+      "cohort": "MASH",
+      "x": 11776,
+      "y": 11264,
+      "property": "most_rejected",
+      "why": "most area thrown away by the shape filters: confluent droplets, which is where signal is lost rather than false positives removed"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-10.svs",
+      "cohort": "MASH",
+      "x": 30720,
+      "y": 3584,
+      "property": "least_tissue",
+      "why": "lowest tissue fraction: the tissue-edge gap, where the coarse mask and the detector disagree"
+    },
+    {
+      "slide": "data/R25-264_MASH_HE/R25-264-10.svs",
+      "cohort": "MASH",
+      "x": 25088,
+      "y": 2048,
+      "property": "least_tissue",
+      "why": "lowest tissue fraction: the tissue-edge gap, where the coarse mask and the detector disagree"
+    }
+  ]
+}

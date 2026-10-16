@@ -60,6 +60,7 @@ class Library:
         # outlives the job, and the next session would fail to open its own
         # slides for reasons nothing on screen would explain.
         self.slide_dir = Path(slide_dir) if slide_dir else None
+        self._slide_idx: dict[str, Path] | None = None
         self._slides: dict[str, Slide] = {}
         self._masks: dict[str, MaskTileSource] = {}
         self._sources: dict[str, SlideTileSource] = {}
@@ -83,12 +84,46 @@ class Library:
             raise KeyError(name)
         return json.loads(p.read_text())
 
+    def _slide_index(self) -> dict[str, Path]:
+        """Filename -> path, for every slide under `slide_dir`, built once.
+
+        The flat `slide_dir / name` probe below only works when the slides sit
+        directly in the override directory, which is true for $SLURM_TMPDIR
+        staging but not for the cohort on /project, where they are filed by
+        batch (`slides/2025-08-25HE/R25-264-22.svs`). Without this fallback,
+        `--slide-dir /project/.../slides` matches nothing and silently returns
+        the recorded path instead -- so the override appears to be accepted and
+        changes nothing, which is the most confusing way for it to fail.
+
+        Built lazily and once: a recursive walk per tile request would put a
+        filesystem scan in the viewer's hot path.
+        """
+        if self._slide_idx is None:
+            idx: dict[str, Path] = {}
+            if self.slide_dir:
+                for ext in ("*.svs", "*.tif", "*.ndpi"):
+                    for p in self.slide_dir.rglob(ext):
+                        # First match wins, and rglob order is not defined, so
+                        # a duplicated basename resolves arbitrarily. The cohort
+                        # has exactly one (R26-122-1_HE_70.svs, at both the
+                        # slides root and under 2026-04-20_CCl4_HE) and the two
+                        # are byte-identical, so the choice is immaterial today.
+                        # If a future duplicate is NOT identical this silently
+                        # picks one -- check with `find -name '*.svs' -printf
+                        # '%f\n' | sort | uniq -d` before assuming it cannot.
+                        idx.setdefault(p.name, p)
+            self._slide_idx = idx
+        return self._slide_idx
+
     def slide_path(self, name: str) -> Path:
         recorded = Path(self.meta(name)["slide_path"])
         if self.slide_dir:
             staged = self.slide_dir / recorded.name
             if staged.exists():
                 return staged
+            found = self._slide_index().get(recorded.name)
+            if found is not None:
+                return found
         return recorded
 
     def slide(self, name: str) -> Slide:
@@ -367,7 +402,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--slide-dir", default=None,
                    help="look for slides here by filename, overriding the path "
                         "in meta.json -- point it at $SLURM_TMPDIR when the "
-                        "slides have been staged to node-local disk")
+                        "slides have been staged to node-local disk, or at "
+                        "$MASHPATH_SLIDES for artifacts precomputed before the "
+                        "slides moved to /project. Searched recursively, so a "
+                        "batch-subdirectory layout works.")
     a = p.parse_args(argv)
     serve(a.root, a.checkpoint, a.port, a.host, a.slide_dir)
     return 0

@@ -646,6 +646,149 @@ def test_section_order_spreads_every_batch_through_the_run():
         assert top < 0.2, f"prefix {n} is {100 * top:.0f}% one batch"
 
 
+# ---------------------------------------------------------------------------
+# Tile ownership (tiling.own_centre)
+#
+# These pin a failure that CANNOT be caught by looking at the output. If the
+# owned boxes leave a gap, the outer rim of every section belongs to no tile
+# and vanishes from the measurement -- but it takes numerator and denominator
+# with it, so the fat fraction over what remains looks entirely normal. There
+# is no number to notice. Only an assertion on the geometry catches it.
+# ---------------------------------------------------------------------------
+
+def test_owned_boxes_partition_the_axis_with_no_gap_or_overlap():
+    from mashpath.core.tiling import grid_origins, owned_box
+    for extent in (40000, 39_999, 5_000, 1_024):
+        for stride in (512, 256, 128):
+            o = grid_origins(extent, TILE, stride)
+            if not o:
+                continue
+            boxes = [owned_box(x, o[0], o[-1], TILE, stride) for x in o]
+            assert boxes[0][0] == 0, (
+                f"extent {extent} stride {stride}: the first {boxes[0][0]} px "
+                f"of the axis belong to no tile -- the section's rim is "
+                f"dropped and the fat fraction will not show it")
+            assert boxes[-1][1] == o[-1] + TILE, (
+                f"extent {extent} stride {stride}: right margin dropped")
+            for (a_lo, a_hi), (b_lo, b_hi) in zip(boxes, boxes[1:]):
+                assert a_hi == b_lo, (
+                    f"extent {extent} stride {stride}: "
+                    f"{'gap' if a_hi < b_lo else 'overlap'} between "
+                    f"[{a_lo},{a_hi}) and [{b_lo},{b_hi})")
+
+
+def test_ownership_is_a_no_op_at_stride_equal_to_tile_size():
+    """The box is the whole tile, so a stride-512 run must be unchanged."""
+    from mashpath.core.tiling import grid_origins, owned_box
+    o = grid_origins(40000, TILE, TILE)
+    for x in o:
+        assert owned_box(x, o[0], o[-1], TILE, TILE) == (x, x + TILE)
+
+
+def test_owned_component_cannot_reach_its_own_tile_border():
+    """Why ownership fixes clipping as well as double counting.
+
+    The inset is (size-stride)/2, so a component whose centroid is owned sits
+    at least that far from the tile edge and cannot touch it unless it is
+    wider than 2*inset. At 512/256 that is 256 px = 127 um, far above
+    `max_area_um2` (2000 um2, 50 um across).
+    """
+    size, stride = TILE, 256
+    inset = (size - stride) // 2
+    max_droplet_px = 2 * (2000.0 / np.pi) ** 0.5 / 0.5  # 50 um at ~0.5 um/px
+    assert max_droplet_px < 2 * inset, (
+        f"a {max_droplet_px:.0f} px droplet can span the {2*inset} px inset, "
+        f"so ownership would stop guaranteeing whole components")
+
+
+def test_ownership_flag_defaults_off_and_reaches_the_tile():
+    """Off by default -- it changes the exported label -- and wired through."""
+    from dataclasses import replace
+    from mashpath.core.config import TilingConfig
+    from mashpath.core.tiling import Tile
+    assert TilingConfig().own_centre is False
+    assert Tile(x=0, y=0, size=TILE, tissue_fraction=1.0).own is None
+    cfg = replace(TilingConfig(), stride=256, own_centre=True)
+    assert cfg.own_centre and cfg.stride == 256
+
+
+def test_every_detection_entry_point_either_honours_ownership_or_refuses_it():
+    """The gap this closes: a flag obeyed in one entry point and ignored in
+    three is worse than no flag, because the ones that obey make it look wired.
+
+    Each module that runs detection over `iter_tiles` must either pass
+    `own=...` (a measurement path) or call `reject_ownership` (a path that
+    emits per-tile masks, where an owned box would punch holes in the label).
+    Silence is the failure. This test is structural on purpose: it fails for a
+    module added next year by someone who never read LIMITATIONS §8.
+
+    The rule keys on `iter_tiles`, not on the detection call: the decision
+    belongs wherever tiles are ENUMERATED, because that is where ownership is
+    knowable. A leaf that is handed one tile's pixels -- `ensemble.consensus`
+    is the case that made this precise -- has no tiling config and no say; its
+    caller decides. Testing every detection call instead would demand a
+    rubber-stamp from functions with nothing to stamp.
+    """
+    import re
+    root = ROOT / "mashpath" / "features" / "steatosis"
+    calls = re.compile(r"\b(?:detect_fat|extract_components)\s*\(")
+    offenders = []
+    for path in sorted(root.glob("*.py")):
+        if path.name == "detect.py":       # defines them
+            continue
+        src = path.read_text()
+        if not (calls.search(src) and "iter_tiles(" in src):
+            continue
+        honours = "own=" in src
+        refuses = "reject_ownership" in src
+        if not (honours or refuses):
+            offenders.append(path.name)
+    assert not offenders, (
+        f"{offenders} run detection but neither pass own= nor call "
+        f"reject_ownership, so tiling.own_centre would be silently ignored "
+        f"there. Decide which kind of path each is: measurement honours "
+        f"ownership, mask-emitting refuses it.")
+
+
+def test_ownership_without_overlap_warns_instead_of_doing_nothing():
+    """A flag that silently does nothing is the same trap as one silently
+    ignored -- the run completes, the numbers look plausible, and nothing says
+    the setting had no effect. At stride == tile_size the owned box is the
+    whole tile, so `own_centre` is inert and must say so.
+    """
+    import warnings
+    from dataclasses import replace
+    from mashpath.core.config import TilingConfig
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        replace(TilingConfig(), own_centre=True)            # stride 512: inert
+        replace(TilingConfig(), stride=256, own_centre=True)  # meaningful
+        TilingConfig()                                        # flag off
+    msgs = [str(x.message) for x in caught]
+    assert len(msgs) == 1, f"expected exactly one warning, got {msgs}"
+    assert "own_centre" in msgs[0] and "stride" in msgs[0], msgs[0]
+
+
+def test_mask_emitting_paths_refuse_ownership_loudly():
+    from dataclasses import replace
+    from mashpath.core.config import TilingConfig
+    from mashpath.core.tiling import reject_ownership
+
+    class _Cfg:
+        def __init__(self, tiling):
+            self.tiling = tiling
+
+    reject_ownership(_Cfg(TilingConfig()), "x")          # off: no-op
+    on = _Cfg(replace(TilingConfig(), stride=256, own_centre=True))
+    try:
+        reject_ownership(on, "the training-dataset export")
+    except ValueError as exc:
+        assert "own_centre" in str(exc) and "mask" in str(exc), str(exc)
+    else:
+        raise AssertionError("own_centre must not be silently ignored by a "
+                             "mask-emitting path")
+
+
 def main() -> int:
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
     failed = 0

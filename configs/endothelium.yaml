@@ -1,0 +1,6 @@
+# Reject droplet-sized white regions lined by >= 3 nuclei: endothelium, i.e. a
+# vessel or sinusoid, not a droplet. Layer last.
+# Evidence: docs/STEATOSIS_PSEUDOLABEL_AUDIT.md, iteration 3.
+fat:
+  reject_wall_nuclei: 3
+  wall_nucleus_um: 4.0

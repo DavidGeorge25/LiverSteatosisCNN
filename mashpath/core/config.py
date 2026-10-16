@@ -13,6 +13,7 @@ feature's thresholds in another. A single combined file still works unchanged.
 from __future__ import annotations
 
 import dataclasses
+import warnings
 from dataclasses import dataclass, field, fields, is_dataclass
 from pathlib import Path
 from typing import Any
@@ -93,6 +94,38 @@ class TilingConfig:
     level: int = 0
     min_tissue_fraction: float = 0.5
     save_tiles: bool = True
+
+    # Give each tile only the central `stride x stride` box and count a
+    # component solely where its CENTROID falls. Meaningless at stride ==
+    # tile_size (the box is then the whole tile) and intended for stride <
+    # tile_size, where it is what makes overlapping tiles work at all:
+    # `iter_tiles` alone emits overlaps that nothing deduplicates, so stride
+    # 256 scores every interior pixel four times and leaves clipped droplets
+    # just as clipped. See LIMITATIONS.md §8.
+    #
+    # OFF by default because it changes the exported label. Measured on 14
+    # MASH + 37 CCl4 at stride 256: MASH +4.1%, CCl4 floor -20.8%, mean ratio
+    # 55.0 -> 72.5, border-touching accepted components 12% -> 0%, slide
+    # ranking rho 0.9956. Costs 4x the tiles for the same tissue.
+    own_centre: bool = False
+
+    def __post_init__(self) -> None:
+        # At stride == tile_size the owned box IS the whole tile, so the flag
+        # is a no-op. Silently doing nothing is the same class of trap as the
+        # silently-ignored flag that `reject_ownership` exists to prevent:
+        # someone sets it, the run completes, the numbers look plausible, and
+        # nothing indicates the setting had no effect. Warn rather than raise,
+        # because a sweep that varies stride across a config with the flag on
+        # is legitimate and passes through this case on its way.
+        if self.own_centre and self.stride >= self.tile_size:
+            warnings.warn(
+                f"tiling.own_centre is set but stride ({self.stride}) is not "
+                f"smaller than tile_size ({self.tile_size}), so each tile owns "
+                f"all of itself and the flag does nothing. It exists to make "
+                f"OVERLAPPING tiles count each object once; set stride < "
+                f"tile_size (e.g. {self.tile_size // 2}) or clear the flag.",
+                stacklevel=2,
+            )
 
 
 @dataclass

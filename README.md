@@ -227,6 +227,30 @@ lumen is exactly the question this A/B cannot answer, because both cohorts are
 scored by the same detector that is under test. **40 annotated tiles would
 settle it in an afternoon** — see [LIMITATIONS.md](LIMITATIONS.md) §1.
 
+**Reopened 2026-09-18, and the ratio no longer holds** —
+[docs/STEATOSIS_VESSELS.md](docs/STEATOSIS_VESSELS.md) §4. The diagnosis above
+named the mechanism exactly: vessel and sinusoidal lumens cut into rounder
+pieces that then pass `max_eccentricity`. `configs/vessel.yaml` and
+`configs/hepatocyte_cap.yaml` reject those directly — on red cells inside the
+component, on membership of a white object too large to be a droplet, and on a
+size cap argued from how much a hepatocyte can hold. With them on, re-measured
+on the same 37 CCl4 and 14 MASH slides:
+
+| watershed depth | MASH macro | CCl4 macro | CCl4 worst |
+| --- | ---: | ---: | ---: |
+| off (vessel + cap only) | 9.26% (−1.1%) | **0.130% (−21.4%)** | 0.342% (+0.0%) |
+| 1.5 µm | 10.55% (+12.6%) | 0.175% (+5.6%) | 0.433% (+26.6%) |
+| 2.0 µm | 10.29% (+9.9%) | 0.163% (−1.2%) | 0.415% (+21.4%) |
+| 4.0 µm | 9.70% (+3.6%) | 0.145% (−12.0%) | 0.360% (+5.4%) |
+| 5.0 µm | 9.58% (+2.3%) | **0.144% (−13.1%)** | 0.356% (+4.2%) |
+
+The floor no longer rises four times faster than the signal; at depth 2.0 the
+mean floor is *below* baseline while nearly 10% of droplet area comes back.
+**It is still off by default**, because the worst CCl4 slide rises at every
+depth — and because that slide, `R26-122-33_HE_92`, is the one whose tiles read
+by eye as genuine focal steatosis ([LIMITATIONS.md](LIMITATIONS.md) §3). The
+40 annotated tiles still settle it; so, more cheaply, would the diet key.
+
 ## Results — 14 MASH slides, full runs, `configs/tuned.yaml` rev 2
 
 42,335 tiles, 2,722 mm² of tissue, 585 s wall clock at `--workers 5`.

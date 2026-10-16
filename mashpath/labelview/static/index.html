@@ -1,0 +1,378 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pseudo-labels — what the detector decided, tile by tile</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  color-scheme:light;
+  --surface-0:#f4f4f2; --surface-1:#fcfcfb; --surface-2:#eeeeea; --surface-3:#e6e6e0;
+  --line:#dcdcd6; --line-2:#c9c9c1;
+  --ink:#0b0b0b; --ink-2:#52514e; --ink-3:#7c7b76;
+  --accent:#2a78d6;
+  --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px -14px rgba(0,0,0,.2);
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --surface-0:#121211; --surface-1:#1a1a19; --surface-2:#232321; --surface-3:#2c2c29;
+    --line:#35352f; --line-2:#45453d;
+    --ink:#fff; --ink-2:#c3c2b7; --ink-3:#8e8d84;
+    --accent:#5b9df0;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -14px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --surface-0:#121211; --surface-1:#1a1a19; --surface-2:#232321; --surface-3:#2c2c29;
+  --line:#35352f; --line-2:#45453d;
+  --ink:#fff; --ink-2:#c3c2b7; --ink-3:#8e8d84;
+  --accent:#5b9df0;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --surface-0:#f4f4f2; --surface-1:#fcfcfb; --surface-2:#eeeeea; --surface-3:#e6e6e0;
+  --line:#dcdcd6; --line-2:#c9c9c1;
+  --ink:#0b0b0b; --ink-2:#52514e; --ink-3:#7c7b76;
+  --accent:#2a78d6;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  display:flex;flex-direction:column;background:var(--surface-0);color:var(--ink);
+  font:14px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+header{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;
+  background:var(--surface-1);border-bottom:1px solid var(--line);
+}
+header h1{font-size:14px;font-weight:660;margin:0;letter-spacing:-.01em}
+header .sub{color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+select,button{
+  font:inherit;color:var(--ink);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:7px;padding:5px 10px;
+}
+button{cursor:pointer}
+button:hover{border-color:var(--ink-3)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+main{flex:1;display:flex;min-height:0}
+#stage{
+  flex:1;min-width:0;display:flex;align-items:center;justify-content:center;
+  padding:18px;background:var(--surface-2);overflow:auto;
+}
+/* The layer stack. Every layer is the same size and pixel-aligned with the
+   H&E beneath it, so stacking them is just position:absolute — no canvas. */
+#frame{position:relative;line-height:0;box-shadow:var(--shadow);border-radius:4px;overflow:hidden}
+#frame img{display:block;width:100%;height:auto}
+#frame .lay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  transition:opacity .12s ease}
+/* nearest-neighbour: these are masks, and a smoothed mask edge is a lie about
+   where the boundary was */
+#frame .lay{image-rendering:pixelated}
+
+aside{
+  width:340px;flex:none;overflow-y:auto;padding:14px;background:var(--surface-1);
+  border-left:1px solid var(--line);
+}
+@media (max-width:920px){
+  main{flex-direction:column}
+  aside{width:auto;border-left:none;border-top:1px solid var(--line)}
+}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:10px;
+  padding:12px;margin-bottom:12px}
+.card h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--ink-3);margin:0 0 9px;font-weight:660}
+
+.lyr{
+  display:flex;align-items:center;gap:9px;width:100%;margin-bottom:6px;
+  padding:8px 10px;border-radius:9px;font-weight:560;text-align:left;
+  border:1px solid var(--line);background:var(--surface-2);cursor:pointer;
+}
+.lyr .dot{width:11px;height:11px;border-radius:3px;flex:none;opacity:.22}
+.lyr[aria-pressed="true"] .dot{opacity:1}
+.lyr[aria-pressed="true"]{border-color:var(--ink-3)}
+.lyr .n{margin-left:auto;font-size:11.5px;color:var(--ink-3);font-weight:450;
+  font-variant-numeric:tabular-nums}
+.lyr:disabled{opacity:.42;cursor:default}
+.hint{font-size:11.5px;color:var(--ink-3);line-height:1.45;margin:2px 0 12px 2px}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:6px}
+
+.row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;
+  font-variant-numeric:tabular-nums}
+.row span:first-child{color:var(--ink-2)}
+.row span:last-child{font-weight:560}
+.row.total{border-top:1px solid var(--line);margin-top:5px;padding-top:6px}
+.row.total span:first-child{color:var(--ink)}
+.row.sub{padding-top:0}
+.row.sub span{color:var(--ink-3);font-size:11.5px}
+.note{font-size:11.5px;color:var(--ink-3);line-height:1.45;margin-top:9px}
+.warn{font-size:11.5px;line-height:1.45;color:var(--ink-2);
+  border-left:2px solid var(--line-2);padding-left:9px;margin-top:9px}
+
+/* filmstrip */
+#strip{
+  flex:none;display:flex;gap:8px;overflow-x:auto;padding:10px 16px;
+  background:var(--surface-1);border-top:1px solid var(--line);
+}
+#strip button{
+  flex:none;padding:0;border-radius:7px;overflow:hidden;line-height:0;
+  border:2px solid transparent;background:none;position:relative;
+}
+#strip button img{width:74px;height:74px;object-fit:cover;display:block}
+#strip button[aria-current="true"]{border-color:var(--accent)}
+#strip button .tag{
+  position:absolute;left:0;bottom:0;right:0;font-size:9.5px;line-height:1.5;
+  background:rgba(0,0,0,.62);color:#fff;font-variant-numeric:tabular-nums;
+  text-align:center;letter-spacing:.02em;
+}
+</style>
+
+<header>
+  <h1>Pseudo-labels, tile by tile</h1>
+  <select id="pickSlide"></select>
+  <span class="sub" id="loc"></span>
+  <button id="prev" title="Previous tile">←</button>
+  <button id="next" title="Next tile">→</button>
+  <button id="theme" style="margin-left:auto" title="Light / dark">◐</button>
+</header>
+
+<main>
+  <div id="stage"><div id="frame"></div></div>
+  <aside>
+    <div class="card">
+      <h2>Layers</h2>
+      <div id="layers"></div>
+      <div class="hint">Press <b>1</b>–<b>9</b> to toggle · <b>space</b> hides
+        everything while held · <b>←</b>/<b>→</b> changes tile ·
+        <b>s</b> toggles the shape-rejection layers, <b>v</b> the vascular ones</div>
+      <label class="note" for="op">Opacity</label>
+      <input type="range" id="op" min="10" max="100" value="70" aria-label="Layer opacity">
+    </div>
+
+    <div class="card">
+      <h2>This tile</h2>
+      <div id="stats"></div>
+    </div>
+
+    <div class="card">
+      <h2>Detector settings</h2>
+      <div id="cfg"></div>
+      <div class="warn" id="cfgWarn"></div>
+      <div class="note" id="prov"></div>
+    </div>
+  </aside>
+</main>
+
+<div id="strip"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+
+//: Every tile image goes through here. Served normally it is the identity, so
+//: the gallery stays a directory of real files. `publish.py` defines
+//: `window.ASSETS` as path -> data URI to produce a single shareable page, and
+//: routing all three <img> sites through one resolver is what lets that be a
+//: prepended object rather than a second copy of the viewer.
+const ASSET = p => (window.ASSETS && window.ASSETS[p]) || p;
+let DATA = null, TILES = [], LAYERS = [], idx = 0;
+const on = {};          // key -> bool
+let peeking = false;
+
+//: Layers the manifest groups under the shape rules. Read from the data rather
+//: than hard-coded, so adding or renaming a gate in export.py needs no edit here.
+const groupKeys = g => LAYERS.filter(L => L.group === g).map(L => L.key);
+const shapeKeys = () => groupKeys('shape');
+
+const applyTheme = t => document.documentElement.setAttribute('data-theme', t);
+const saved = localStorage.getItem('lvtheme');
+if (saved) applyTheme(saved);
+$('#theme').onclick = () => {
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const now = document.documentElement.getAttribute('data-theme') || (dark ? 'dark' : 'light');
+  const next = now === 'dark' ? 'light' : 'dark';
+  applyTheme(next); localStorage.setItem('lvtheme', next);
+};
+
+function buildLayerButtons() {
+  const box = $('#layers');
+  box.innerHTML = '';
+  LAYERS.forEach((L, i) => {
+    const b = document.createElement('button');
+    b.className = 'lyr';
+    b.dataset.key = L.key;
+    b.innerHTML =
+      `<span class="dot" style="background:rgb(${L.rgb.join(',')})"></span>` +
+      `<span>${L.label}</span><span class="n" data-n></span>`;
+    b.title = L.note || '';
+    b.onclick = () => { on[L.key] = !on[L.key]; render(); };
+    box.appendChild(b);
+  });
+}
+
+function render() {
+  const t = TILES[idx];
+  if (!t) return;
+
+  // --- image stack ---
+  const frame = $('#frame');
+  frame.innerHTML = `<img src="${ASSET(`tiles/${t.id}.jpg`)}" alt="H&amp;E tile ${t.id}" width="${t.size}">`;
+  const o = $('#op').value / 100;
+  LAYERS.forEach(L => {
+    if (!t.layers.includes(L.key)) return;
+    const img = document.createElement('img');
+    img.className = 'lay';
+    img.src = ASSET(`tiles/${t.id}.${L.key}.png`);
+    img.alt = '';
+    img.style.opacity = (!peeking && on[L.key]) ? o : 0;
+    frame.appendChild(img);
+  });
+
+  // --- layer buttons: count + availability ---
+  document.querySelectorAll('.lyr').forEach(b => {
+    const k = b.dataset.key;
+    const has = t.layers.includes(k);
+    b.disabled = !has;
+    b.setAttribute('aria-pressed', String(has && !!on[k]));
+    b.querySelector('[data-n]').textContent =
+      t.counts[k] ? `${t.counts[k]}` : (has ? '' : '0');
+  });
+
+  // --- header + stats ---
+  $('#loc').textContent =
+    `${t.slide} · x${t.x} y${t.y} · ${t.size}px · tile ${idx + 1}/${TILES.length}`;
+  const row = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
+  // Splitting the old single grey layer into three gates would otherwise cost
+  // the one number that prompted the split -- how much tissue the shape rules
+  // discard in total -- so it is recomputed here rather than lost.
+  const tot = keys => [
+    keys.reduce((a, k) => a + (t.counts[k] || 0), 0),
+    keys.reduce((a, k) => a + (t.area_pct[k] || 0), 0)];
+  const [shapeN, shapePct] = tot(shapeKeys());
+  const [vesN, vesPct] = tot(groupKeys('vessel'));
+  const totalRow = (label, n, pct, cls) => n
+    ? `<div class="row ${cls}"><span>${label}</span>` +
+      `<span>${n} · ${pct.toFixed(2)}%</span></div>` : '';
+  // The lumen figure is the point of splitting the vessel layer: the amber
+  // total counts three mechanisms, and only this part is what vessel.yaml
+  // itself rejected. Shown as a sub-line of the vascular total so the two
+  // can never be read as the same number again.
+  const ld = t.lumen_decisive || {n: 0, pct: 0};
+  $('#stats').innerHTML =
+    row('Fat area', `${t.fat_pct.toFixed(2)}% of tissue`) +
+    row('Tissue in tile', `${(100 * t.tissue_fraction).toFixed(0)}%`) +
+    LAYERS.filter(L => t.counts[L.key])
+      .map(L => row(L.label, `${t.counts[L.key]} · ${t.area_pct[L.key].toFixed(2)}%`))
+      .join('') +
+    totalRow('Vascular, all evidence', vesN, vesPct, 'total') +
+    (vesN ? `<div class="row sub"><span>— of which the lumen rules rejected` +
+            `</span><span>${ld.n} · ${ld.pct.toFixed(2)}%</span></div>` : '') +
+    totalRow('Shape-rejected, all gates', shapeN, shapePct, 'total');
+
+  // --- filmstrip ---
+  document.querySelectorAll('#strip button').forEach((b, i) =>
+    b.setAttribute('aria-current', String(i === idx)));
+  const cur = document.querySelectorAll('#strip button')[idx];
+  if (cur) cur.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'smooth'});
+}
+
+function buildStrip() {
+  const strip = $('#strip');
+  strip.innerHTML = '';
+  TILES.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.innerHTML = `<img src="${ASSET(`tiles/${t.id}.jpg`)}" alt="" loading="lazy">` +
+                  `<span class="tag">${t.fat_pct.toFixed(1)}%</span>`;
+    b.onclick = () => { idx = i; render(); };
+    strip.appendChild(b);
+  });
+}
+
+function applySlideFilter() {
+  const want = $('#pickSlide').value;
+  TILES = want === '*' ? DATA.tiles : DATA.tiles.filter(t => t.slide === want);
+  idx = 0;
+  buildStrip();
+  render();
+}
+
+const step = d => { idx = (idx + d + TILES.length) % TILES.length; render(); };
+$('#prev').onclick = () => step(-1);
+$('#next').onclick = () => step(1);
+$('#op').oninput = render;
+
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  else if (e.code === 'Space') {
+    // Hold to compare against the bare H&E. Holding beats a toggle here:
+    // the eye finds a changed region by flicker, not by memory.
+    e.preventDefault();
+    if (!peeking) { peeking = true; render(); }
+  } else if (/^[1-9]$/.test(e.key)) {
+    const L = LAYERS[+e.key - 1];
+    if (L) { on[L.key] = !on[L.key]; render(); }
+  } else if (e.key === 'v' || e.key === 'V') {
+    const keys = groupKeys('vessel');
+    const next = !keys.every(k => on[k]);
+    keys.forEach(k => on[k] = next);
+    render();
+  } else if (e.key === 's' || e.key === 'S') {
+    // The three shape gates are usually looked at as one thing -- "how much is
+    // the shape filter throwing away here" -- and only split apart once that
+    // number surprises you. One key for the common case.
+    const keys = shapeKeys();
+    const next = !keys.every(k => on[k]);
+    keys.forEach(k => on[k] = next);
+    render();
+  }
+});
+addEventListener('keyup', e => {
+  if (e.code === 'Space' && peeking) { peeking = false; render(); }
+});
+
+fetch('tiles.json').then(r => r.json()).then(d => {
+  DATA = d;
+  LAYERS = d.layers;
+  LAYERS.forEach(L => on[L.key] = !!L.on);
+  buildLayerButtons();
+
+  const sel = $('#pickSlide');
+  const slides = [...new Set(d.tiles.map(t => t.slide))];
+  const all = document.createElement('option');
+  all.value = '*'; all.textContent = `All slides (${d.tiles.length} tiles)`;
+  sel.appendChild(all);
+  slides.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s; o.textContent = `${s} (${d.tiles.filter(t => t.slide === s).length})`;
+    sel.appendChild(o);
+  });
+  sel.onchange = applySlideFilter;
+
+  const c = d.config;
+  const row = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
+  $('#cfg').innerHTML =
+    row('White threshold', `grey ≥ ${c.white_threshold}`) +
+    row('Area band', `${c.min_area_um2}–${c.max_area_um2} µm²`) +
+    row('Circularity', `≥ ${c.circularity_min}`) +
+    row('Solidity', `≥ ${c.solidity_min}`) +
+    row('Max eccentricity', `${c.max_eccentricity}`) +
+    row('Split touching', c.watershed ? 'on' : 'off') +
+    row('Vessel rules', c.vessel_rules_on ? 'on' : 'off');
+  // Provenance, not decoration: this page gets shared, and a tile gallery
+  // read as a random sample is read as a cohort estimate. It is not one --
+  // `_stratified` spreads tiles across the fat range and reserves slots for
+  // the highest-vessel tiles, so the extremes are over-represented by design.
+  $('#prov').textContent =
+    `${d.tiles.length} tiles, stratified across the fat range with up to 3 `
+    + `high-vessel tiles reserved per slide — deliberately not a random `
+    + `sample. Read it for mechanism; quote the 14-MASH/37-CCl4 survey for `
+    + `numbers.`;
+  $('#cfgWarn').textContent = c.vessel_rules_on
+    ? 'Vessel and lumen rejection is active, so the amber layer shows real decisions.'
+    : 'Vessel rules are OFF in this config, so the amber layer is empty. '
+      + 'Re-export with --config configs/vessel.yaml to see them.';
+
+  applySlideFilter();
+});
+</script>

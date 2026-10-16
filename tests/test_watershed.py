@@ -139,5 +139,51 @@ def main() -> int:
     return 1 if failed else 0
 
 
+def test_split_kept_only_when_every_piece_is_round():
+    # A round lobe fused to a long ragged channel: what a vessel bay looks
+    # like. Free watershed splits it and the round lobe would pass as a
+    # droplet; with require_all_round the region stays whole.
+    import numpy as np
+    from mashpath.features.steatosis.config import FatConfig
+    from mashpath.features.steatosis.detect import split_touching
+    um2 = 0.4953 ** 2
+    m = np.zeros((120, 260), bool)
+    yy, xx = np.mgrid[0:120, 0:260]
+    m |= (yy - 60) ** 2 + (xx - 50) ** 2 <= 22 ** 2   # round lobe
+    m[54:66, 70:150] = True                            # narrow neck
+    m[30:90, 150:255] = True                           # wide, square far end
+    strict = FatConfig(watershed=True, min_area_um2=40.0, watershed_require_all_round=True)
+    free = FatConfig(watershed=True, min_area_um2=40.0)
+    _, n_free = split_touching(m, free, um2)
+    lab, n_strict = split_touching(m, strict, um2)
+    assert n_free >= 1, n_free
+    assert n_strict == 0 and lab.max() == 1, (n_strict, lab.max())
+
+
+def test_fused_pair_still_splits_under_require_all_round():
+    from mashpath.features.steatosis.config import FatConfig
+    from mashpath.features.steatosis.detect import split_touching
+    strict = FatConfig(watershed=True, min_area_um2=40.0, watershed_min_depth_um=1.5,
+                       watershed_require_all_round=True)
+    img = _disc((60, 100), 35, 30, 14) | _disc((60, 100), 63, 30, 14)
+    _, n = split_touching(img, strict, UM2)
+    assert n == 1, n
+
+
+def test_halved_ellipse_is_not_a_fused_pair():
+    # A smooth 3:1 ellipse has no waist. If the watershed cuts it, it cuts at
+    # full width, and the neck rule must keep it whole.
+    import numpy as np
+    from mashpath.features.steatosis.config import FatConfig
+    from mashpath.features.steatosis.detect import _neck_ratio
+    yy, xx = np.mgrid[0:80, 0:200]
+    ell = ((xx - 100) / 60.0) ** 2 + ((yy - 40) / 20.0) ** 2 <= 1
+    ws = np.where(ell, np.where(xx < 100, 1, 2), 0)
+    assert _neck_ratio(ws, ell, [1, 2]) > 0.7
+    pair = _disc((60, 100), 35, 30, 14) | _disc((60, 100), 63, 30, 14)
+    ws2 = np.where(pair, np.where(np.mgrid[0:60, 0:100][1] < 49, 1, 2), 0)
+    assert _neck_ratio(ws2, pair, [1, 2]) < 0.7, _neck_ratio(ws2, pair, [1, 2])
+
+
 if __name__ == "__main__":
     sys.exit(main())

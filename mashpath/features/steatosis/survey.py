@@ -32,10 +32,11 @@ import pandas as pd
 
 from ...config import MashConfig as Config
 from .config import FatConfig
-from .detect import Tally, extract_components, tally
+from .detect import MACRO, MICRO, Tally, build_result, extract_components, tally
 from ...core.slide import Slide
 from ...core.tiling import Tile
 from ...core.tissue import TissueMask, detect_tissue
+from ...core.zonation import ZoneTally, tally_tile, zone_map
 
 
 def _slide_seed(name: str, base: int) -> int:
@@ -100,10 +101,23 @@ def survey_slide(
 
         um2_px = slide.um2_per_pixel(cfg.tiling.level)
         agg = Tally()
+        # Zonation needs droplet centroids, which `tally` does not keep, so
+        # only a zoned survey pays for `build_result`. The counts are the
+        # same either way -- `tally` mirrors `build_result` by construction.
+        zmap = zone_map(slide, tissue, cfg.zonation) if cfg.zonation.enabled else None
+        zagg = ZoneTally()
         for tile in tiles:
             rgb = tile.read(slide, cfg.tiling.level)
             tmask = tissue.tile_mask(tile.x, tile.y, tile.size, tile.size)
-            agg += tally(extract_components(rgb, tmask, cfg.fat, um2_px), cfg.fat)
+            # Survey is a MEASUREMENT path, so it honours tiling.own_centre;
+            # `tile.own` is None unless the flag is set. See dataset.py and
+            # annotate.py, which refuse it -- they emit masks, not estimates.
+            cset = extract_components(rgb, tmask, cfg.fat, um2_px, own=tile.own)
+            agg += tally(cset, cfg.fat)
+            if zmap is not None:
+                res = build_result(cset, cfg.fat)
+                zagg += tally_tile(zmap, tile.x, tile.y, tile.size, tmask,
+                                   res.droplets, um2_px, own=tile.own)
 
         row.update(
             tissue_mm2=tissue.area_mm2,
@@ -128,6 +142,17 @@ def survey_slide(
             ),
             seconds=time.time() - t0,
         )
+        if zmap is not None:
+            row.update(
+                portal_n=zmap.count("portal"),
+                central_n=zmap.count("central"),
+                lobule_length_um=zmap.lobule_length_um,
+                zoned_two_sided=zmap.two_sided_share,
+                zoned_one_sided=zmap.one_sided_share,
+                zonation_note=zmap.note,
+                **zagg.summary((MACRO, MICRO)),
+            )
+            row["seconds"] = time.time() - t0
         return row
     except Exception as exc:  # one bad slide must not kill the cohort
         row["error"] = f"{type(exc).__name__}: {exc}"
@@ -194,7 +219,8 @@ def sweep_slide(
             tmask = tissue.tile_mask(tile.x, tile.y, tile.size, tile.size)
             for w in whites:
                 cset = extract_components(
-                    rgb, tmask, replace(cfg.fat, white_threshold=w), um2_px
+                    rgb, tmask, replace(cfg.fat, white_threshold=w), um2_px,
+                    own=tile.own,
                 )
                 for key in cells:
                     if key[0] == w:

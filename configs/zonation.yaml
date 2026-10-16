@@ -1,0 +1,23 @@
+# Lobular zonation. Layer LAST, over a complete config:
+#
+#   --config configs/tuned.yaml --config configs/vessel.yaml --config configs/zonation.yaml
+#
+# An overlay for the same reason vessel.yaml is one: it ADDS per-zone columns
+# to the survey and the full run and changes none of the existing ones, so
+# every A/B is adding or removing one file. Method and caveats:
+# mashpath/core/zonation.py and docs/STEATOSIS_ZONATION.md.
+#
+# WHAT IT DOES. Finds vessel lumens at level 1, calls each portal or central
+# from the nuclear density of its collar relative to the parenchyma around the
+# same vessel, and places every tissue point on the porto-central axis.
+# Zone 1 periportal, 2 midzonal, 3 centrilobular. Nothing in it reads fat.
+#
+# WHAT TO WATCH. A few percent of vessel calls are still not vessels (giant
+# droplets, holes in blood), and those are called central, which inflates zone
+# 3 -- so a z3_over_z1 above 1 on one slide needs its vessel gallery looked at
+# before it is quoted. Portal/central swaps pull every contrast towards 1. Lung
+# (all of 2025-07-09 Evelyn) produces hundreds of false "veins"; zonation on
+# that batch is meaningless until the lung is masked (LIMITATIONS.md §15).
+
+zonation:
+  enabled: true

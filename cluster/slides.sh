@@ -6,7 +6,7 @@
 # mid-run, and array task 7 would then process a different slide on a resubmit
 # than it did the first time. The list is the record of what a run covered.
 set -euo pipefail
-SLIDES="${MASHPATH_SLIDES:-/scratch/$USER/slides}"
+SLIDES="${MASHPATH_SLIDES:-/project/def-wangd123/$USER/slides}"
 OUT="${1:-$SLIDES/slide_list.txt}"
 find "$SLIDES" -name '*.svs' -o -name '*.tif' -o -name '*.ndpi' \
   | sort > "$OUT"

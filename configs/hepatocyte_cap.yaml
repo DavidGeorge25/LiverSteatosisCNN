@@ -1,0 +1,42 @@
+# A size cap argued from what a hepatocyte can hold. Layer LAST:
+#
+#   --config configs/tuned.yaml --config configs/hepatocyte_cap.yaml
+#
+# WHY THE SHIPPED CAP IS TOO LOOSE. `max_area_um2: 2000` admits a clear space
+# 50 um across. Macrovesicular steatosis is INTRACELLULAR -- one droplet
+# inside one hepatocyte, pushing the nucleus to the rim -- and a hepatocyte is
+# 20-30 um across, distended by a large droplet to perhaps 40. A round clear
+# space 50 um wide is therefore not a droplet on anatomical grounds, whatever
+# its circularity says. It is a vein lumen cut near its narrowest, and a visual
+# audit of the fat-free cohort found exactly that: one component, 46 x 55 um,
+# sitting alone in otherwise unremarkable tissue, worth 2.45% of its tile.
+#
+# WHAT THE MEASUREMENT SAYS. Accepted components, 14 MASH slides against 37
+# fat-free CCl4 slides, 40 tiles each. The upper tails separate cleanly:
+#
+#            50th    90th    99th    99.9th percentile
+#   MASH      124     433     960     1518   um^2
+#   CCl4       57     246    1545     1808
+#
+# MASH's 99th percentile is 960 um^2 -- 35 um, a droplet in a distended
+# hepatocyte. CCl4's is 1545 um^2 -- 44 um, larger than the cell that would
+# have to contain it. The trade at each candidate cap, area-weighted:
+#
+#   cap um2   diam um   MASH area lost   CCl4 area removed   ratio
+#      1200      39.1            2.98%              27.90%   9.4:1
+#      1500      43.7            1.12%              14.87%  13.3:1
+#      1800      47.9            0.11%               2.57%  22.6:1
+#
+# 1500 is the conservative end of that range and still well above any
+# plausible hepatocyte, so it rejects on anatomy rather than on tuning. 1200
+# buys roughly twice as much and costs roughly three times as much; it is the
+# one to try if the floor still matters more than the last 3% of signal.
+#
+# WHAT TO WATCH. This is a whole-component decision, so unlike moving
+# `white_threshold` it does not erode the boundary of any droplet it keeps --
+# but it does discard whole objects, and on the severe slides some of those
+# will be confluent droplets that merged before they were measured
+# (LIMITATIONS.md §7). Check the severe end of the MASH cohort, not the mean.
+
+fat:
+  max_area_um2: 1500.0

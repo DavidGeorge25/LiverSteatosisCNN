@@ -28,7 +28,7 @@ import pandas as pd
 from ...config import MashConfig as Config
 from .detect import MACRO, MICRO, detect_fat
 from ...core.slide import Slide
-from ...core.tiling import Tile, iter_tiles
+from ...core.tiling import Tile, iter_tiles, reject_ownership
 from ...core.tissue import detect_tissue
 from ...core.viz import outline_mask, save_rgb
 
@@ -49,6 +49,7 @@ def scan_candidates(
     """Score a random subset of a slide's tiles so they can be stratified."""
     slide = Slide(str(slide_path), cfg.slide)
     try:
+        reject_ownership(cfg, "the annotation package")
         tissue = detect_tissue(slide, cfg.tissue)
         all_tiles = list(iter_tiles(slide, tissue, cfg.tiling))
         if not all_tiles:
@@ -140,6 +141,7 @@ def export_package(
     for path, cands in by_slide.items():
         slide = Slide(path, cfg.slide)
         try:
+            reject_ownership(cfg, "the annotation package")
             tissue = detect_tissue(slide, cfg.tissue)
             um2 = slide.um2_per_pixel(cfg.tiling.level)
             for c in cands:

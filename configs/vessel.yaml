@@ -1,0 +1,62 @@
+# Vessel and lumen rejection. Layer LAST, over a complete config:
+#
+#   --config configs/tuned.yaml --config configs/vessel.yaml
+#
+# An overlay rather than a change to tuned.yaml, for the same reason
+# watershed.yaml is one: every A/B is then a matter of adding or removing one
+# file on the command line, and the baseline cannot drift underneath the
+# comparison.
+#
+# WHAT IT DOES. The shape filters ask "could this white region be a droplet".
+# Circularity, solidity and eccentricity answer that well for the elongated
+# lumens they were tuned against, and badly for two cases that a visual audit
+# put at the top of the false-positive list on the fat-free cohort:
+#
+#   * a vein or portal vessel cut near its narrowest, which is round;
+#   * a bay on a vessel wall that the opening pinches into something round.
+#
+# Neither is reachable by shape, because neither has the wrong shape. These
+# rules ask a different question -- is there positive evidence that this is a
+# space -- and answer it three ways: red cells inside it, attachment to a white
+# object too large to be a droplet, and flooding into one when the white
+# threshold is relaxed.
+#
+# WHAT IT COSTS. Measured per component and weighted by AREA, since area is the
+# reported quantity, over 37 CCl4 slides (fat-free, so everything found there is
+# a false positive) against 14 MASH slides, 40 tiles each:
+#
+#   rule                    false-positive area removed   signal cost
+#   erythrocyte fraction     10.5%                         0.1%
+#   fused to a lumen          0.5%                         0.0%
+#   floods into a lumen       0.7%                         0.0%
+#
+# WHAT TO WATCH. The CCl4 floor must fall and the R22-354 chow/NASH separation
+# must not, and both have to hold on staining runs these thresholds were not
+# chosen on -- LIMITATIONS.md §11 is about exactly this class of failure. The
+# erythrocyte test is the one at risk there, since it reads colour; it is
+# written as differences between channels rather than absolute levels for that
+# reason, but "written to be robust" is a hypothesis and the nine-batch survey
+# is the test of it.
+
+# WHAT `erythrocyte_fraction` IS NOT. It is the mean of the erythrocyte mask
+# over a component's own pixels, and the component is a WHITE object -- red
+# cells are not white, so they are not in it. What it measures is the plasma
+# threading between erythrocytes, not the erythrocytes. A clean central vein
+# reads 0.00% because it is washed clear of blood; a vein visibly packed with
+# red cells reads 0.64% against 9.70% of tissue in vessel area (R25-264-1
+# x19968 y31744). The rule is a sound rejection TRIGGER -- a few red pixels
+# inside the white region is enough -- and cannot measure how much space a
+# vessel occupies. Do not read the table below as "this rule finds vessels";
+# read it as "this rule refuses components that have blood in them". The
+# distinction is what makes the denominator correction unavailable:
+# LIMITATIONS.md §14.
+
+fat:
+  # 0.005 rather than 0: at exactly 0 the rule also fires on the occasional
+  # single red pixel at a droplet's rim, and that is where its whole signal
+  # cost comes from -- 1.1% at 0, 0.1% here, for most of the same benefit.
+  reject_erythrocyte_fraction: 0.005
+  lumen_min_area_um2: 3000.0
+  reject_fused_to_lumen: true
+  reject_flooding_to_lumen: true
+  flood_drop_gray: 30

@@ -12,7 +12,7 @@ set -uo pipefail
 WATCH="${1:-$(pwd)}"
 LOG="$(cd "$(dirname "$0")/.." && pwd)/cluster/ingest.log"
 STAGE="$(cd "$(dirname "$0")/.." && pwd)/incoming"
-REMOTE_SLIDES="/scratch/davidg25/slides"
+REMOTE_SLIDES="/project/def-wangd123/davidg25/slides"
 
 log() { echo "[$(date '+%H:%M:%S')] $*" | tee -a "$LOG"; }
 

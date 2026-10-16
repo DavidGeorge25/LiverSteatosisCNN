@@ -64,9 +64,35 @@ class UNetConfig:
     confidence_weighting: bool = True
     augment: str = "strong"          # none | mild | strong
     stain_normalize: str = "none"    # none | macenko | reinhard
-    # Pixels below this confidence contribute nothing. 0 keeps every pixel and
-    # lets the weight do the work; raising it is a harder, more explicit claim
-    # about which pseudo-label pixels are worth learning.
+
+    # HOW THE CONFIDENCE MAP BECOMES THE **BCE** WEIGHT. The map stores the
+    # fraction of ensemble members that voted FAT, so it runs 0 (every member
+    # said background) to 1 (every member said fat). Certainty is U-shaped in
+    # it -- both ends are unanimous -- and the middle is the contested region
+    # the weighting exists to discount.
+    #
+    #   "certainty"      max(c, 1-c), in [0.5, 1]. A pixel nine members agreed
+    #                    about weighs 1 whichever way they agreed; a pixel five
+    #                    argued over weighs 0.5. This is what §5 of
+    #                    STEATOSIS_TRAINING.md describes.
+    #   "vote_fraction"  c itself. What the first eight folds were trained
+    #                    with, kept so those runs reproduce exactly. It sets
+    #                    the weight of every unanimously-background pixel to
+    #                    ZERO, and `weighted_bce` reduces as sum(bce*w)/sum(w),
+    #                    so such a pixel enters neither the numerator nor the
+    #                    normaliser. 93.5% of an average tile is in that state.
+    #
+    # This setting reaches the BCE only. The soft-Dice term always takes the
+    # raw vote fraction, because it is a positive-class overlap statistic and
+    # certainty is the wrong weight for it -- see `make_loss`, which carries
+    # the measurement showing what happens when it is not.
+    weight_mode: str = "certainty"   # certainty | vote_fraction
+
+    # Weight floor, applied after `weight_mode`. Pixels below it contribute
+    # nothing. 0 keeps every pixel and lets the weight do the work; raising it
+    # is a harder, more explicit claim about which pseudo-label pixels are
+    # worth learning. Under "certainty" the weight never falls below 0.5, so a
+    # floor above that discards the contested band outright.
     confidence_floor: float = 0.0
     # Slides held out of the fit, from the TRAINING batches, for early stopping
     # and checkpoint selection. See `_dev_split`.
@@ -185,9 +211,51 @@ def make_loss(cfg: "UNetConfig"):
     well behaved everywhere and merely has the wrong minimum. Together, BCE
     supplies the stable early signal and Dice supplies the reason not to
     settle for nothing.
+
+    THE TWO TERMS TAKE DIFFERENT WEIGHTS, and that is the substantive part.
+    `sample_weight` arrives as the ensemble's FAT vote fraction, 0 when every
+    member called a pixel background and 1 when every member called it fat.
+
+      BCE gets CERTAINTY, max(w, 1-w). It is a symmetric, per-pixel
+      classification loss, so a pixel nine members agreed about should weigh
+      the same whichever way they agreed. Feeding it the vote fraction instead
+      sets the weight of every unanimously-background pixel to zero, and since
+      the reduction is sum(bce*w)/sum(w) such a pixel then contributes to
+      neither the numerator nor the normaliser. Measured on dataset_v2: 93.5%
+      of an average tile sits at w == 0, and painting 3,600 px of invented fat
+      across it moved the loss by exactly 0.0. Every vessel lumen the ensemble
+      rejected is in that set, which is where the student was seen inventing
+      fat while its loss stayed silent.
+
+      DICE KEEPS THE VOTE FRACTION. It is not symmetric: numerator and
+      denominator are both sums over the positive class, so "how much does
+      this pixel count as fat" is the right weight for it and certainty is
+      not. Handing it certainty breaks it outright -- `sum(w*p)` stops being
+      the model's probability mass over the few thousand voted pixels and
+      becomes its mass over all 262,144 pixels of the tile. On a tile whose
+      label is empty, and 67% of the negative ones are, the numerator is 0 and
+      the term saturates: measured at 0.9985 against 0.9198, with a gradient
+      of 1/(S+1)^2 that is flat at that scale. Two of eight folds trained that
+      way collapsed to an empty mask and the rest had validation loss
+      oscillating between 0.38 and 1.78 epoch to epoch, which made checkpoint
+      selection a lottery.
+
+    So the fix to one term must not be applied to the other. Dice behaves
+    exactly as it did in the first eight folds; only the BCE changes.
     """
+    import keras.ops as K
+
     def loss(y_true, y_pred, sample_weight=None):
-        out = weighted_bce(y_true, y_pred, sample_weight)
+        if sample_weight is None or cfg.weight_mode == "vote_fraction":
+            w_bce = sample_weight
+        elif cfg.weight_mode == "certainty":
+            w_bce = K.maximum(sample_weight, 1.0 - sample_weight)
+        else:
+            raise ValueError(
+                f"weight_mode must be 'certainty' or 'vote_fraction', "
+                f"got {cfg.weight_mode!r}"
+            )
+        out = weighted_bce(y_true, y_pred, w_bce)
         if cfg.dice_weight:
             out = out + cfg.dice_weight * soft_dice_loss(y_true, y_pred,
                                                          sample_weight)
@@ -291,9 +359,16 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
         return out, y, w
 
     def weight(x, y, w):
+        """Pass the ensemble's FAT vote fraction through as the sample weight.
+
+        Deliberately NOT transformed here. The two loss terms need different
+        weights -- see `make_loss` -- and a dataset that has already collapsed
+        the vote fraction into one of them cannot give the other what it
+        needs.
+        """
         if not cfg.confidence_weighting:
             w = tf.ones_like(w)
-        elif cfg.confidence_floor > 0:
+        if cfg.confidence_floor > 0:
             w = tf.where(w >= cfg.confidence_floor, w, tf.zeros_like(w))
         return x, y, w
 
@@ -315,6 +390,55 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
 
 
 # ---- evaluation -----------------------------------------------------------
+
+def teacher_rule_mask(pred: np.ndarray, mpp: float,
+                      fat_cfg=None) -> np.ndarray:
+    """Keep only predicted components the teacher's own rules would accept.
+
+    WHY THIS IS A PROJECTION AND NOT A NEW RULE. The label the student was
+    fit to is, by construction, a union of connected components that each
+    passed an area, circularity, solidity and eccentricity test. A predicted
+    component that fails one of those is not a disagreement with the teacher,
+    it is an output the teacher's vocabulary has no word for -- the teacher
+    could not have drawn it whatever the tissue looked like. Removing it makes
+    the student's mask mean the same thing as the label it is scored against.
+
+    WHY IT IS NEEDED AT ALL. The teacher rejects a vessel lumen by measuring a
+    whole connected component. A convolutional student has no such step: it
+    sees a neighbourhood and asks whether the middle of it looks like fat, and
+    the middle of a vein lumen looks exactly like the middle of a droplet. The
+    global fact that this particular white region is 40 um across and joined
+    to a sinusoid is not available anywhere in its receptive field. Observed
+    directly on the held-out CCl4 fold, where the teacher reads 0.00% on a
+    tile and the student paints a whole lumen at 1.27%.
+
+    Applied AFTER the tissue mask and BEFORE any area is counted. Off unless
+    a caller asks for it, because it changes the reported fat fraction.
+    """
+    from skimage.measure import label, regionprops
+
+    from ..features.steatosis.config import FatConfig
+    from ..features.steatosis.detect import _circularity
+
+    cfg = fat_cfg if fat_cfg is not None else FatConfig()
+    um2_per_px = mpp * mpp
+    lab = label(pred)
+    if lab.max() == 0:
+        return pred
+    out = np.zeros_like(pred, dtype=bool)
+    for r in regionprops(lab):
+        area = r.area * um2_per_px
+        if not (cfg.min_area_um2 <= area <= cfg.max_area_um2):
+            continue
+        if _circularity(r.area, r.perimeter) < cfg.circularity_min:
+            continue
+        if float(r.solidity) < cfg.solidity_min:
+            continue
+        if float(r.eccentricity) > cfg.max_eccentricity:
+            continue
+        out[lab == r.label] = True
+    return out
+
 
 def predict_frame(model, df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
                   threshold: float = 0.5, batch_size: int = 8) -> pd.DataFrame:
@@ -554,6 +678,11 @@ def main(argv: list[str] | None = None) -> int:
                    help="ablation: 0 is plain cross-entropy, which collapses")
     p.add_argument("--no-confidence", action="store_true",
                    help="ablation: train with every pseudo-label pixel equal")
+    p.add_argument("--weight-mode", default=None,
+                   choices=["certainty", "vote_fraction"],
+                   help="how the vote fraction becomes a weight; "
+                        "'vote_fraction' reproduces the first eight folds and "
+                        "gives every unanimously-background pixel weight 0")
     p.add_argument("--augment", default=None, choices=["none", "mild", "strong"])
     p.add_argument("--stain-normalize", default=None,
                    choices=["none", "macenko", "reinhard"])
@@ -564,6 +693,7 @@ def main(argv: list[str] | None = None) -> int:
                  ("base_filters", a.base_filters),
                  ("batch_size", a.batch_size), ("augment", a.augment),
                  ("stain_normalize", a.stain_normalize),
+                 ("weight_mode", a.weight_mode),
                  ("dice_weight", a.dice_weight)):
         if v is not None:
             setattr(cfg, k, v)

@@ -25,12 +25,35 @@ sys.path.insert(0, str(ROOT))
 GOLDEN = Path(__file__).resolve().parent / "golden"
 CONFIG = ROOT / "configs" / "tuned.yaml"
 
+def _first_present(*candidates: Path) -> Path:
+    """The first path that exists, or the first candidate so the run SKIPs
+    with a sensible name.
+
+    More than one location because the CCl4 slide was recorded from the repo
+    root and has since been filed under `data/`. A case that looks in exactly
+    one place goes on SKIPping silently after a reorganisation, and a
+    regression test that skips is worth nothing while looking like it passed --
+    which is what happened to this one: the golden files were recorded and
+    committed, and the case had not actually run since.
+    """
+    for c in candidates:
+        if c.exists():
+            return c
+    return candidates[0]
+
+
 # Two slides with opposite expected behaviour: a MASH slide carries real
 # droplets (tests the accept path), a CCl4 slide is fat-free (tests that the
-# shape filters still reject what they used to reject).
+# shape filters still reject what they used to reject). The second is the one
+# that matters most for a change to the REJECT side, which is what
+# configs/vessel.yaml and configs/hepatocyte_cap.yaml are.
 CASES = [
-    ("mash", ROOT / "data" / "R25-264_MASH_HE" / "R25-264-1.svs"),
-    ("ccl4", ROOT / "R26-122-1_HE_70.svs"),
+    ("mash", _first_present(
+        ROOT / "data" / "R25-264_MASH_HE" / "R25-264-1.svs",
+        ROOT / "R25-264-1.svs")),
+    ("ccl4", _first_present(
+        ROOT / "data" / "2026-04-20_CCl4_HE" / "R26-122-1_HE_70.svs",
+        ROOT / "R26-122-1_HE_70.svs")),
 ]
 LIMIT = 40
 

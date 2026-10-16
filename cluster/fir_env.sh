@@ -26,10 +26,22 @@ set -euo pipefail
 
 module load StdEnv/2023 python/3.12 opencv/4.12.0 openslide/4.0.0
 
+# Code and the venv stay on /scratch; data lives in project space.
+#
+# The split is deliberate. /scratch is purged (~60 days) and the venv and repo
+# are both cheap to rebuild -- `git clone` and a pip install -- so losing them
+# costs an hour. The slides and outputs are not: the .svs files are the raw
+# scans and outputs/ holds the labelled dataset and the trained folds. Those
+# belong on /project, which is not purged.
+#
+# Note these point at /project/def-wangd123 and NOT at ~/projects/def-wangd123.
+# Both resolve to /project/6117599, but the second one traverses $HOME, and
+# point 1 above is why we do not rely on that filesystem. /project is a
+# separate Lustre mount and is not affected by the $HOME truncation bug.
 export MASHPATH_ROOT="${MASHPATH_ROOT:-/scratch/$USER/mashpath}"
 export MASHPATH_VENV="${MASHPATH_VENV:-/scratch/$USER/venv-mashpath}"
-export MASHPATH_SLIDES="${MASHPATH_SLIDES:-/scratch/$USER/slides}"
-export MASHPATH_OUT="${MASHPATH_OUT:-/scratch/$USER/outputs}"
+export MASHPATH_SLIDES="${MASHPATH_SLIDES:-/project/def-wangd123/$USER/slides}"
+export MASHPATH_OUT="${MASHPATH_OUT:-/project/def-wangd123/$USER/outputs}"
 
 export XDG_DATA_HOME="/scratch/$USER/.local/share"
 export XDG_CACHE_HOME="/scratch/$USER/.cache"

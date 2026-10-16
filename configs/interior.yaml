@@ -1,0 +1,12 @@
+# Interior evidence: a lipid droplet is optically EMPTY and uniform; a vessel
+# lumen or a glycogen/hydropic clearing is mottled. Layer last:
+#
+#   --config configs/tuned.yaml --config configs/vessel.yaml --config configs/interior.yaml
+#
+# Texture only. The content rule (`reject_interior_content`) is left OFF: at
+# the 0.2% threshold that separated the audit set it removed 50% of the fat on
+# R25-264-34, whose large droplets carry faint wisps of unextracted material,
+# and at any threshold high enough to spare those it removes nothing.
+# Evidence: docs/STEATOSIS_PSEUDOLABEL_AUDIT.md.
+fat:
+  reject_interior_std: 8.0

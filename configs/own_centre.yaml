@@ -1,0 +1,6 @@
+# Overlapping tiles, each owning its central 256 px: a droplet cut by one
+# tile's edge is whole in the tile that owns its centroid. Layer last.
+# Survey with 4x --tiles to cover the same tissue area (each tile owns 1/4).
+tiling:
+  stride: 256
+  own_centre: true

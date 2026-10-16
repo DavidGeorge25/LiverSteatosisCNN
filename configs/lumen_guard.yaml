@@ -1,0 +1,101 @@
+# MEASURED AND REJECTED (2026-09-21). DO NOT SHIP. Kept so the negative result
+# is reproducible and nobody rediscovers the idea from the gallery and spends
+# the week again. Full table in docs/STEATOSIS_WHAT_IS_MISSED.md §4.
+#
+#   variant                        MASH      CCl4 floor   mean ratio   marginal
+#   ws+vessel (reference)          10.844%   0.195%       55.7         --
+#   +guard700                      10.848%   0.196%       55.5          4 : 1
+#   +guard1400                     10.848%   0.197%       55.2          2 : 1
+#   +guard2000                     10.848%   0.198%       54.9        1.3 : 1
+#   +guard1400+circ.70             10.853%   0.204%       53.3          1 : 1
+#
+# The guard recovers +0.004 pp of MASH signal across 14 slides. The measurement
+# already separates the cohorts at 55:1, so any change must trade better than
+# that; this trades at 1-4:1. Every variant lowers the mean ratio. Rejected on
+# exactly the grounds the shape-gate loosening was rejected on.
+#
+# THE CEILING TURNED OUT NOT TO BE THE QUESTION. 700 and 2000 give identical
+# MASH to three decimals -- the binding constraint is `lumen_guard_circularity`
+# at 0.80, not the area. And the reason the guard cannot rescue the cluster that
+# prompted it is that only 6.04% of that tile's 15.02% amber is a lumen
+# rejection at all: 4.77% is `low_circularity` and 4.21% is a single 58.7 um
+# `too_large` component, and `classify` fails the size band before it ever
+# reaches the lumen branch. The guard was aimed at one of four mechanisms.
+#
+# WHAT REMAINS TRUE. The finding that prompted this is not withdrawn: on
+# R25-264-1 x10752 y12288 a cluster of plainly macrovesicular droplets is drawn
+# amber, and one rejected component is 107 um2 at circularity 0.90 / solidity
+# 0.95 with no red cells. That is a real mislabel. The cohort says it is rare
+# enough that correcting it costs more floor than it returns signal. Both are
+# true, and the honest statement is the second one.
+#
+# ------------------------------------------------------------------------
+#
+# Stop the lumen rules from rejecting objects that are unambiguously droplets.
+# Layer LAST, and only over a config that has the lumen rules on:
+#
+#   --config configs/tuned.yaml --config configs/vessel.yaml \
+#     --config configs/lumen_guard.yaml
+#
+# An overlay for the same reason watershed.yaml and vessel.yaml are: every A/B
+# is adding or removing one file, and the baseline cannot drift underneath the
+# comparison.
+#
+# WHY. `fused_to_lumen` and `floods_to_lumen` are statements about a
+# component's NEIGHBOURHOOD. That is exactly how they reach a round vein that
+# circularity, solidity and eccentricity all wave through -- and it is also how
+# they misfire. In dense steatotic tissue a real droplet sits next to confluent
+# fat, and when the white threshold is relaxed by `flood_drop_gray` it merges
+# into its neighbour precisely as a lumen would.
+#
+# Found by looking at the gallery rather than at a number. On R25-264-1
+# x10752 y12288, `floods_to_lumen` rejected a component of 107 um2 with
+# circularity 0.90, solidity 0.95, 11.7 um across, and no red cells in it. That
+# is a textbook single macrovesicular droplet. It was disqualified for what was
+# beside it. On that tile the round, convex, bloodless share of the amber layer
+# is 3.12% of tissue against an 11.98% label.
+#
+# WHAT THIS DOES. Within the droplet size band, a component that is round,
+# convex and free of red cells keeps its MACRO class even if it is fused to or
+# floods into a lumen. Neighbourhood evidence no longer overrides direct
+# evidence about the object itself.
+#
+# THE AREA CEILING IS THE UNSETTLED PART, and the first version of this file
+# got it wrong. It argued: a droplet sits inside one hepatocyte, hepatocytes are
+# 20-30 um, so 700 um2 (30 um) bounds a single droplet. That reasoning uses the
+# diameter of a NORMAL hepatocyte to bound a droplet whose defining behaviour is
+# to distend the cell containing it -- a fully steatotic hepatocyte reaches
+# 40-50 um. It is also inconsistent with this detector's own `max_area_um2` of
+# 2000 um2 (50 um), which is the size band the shape gates already accept a
+# droplet within.
+#
+# Rendering the A/B showed the cost of the error: at 700 um2 the guard recovers
+# 9.39% -> 9.80% on R25-264-1 x10752 y12288 and leaves the entire amber droplet
+# cluster amber, because those droplets are 20-40 um across and most exceed the
+# ceiling. The number was defensible-sounding and visibly too small.
+#
+# The consistent choice is to let the guard run to `max_area_um2` -- if the
+# shape gates accepted it as droplet-shaped, it is inside the accepted size
+# band, and it contains no red cells, then what is beside it should not veto it.
+# The reason that is NOT simply set here is that it is the same object
+# vessel.yaml exists to catch: a vein cut at its narrowest is round, convex and
+# may be washed clear of red cells, so raising this ceiling hands those back to
+# the label and the CCl4 floor rises. Reasoning cannot settle where the
+# crossover is; only the floor can. Swept in outputs/lumen_guard_sweep/.
+#
+# DOES NOT TOUCH THE ERYTHROCYTE RULE. Red cells inside an object are evidence
+# about the object, not about its neighbourhood, and stay decisive. That rule
+# also carries almost all of the vessel config's measured benefit (10.5% of
+# false-positive area against 0.5% and 0.7% for the other two), so the guard is
+# aimed at the two cheap rules and leaves the valuable one intact.
+#
+# WHAT TO WATCH. The same test vessel.yaml sets itself and the watershed failed:
+# the CCl4 floor must not rise, and the MASH:CCl4 separation must not fall. This
+# loosens a rejection, so it can only push the floor up; it has to buy enough
+# MASH signal to beat the ~55:1 rate the measurement already achieves. Unproven
+# until that is run over 14 MASH + 37 CCl4 slides.
+
+fat:
+  lumen_guard_circularity: 0.80
+  lumen_guard_solidity: 0.90
+  lumen_guard_max_area_um2: 700.0

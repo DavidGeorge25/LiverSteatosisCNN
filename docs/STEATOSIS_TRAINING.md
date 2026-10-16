@@ -125,9 +125,21 @@ package at `outputs/annotation_set_v1/` remains the gate.
 
 ## 5. The ablations, and which defaults are claims
 
+> **Corrected 2026-09-18** — see [STEATOSIS_VESSELS.md](STEATOSIS_VESSELS.md) §5.
+> The row below describes what confidence weighting was *meant* to do. What it
+> did was pass the ensemble's FAT vote fraction through as the Keras
+> `sample_weight`, which gives every unanimously-background pixel weight 0 —
+> **93.5% of an average tile** — and `weighted_bce` normalises by `sum(w)`, so
+> those pixels entered neither term. Painting 3,600 px of invented fat across
+> them moved the loss by exactly 0.0. The BCE now takes `max(c, 1-c)`; the
+> soft-Dice term keeps the vote fraction, because it is a positive-class
+> overlap statistic and certainty breaks it. `--weight-mode vote_fraction`
+> reproduces the eight folds below exactly.
+
 | switch | default | why that default |
 | --- | --- | --- |
 | `confidence_weighting` | **on** | 26% of a positive tile's label area is contested; unweighted BCE spends equal gradient on a pixel nine members agreed about and one five argued over |
+| `weight_mode` | **certainty** | agreement is agreement whichever way the members agreed; the vote fraction makes the loss unable to see a false positive at all |
 | `augment` | **strong** | removes the stain shortcut whether or not a residue was left |
 | `stain_normalize` | **none** | `BATCH_EFFECTS.md` §4: normalization is an intervention on the exact axis under test, so the first number must be the un-normalized baseline it has to beat |
 
@@ -231,6 +243,20 @@ to 57.6×**, because the model reads chow lower (0.150% vs 0.182% at the top) an
 NASH higher (8.61% vs 7.93% at the bottom). Four animals a side, so this
 confirms a failure far more strongly than it confirms a success; what it does
 establish is that nothing was lost in the transfer from labels to model.
+
+> **The gap is a fragile number — quote it with an effect size, 2026-09-18.**
+> It is NASH-min over chow-max: a min/max statistic of the kind
+> [LIMITATIONS.md](../LIMITATIONS.md) §5 already says not to quote, and on top
+> of that a RATIO whose denominator is around 0.001. Measured across eight
+> leave-one-batch-out folds while changing only the loss weighting
+> ([STEATOSIS_VESSELS.md](STEATOSIS_VESSELS.md) §5): the mean gap moved 64× to
+> 50× — a 22% swing in the headline — while **external AUC stayed 1.000 on
+> every fold of both runs and Cohen's d went 9.53 to 9.86**. The whole
+> movement came from chow shifting by two hundredths of a percentage point.
+> A threshold sweep rules out calibration: at each model's own best cut the
+> gap is 69× and 50×. So the ratio is real arithmetic and a bad summary —
+> report AUC and a mean-based effect size beside it, or noise in a near-zero
+> denominator reads as a finding.
 
 ### Agreement with the teacher
 

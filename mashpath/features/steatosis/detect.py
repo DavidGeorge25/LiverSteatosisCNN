@@ -117,6 +117,67 @@ def _equiv_diameter_px(region) -> float:
         return float(region.equivalent_diameter)
 
 
+def erythrocyte_mask(rgb: np.ndarray) -> np.ndarray:
+    """Red blood cells: strongly eosinophilic, and free of hematoxylin.
+
+    Used as positive evidence that a white region is a vessel lumen rather
+    than a fat droplet. A droplet sits inside a hepatocyte and cannot contain
+    red cells; a vein, a portal vessel or a dilated sinusoid routinely does.
+
+    Deliberately strict, and strict in a specific direction. A loose version
+    finds eosinophilic *cytoplasm*, which is everywhere, and would then reject
+    real droplets on the fattiest tissue -- the worst available direction for
+    the error, since it would remove signal exactly where signal is. The first
+    draft of this made that mistake and read HIGHER around MASH droplets than
+    around CCl4 false positives.
+
+    The separation that works is the green channel. Red cells are dark in G
+    while pink cytoplasm is not, so `r - g` is large for the first and
+    moderate for the second; requiring G to be dark as well as R to be high
+    is what excludes cytoplasm. Everything here is a ratio or a difference
+    between channels rather than an absolute level, which is what lets it
+    survive a staining run it was not tuned on -- see LIMITATIONS.md §11 on
+    absolute-unit thresholds being the component most likely to fail.
+    """
+    r = rgb[..., 0].astype(np.int16)
+    g = rgb[..., 1].astype(np.int16)
+    b = rgb[..., 2].astype(np.int16)
+    m = (r > 120) & (g < 130) & (r - g > 70) & (r - b > 55)
+
+    # A 3x3 opening, because the raw test also lights up a one-pixel filigree
+    # along the rim of every white vacuole. That is chroma interpolation at a
+    # hard dark/light edge in the slide's JPEG, not blood, and it is the one
+    # place this mask could cost real signal: a ring of it inside a small
+    # droplet is a few percent of that droplet's pixels, which is enough to
+    # trip an area-fraction rule. A red cell is 6-8 um -- 12 to 16 px at this
+    # resolution -- so nothing real is at risk from removing single pixels.
+    return cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN,
+                            np.ones((3, 3), np.uint8)).astype(bool)
+
+
+def _lumen_mask(white: np.ndarray, cfg: FatConfig,
+                um2_per_px: float) -> np.ndarray:
+    """White objects too large to be a macrovesicular droplet.
+
+    `max_area_um2` already rejects these as `too_large` on their own account.
+    The reason to name them separately is what sits NEXT to them: a bay on a
+    vein wall, or the round end of a lumen pinched off by the opening, is a
+    space rather than a droplet no matter how round it looks in isolation.
+    """
+    if cfg.lumen_min_area_um2 <= 0:
+        return np.zeros_like(white, dtype=bool)
+    lab = label(white)
+    out = np.zeros_like(white, dtype=bool)
+    if lab.max() == 0:
+        return out
+    areas = np.bincount(lab.ravel()) * um2_per_px
+    big = np.flatnonzero(areas >= cfg.lumen_min_area_um2)
+    big = big[big > 0]
+    if big.size:
+        out = np.isin(lab, big)
+    return out
+
+
 def _white_mask(rgb: np.ndarray, cfg: FatConfig) -> tuple[np.ndarray, float]:
     gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
     if cfg.method == "fixed":
@@ -129,6 +190,37 @@ def _white_mask(rgb: np.ndarray, cfg: FatConfig) -> tuple[np.ndarray, float]:
     else:
         raise ValueError(f"fat.method must be 'fixed' or 'otsu', got {cfg.method!r}")
     return gray >= thresh, thresh
+
+
+def _droplet_shaped(mask: np.ndarray, cfg: FatConfig) -> bool:
+    """Would this piece pass the macro shape tests on its own?"""
+    props = regionprops(mask.astype(np.uint8))
+    if not props:
+        return False
+    r = props[0]
+    return (_circularity(r.area, r.perimeter) >= cfg.circularity_min
+            and r.solidity >= cfg.solidity_min
+            and r.eccentricity <= cfg.max_eccentricity)
+
+
+def _neck_ratio(ws: np.ndarray, m: np.ndarray, parts) -> float:
+    """Largest (cut length / smaller piece's equivalent diameter) over every
+    pair of adjacent pieces. The cut is counted as the pixels of one piece
+    4-adjacent to the other -- in pixels, like the diameter, so the ratio is
+    unit-free."""
+    worst = 0.0
+    sub = np.where(m, ws, 0)
+    for i, a in enumerate(parts):
+        ma = sub == a
+        grown = cv2.dilate(ma.astype(np.uint8), np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], np.uint8)).astype(bool)
+        for b in parts[i + 1:]:
+            mb = sub == b
+            cut = int((grown & mb).sum())
+            if cut == 0:
+                continue
+            d = min(np.sqrt(4 * ma.sum() / np.pi), np.sqrt(4 * mb.sum() / np.pi))
+            worst = max(worst, cut / max(d, 1e-6))
+    return worst
 
 
 def split_touching(white: np.ndarray, cfg: FatConfig,
@@ -203,6 +295,14 @@ def split_touching(white: np.ndarray, cfg: FatConfig,
         if len(parts) == 0:
             out[m] = nxt; nxt += 1
             continue
+        if len(parts) > 1 and (
+                (cfg.watershed_require_all_round and not all(
+                    _droplet_shaped(m & (ws == pl), cfg) for pl in parts))
+                or (cfg.watershed_max_neck_ratio > 0 and
+                    _neck_ratio(ws, m, parts) > cfg.watershed_max_neck_ratio)):
+            # The split does not explain the shape: keep the region whole.
+            out[m] = nxt; nxt += 1
+            continue
         for pl in parts:
             out[m & (ws == pl)] = nxt; nxt += 1
         if len(parts) > 1:
@@ -228,6 +328,34 @@ class Component:
     centroid_y: float
     touches_border: bool
 
+    # ---- evidence that this is a space rather than a droplet -----------
+    #
+    # The three fields below answer a different question from the shape
+    # measures above. Shape asks "could this be a droplet"; these ask "is
+    # there positive evidence that it is a lumen". A vessel cut at its
+    # narrowest is round, and a bay on a vein wall is round, so shape alone
+    # cannot reach them. All three default to the inert value so a
+    # `Component` built without them behaves exactly as before.
+    #
+    # Fraction of the component's pixels that are red blood cells.
+    erythrocyte_fraction: float = 0.0
+    # Most of this component lies inside a RAW white object too large to be a
+    # droplet -- measured before the morphology, so a bay and the vein it opens
+    # onto are still one object however thin the neck between them was.
+    fused_to_lumen: bool = False
+    # Merges into such an object when the white threshold is relaxed. A
+    # droplet is walled in by stained cytoplasm and stays put; a lumen is
+    # continuous with the sinusoidal space through pixels only just below the
+    # cutoff, so it floods as soon as the cutoff moves.
+    floods_to_lumen: bool = False
+    # Interior evidence, see FatConfig. Inert defaults again: 0 std and 0
+    # content never trip a rule, so a Component built without them behaves
+    # exactly as before.
+    interior_std: float = 0.0
+    interior_content: float = 0.0
+    # Nuclei centred just outside the wall -- endothelium. See FatConfig.
+    wall_nuclei: int = 0
+
 
 @dataclass
 class ComponentSet:
@@ -240,6 +368,20 @@ class ComponentSet:
     # How many white components the watershed came apart into more than one
     # droplet. 0 when splitting is off, and 0 when it is on and fired nowhere.
     n_split: int = 0
+    # Tile-local (x0, y0, x1, y1) this tile is responsible for under
+    # `tiling.own_centre`, or None when it owns all of itself. When set,
+    # `tissue_area_um2` above is already scoped to it, and `classify`'s callers
+    # drop components whose centroid falls outside -- the two must move
+    # together or the fraction is numerator and denominator from different
+    # regions.
+    own: tuple[int, int, int, int] | None = None
+
+    def owns(self, c: "Component") -> bool:
+        """Is this component this tile's to count?"""
+        if self.own is None:
+            return True
+        x0, y0, x1, y1 = self.own
+        return x0 <= c.centroid_x < x1 and y0 <= c.centroid_y < y1
 
 
 def extract_components(
@@ -247,6 +389,7 @@ def extract_components(
     tissue_mask: np.ndarray,
     cfg: FatConfig,
     um2_per_px: float,
+    own: tuple[int, int, int, int] | None = None,
 ) -> ComponentSet:
     """Threshold, clean up, and measure every white region in a tile.
 
@@ -256,6 +399,13 @@ def extract_components(
     """
     white, thresh = _white_mask(rgb, cfg)
     white &= tissue_mask
+
+    # Kept before the morphology runs, because the lumen rules below are
+    # questions about the SPACE, and the opening is what destroys the evidence:
+    # its whole job is to pinch a bay off the vein it belongs to, after which
+    # the bay is a separate round component and nothing downstream can tell it
+    # was ever attached.
+    raw_white = white.copy()
 
     # Opening removes speckle and pinches apart droplets joined by a thin
     # bridge; closing then repairs ragged droplet borders.
@@ -279,9 +429,128 @@ def extract_components(
         labels, n_split = split_touching(white, cfg, um2_per_px)
     else:
         labels, n_split = label(white), 0
+
+    # ---- lumen evidence, measured once for the whole tile ---------------
+    #
+    # Computed here rather than in `classify` because all of it depends on the
+    # image and the white threshold, and none of it on the area/shape cutoffs.
+    # That keeps the ensemble's economics intact: `extract_components` still
+    # runs once per distinct `white_threshold`, and each member's verdict is
+    # still a cheap per-component lookup.
+    want_ery = cfg.reject_erythrocyte_fraction > 0
+    want_lumen = cfg.lumen_min_area_um2 > 0 and (
+        cfg.reject_fused_to_lumen or cfg.reject_flooding_to_lumen)
+    ery = erythrocyte_mask(rgb) if want_ery else None
+
+    lumen = flood_of = None
+    if want_lumen:
+        # Measured on the RAW white, so a bay and the vein it opens onto are
+        # still one object here however thin the neck between them was. A
+        # component is then "fused" when it lies inside such an object: not
+        # "next to something big" but "a piece of something that cannot be
+        # fat". Adjacency in the cleaned mask would be the wrong test -- after
+        # the opening there is a gap there by construction.
+        lumen = _lumen_mask(raw_white, cfg, um2_per_px)
+        if cfg.reject_flooding_to_lumen:
+            # Relax the threshold and see which components land inside an
+            # object too large to be fat. `_white_mask` is not reused because
+            # the relaxed pass must not inherit the morphology -- the question
+            # is about connectivity in the raw intensity, and an opening would
+            # pinch exactly the thin necks that carry the answer.
+            gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+            loose = (gray >= max(0, thresh - cfg.flood_drop_gray)) & tissue_mask
+            loose_lab = label(loose)
+            loose_area = np.bincount(loose_lab.ravel()) * um2_per_px
+            flood_of = (loose_lab, loose_area)
+
+    # Interior evidence, measured only when a rule will read it. One erosion
+    # for the whole tile rather than one per component: the eroded label image
+    # restricted to a component IS that component eroded, because erosion of
+    # a union of disjoint regions is the union of their erosions only up to
+    # where they touch -- and touching components are already one label.
+    want_interior = cfg.reject_interior_std > 0 or cfg.reject_interior_content > 0
+    gray_t = core = None
+    if want_interior:
+        gray_t = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+        core = cv2.erode((labels > 0).astype(np.uint8), disk(2).astype(np.uint8)).astype(bool)
+
+    # Wall nuclei: hematoxylin blobs of nucleus size, by centroid. Only
+    # macro-sized components are asked, since only they can be rejected for it.
+    want_wall = cfg.reject_wall_nuclei > 0
+    nuc_pts = None
+    if want_wall:
+        g8 = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+        rr = rgb[..., 0].astype(np.int16); bb = rgb[..., 2].astype(np.int16)
+        nm = cv2.morphologyEx(((g8 < 125) & (bb > rr - 25)).astype(np.uint8),
+                              cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+        nuc_pts = np.array([p.centroid for p in regionprops(label(nm))
+                            if 6 <= p.area * um2_per_px <= 90]).reshape(-1, 2)
+        wall_px = int(np.ceil(cfg.wall_nucleus_um / np.sqrt(um2_per_px)))
+        wall_k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * wall_px + 1, 2 * wall_px + 1))
+
     components: list[Component] = []
     for r in regionprops(labels):
         min_row, min_col, max_row, max_col = r.bbox
+        m = None
+        ery_frac = 0.0
+        if want_ery:
+            sub = labels[min_row:max_row, min_col:max_col]
+            m = sub == r.label
+            ery_frac = float(ery[min_row:max_row, min_col:max_col][m].mean())
+
+        fused = False
+        if lumen is not None and cfg.reject_fused_to_lumen:
+            if m is None:
+                sub = labels[min_row:max_row, min_col:max_col]
+                m = sub == r.label
+            # A majority, not a single pixel: the closing and `fill_holes` push
+            # a component a little past the raw white it came from, so a
+            # droplet that merely abuts a vein wall would otherwise pick up a
+            # few of the vein's pixels and be thrown away with it.
+            fused = bool(lumen[min_row:max_row, min_col:max_col][m].mean() > 0.5)
+
+        floods = False
+        if flood_of is not None:
+            loose_lab, loose_area = flood_of
+            if m is None:
+                sub = labels[min_row:max_row, min_col:max_col]
+                m = sub == r.label
+            ids = loose_lab[min_row:max_row, min_col:max_col][m]
+            ids = ids[ids > 0]
+            if ids.size:
+                # The label covering most of the component, so a stray pixel
+                # of a neighbouring region cannot decide this.
+                vals, cnt = np.unique(ids, return_counts=True)
+                floods = bool(loose_area[vals[cnt.argmax()]]
+                              >= cfg.lumen_min_area_um2)
+
+        i_std = i_content = 0.0
+        if want_interior:
+            if m is None:
+                sub = labels[min_row:max_row, min_col:max_col]
+                m = sub == r.label
+            g = gray_t[min_row:max_row, min_col:max_col]
+            inner = m & core[min_row:max_row, min_col:max_col]
+            body = inner if inner.sum() >= 5 else m
+            i_std = float(g[body].std())
+            # On the eroded core, not the whole component: the closing and
+            # fill_holes both push a component a pixel or two past the white
+            # it came from, so its rim is below threshold by construction and
+            # would read as "content" on every droplet.
+            i_content = float((g[body] < thresh).mean())
+
+        n_wall = 0
+        if want_wall and nuc_pts.size and cfg.min_area_um2 <= r.area * um2_per_px <= cfg.max_area_um2:
+            y0, x0 = max(0, min_row - wall_px), max(0, min_col - wall_px)
+            y1, x1 = min(h, max_row + wall_px), min(w, max_col + wall_px)
+            own_m = labels[y0:y1, x0:x1] == r.label
+            ring = cv2.dilate(own_m.astype(np.uint8), wall_k).astype(bool) & ~own_m
+            sel = ((nuc_pts[:, 0] >= y0) & (nuc_pts[:, 0] < y1)
+                   & (nuc_pts[:, 1] >= x0) & (nuc_pts[:, 1] < x1))
+            pts = nuc_pts[sel].astype(int)
+            if pts.size:
+                n_wall = int(ring[pts[:, 0] - y0, pts[:, 1] - x0].sum())
+
         components.append(
             Component(
                 label=int(r.label),
@@ -295,16 +564,47 @@ def extract_components(
                 touches_border=(
                     min_row == 0 or min_col == 0 or max_row == h or max_col == w
                 ),
+                erythrocyte_fraction=ery_frac,
+                fused_to_lumen=fused,
+                floods_to_lumen=floods,
+                interior_std=i_std,
+                interior_content=i_content,
+                wall_nuclei=n_wall,
             )
         )
+
+    # Under ownership the denominator is the owned box, not the whole tile --
+    # the numerator is already restricted to it by the centroid test, and a
+    # fraction taken over two different regions is meaningless.
+    if own is None:
+        tissue_px = float(tissue_mask.sum())
+    else:
+        x0, y0, x1, y1 = own
+        tissue_px = float(tissue_mask[y0:y1, x0:x1].sum())
 
     return ComponentSet(
         labels=labels,
         components=components,
         threshold=thresh,
-        tissue_area_um2=float(tissue_mask.sum()) * um2_per_px,
+        tissue_area_um2=tissue_px * um2_per_px,
         n_split=n_split,
+        own=own,
     )
+
+
+def _lumen_guarded(c: Component, cfg: FatConfig) -> bool:
+    """Is this component too obviously a droplet for the lumen rules to reject?
+
+    All three thresholds must be set; any at 0 disables the guard entirely,
+    which is the default. Callers have already applied the erythrocyte test,
+    which the guard never overrides.
+    """
+    if not (cfg.lumen_guard_circularity > 0 and cfg.lumen_guard_solidity > 0
+            and cfg.lumen_guard_max_area_um2 > 0):
+        return False
+    return (c.area_um2 <= cfg.lumen_guard_max_area_um2
+            and c.circularity >= cfg.lumen_guard_circularity
+            and c.solidity >= cfg.lumen_guard_solidity)
 
 
 def classify(c: Component, cfg: FatConfig) -> tuple[str | None, str | None]:
@@ -319,6 +619,29 @@ def classify(c: Component, cfg: FatConfig) -> tuple[str | None, str | None]:
             return None, "low_solidity"
         if c.eccentricity > cfg.max_eccentricity:
             return None, "elongated"
+        # The lumen rules come after the shape rules, so the counts stay
+        # comparable with every run recorded before they existed: a component
+        # shape already rejected is still attributed to shape.
+        if (cfg.reject_erythrocyte_fraction > 0
+                and c.erythrocyte_fraction >= cfg.reject_erythrocyte_fraction):
+            return None, "erythrocytes"
+        # Interior evidence is about the object itself, like the erythrocyte
+        # test, so the lumen guard below does not override it either.
+        if cfg.reject_interior_content > 0 and c.interior_content > cfg.reject_interior_content:
+            return None, "interior_content"
+        if cfg.reject_interior_std > 0 and c.interior_std > cfg.reject_interior_std:
+            return None, "interior_texture"
+        if cfg.reject_wall_nuclei > 0 and c.wall_nuclei >= cfg.reject_wall_nuclei:
+            return None, "endothelium"
+        # The lumen rules read the neighbourhood; the guard reads the object.
+        # Where the object itself is unambiguously a droplet -- round, convex,
+        # no bigger than the hepatocyte containing it, no red cells -- what is
+        # next to it does not get to overrule that. See FatConfig.
+        if not _lumen_guarded(c, cfg):
+            if cfg.reject_fused_to_lumen and c.fused_to_lumen:
+                return None, "lumen_fused"
+            if cfg.reject_flooding_to_lumen and c.floods_to_lumen:
+                return None, "lumen_flood"
         return MACRO, None
     if cfg.micro_min_area_um2 <= c.area_um2 < cfg.min_area_um2:
         # Below the macro cutoff -> microvesicular candidate. Always measured;
@@ -388,6 +711,12 @@ def tally(cset: ComponentSet, cfg: FatConfig) -> Tally:
     exactly -- same `classify`, same border handling -- minus the masks."""
     t = Tally(tissue_area_um2=cset.tissue_area_um2, tiles=1)
     for c in cset.components:
+        # Not this tile's to count: a neighbour owns it and will. Tested before
+        # `classify` so ownership does not distort the rejection counts either
+        # -- a component rejected in four overlapping views would otherwise be
+        # counted as four rejections.
+        if not cset.owns(c):
+            continue
         klass, reason = classify(c, cfg)
         if klass is None:
             t.rejected[reason] = t.rejected.get(reason, 0) + 1
@@ -412,13 +741,19 @@ def detect_fat(
     tissue_mask: np.ndarray,
     cfg: FatConfig,
     um2_per_px: float,
+    own: tuple[int, int, int, int] | None = None,
 ) -> FatResult:
     """Detect fat droplets in a single tile.
 
     `tissue_mask` restricts the search to tissue, which removes the off-tissue
     background of edge tiles at the resolution of the tissue mask.
+
+    `own` is `Tile.own` -- pass it whenever `tiling.own_centre` is set, or the
+    flag is configured and silently does nothing, which is the failure mode
+    this parameter exists to make impossible to reach by accident. Defaults to
+    None so every existing caller keeps its current behaviour.
     """
-    cset = extract_components(rgb, tissue_mask, cfg, um2_per_px)
+    cset = extract_components(rgb, tissue_mask, cfg, um2_per_px, own=own)
     return build_result(cset, cfg)
 
 
@@ -431,11 +766,17 @@ def build_result(cset: ComponentSet, cfg: FatConfig) -> FatResult:
     rejected = {
         "too_small": 0, "too_large": 0,
         "low_circularity": 0, "low_solidity": 0, "elongated": 0, "border": 0,
+        "erythrocytes": 0, "lumen_fused": 0, "lumen_flood": 0,
+        "interior_content": 0, "interior_texture": 0, "endothelium": 0,
     }
     border_count = 0
     border_area = 0.0
 
     for c in cset.components:
+        # Owned by a neighbouring tile; see `tally`, which must skip the same
+        # components or the two stop mirroring each other.
+        if not cset.owns(c):
+            continue
         klass, reason = classify(c, cfg)
         if klass is None:
             rejected[reason] += 1

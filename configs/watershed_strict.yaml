@@ -1,0 +1,8 @@
+# Watershed that keeps a split only when every piece is droplet-shaped.
+# Layer last. Evidence: docs/STEATOSIS_PSEUDOLABEL_AUDIT.md, iteration 2.
+fat:
+  watershed: true
+  watershed_min_depth_um: 1.5
+  watershed_min_area_um2: 0.0
+  watershed_require_all_round: true
+  watershed_max_neck_ratio: 0.7

@@ -31,3 +31,7 @@ review_sets/study_frame.csv
 
 # wrangler deploy cache
 .wrangler/
+
+# Packaged hand-offs (viewer sites, code zips, tile JPEGs): ~320 MB, rebuilt by
+# mashpath.labelview.publish / mashpath.baselines.export_compare_site.
+share/

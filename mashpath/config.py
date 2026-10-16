@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .core.config import CoreConfig
+from .core.zonation import ZonationConfig
 from .features.ballooning.config import BallooningConfig
 from .features.inflammation.config import InflammationConfig
 from .features.steatosis.config import FatConfig
@@ -28,6 +29,10 @@ class MashConfig(CoreConfig):
     # because `_apply_dict` rejects unknown keys, adding either to a YAML would
     # have hard-failed every command that loads this class.
     inflammation: InflammationConfig = field(default_factory=InflammationConfig)
+    # Lobular zonation (`mashpath.core.zonation`). Off by default; when on, the
+    # steatosis survey and full run add per-zone columns and change none of
+    # the existing ones.
+    zonation: ZonationConfig = field(default_factory=ZonationConfig)
 
 
 # The pre-restructure name. Kept so `config_used.yaml` round-trips and so any

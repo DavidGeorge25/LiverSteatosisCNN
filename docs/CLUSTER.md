@@ -1,17 +1,34 @@
 # Running on Fir (Digital Research Alliance of Canada)
 
-Account `def-wangd123`. Everything lives in `/scratch`, not `$HOME` — see
-*Known Fir problems* below before changing that.
+Account `def-wangd123`. Nothing lives in `$HOME` — see *Known Fir problems*
+below before changing that. Code sits on `/scratch`, data sits on `/project`.
 
 ```
-/scratch/$USER/
-  mashpath/      the repo (rsync'd from the laptop)
-  venv-mashpath/ the Python environment
-  slides/        SVS files + slide_list.txt
-  outputs/       per-feature results
+/scratch/$USER/              purged ~60 days -- everything here is rebuildable
+  mashpath/      the repo (rsync'd from the laptop; also in git)
+  venv-mashpath/ the Python environment (setup_fir.sh rebuilds it)
   logs/          SLURM stdout/stderr
   .keras/        StarDist weights (primed on a login node)
+  .cache/ .local/  pip + XDG caches, redirected here by fir_env.sh
+
+/project/def-wangd123/$USER/   NOT purged -- 954 GiB quota, 500K file quota
+  slides/        SVS files + slide_list.txt   (125 GB)
+  outputs/       per-feature results          (59 GB, ~368K files)
+  slides_regression/  test fixtures
 ```
+
+The split is by *replaceability*, not by size. The repo and the venv are a
+`git clone` and a pip install away; the scans and the labelled dataset are not.
+
+Two quotas apply to `/project` and the second is the tight one: **954 GiB** of
+space, but only **500,000 files**. `outputs/` alone is ~368K files (the tile
+dataset), so it uses roughly three quarters of the file budget. Check
+`diskusage_report` before adding another large tile set — you will hit the
+inode limit long before you run out of gigabytes, and the error when you do
+looks like a disk-full error without being one.
+
+Paths are set in `cluster/fir_env.sh` as `MASHPATH_SLIDES` / `MASHPATH_OUT`.
+Override those env vars rather than editing the job scripts.
 
 ## First-time setup
 
@@ -109,9 +126,18 @@ explicit partition is usually rejected with "The specified partition does not
 exist, or the submitted job cannot fit in it".
 
 **`/scratch` is purged.** Alliance expires scratch files (typically 60 days).
-Anything that must survive belongs in project space — which this account does
-not currently have. Request one before treating `/scratch/$USER/outputs` as
-durable.
+Project space was allocated on 2026-09-21 (954 GiB, plus a 279 TiB nearline
+tape allocation) and the slides and outputs now live there; see the layout at
+the top. What remains on `/scratch` is rebuildable by design, but note that
+`.keras/` is on that list: if it is purged, rerun `python cluster/cache_model.py`
+on a **login node** before submitting anything, or every GPU job fails at model
+load with no network to recover from.
+
+**Project sub-directories are private by default.** The sysadmins created
+`davidg25/`, `owenluo/` and `wangd123/` under the project root as mode `0700`,
+so group members cannot read each other's files. The parent is setgid and
+group-writable, so anything genuinely shared should live at the project root
+rather than inside a personal directory.
 
 ## Getting data in
 

@@ -84,10 +84,23 @@ rsync -av --include='*/' --include='review/***' --exclude='*' \
 
 ## Storage
 
+> The rest of this file is a generic template and has drifted from the live
+> setup (`def-<pi>` placeholders, `~/venvs/mashpath`, `.sh` job names). For Fir
+> as actually configured, follow **[../docs/CLUSTER.md](../docs/CLUSTER.md)** —
+> the table below is the current truth.
+
 | path | for | note |
 |---|---|---|
-| `~/projects/def-<pi>/slides` | the SVS files | backed up, ~1 TB default |
-| `~/scratch/mashpath-out` | pipeline outputs | large, **purged ~60 days** |
-| `$HOME` | code + venv | ~50 GB, do not put data here |
+| `/project/def-wangd123/$USER/slides` | the SVS files | **not purged**; 125 GB |
+| `/project/def-wangd123/$USER/outputs` | pipeline outputs | **not purged**; 59 GB, ~368K files |
+| `/scratch/$USER/mashpath` | the repo | purged ~60 days; also in git |
+| `/scratch/$USER/venv-mashpath` | the venv | purged; `setup_fir.sh` rebuilds |
+| `/scratch/$USER/logs` | SLURM logs | purged |
+| `$HOME` | nothing | truncates many-small-file writes — do not use |
 
-Copy anything you care about out of `scratch` before the purge window.
+Project space is quota'd on **two** axes: 954 GiB *and* 500,000 files. The tile
+dataset already uses ~74% of the file count, so that is the limit you will hit
+first.
+
+Do not set `OUT_DIR` by hand — `cluster/fir_env.sh` exports `MASHPATH_OUT` and
+`MASHPATH_SLIDES`, and the job scripts read those.

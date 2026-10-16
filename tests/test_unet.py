@@ -137,6 +137,114 @@ def test_the_loss_actually_uses_its_weights():
          f"against {everything:.3f} for all pixels")
 
 
+def _weights_from_dataset(confidence: np.ndarray, cfg: UNetConfig) -> np.ndarray:
+    """Run one confidence map through `make_dataset` and return the weight the
+    loss would actually receive -- the transform under test lives in the input
+    pipeline, not in the loss."""
+    import cv2
+
+    root = Path(tempfile.mkdtemp())
+    n = confidence.shape[0]
+    for d in ("images", "labels", "confidence", "tissue"):
+        (root / d).mkdir(parents=True, exist_ok=True)
+    stem = "t0"
+    cv2.imwrite(str(root / "images" / f"{stem}.png"),
+                np.zeros((n, n, 3), np.uint8))
+    cv2.imwrite(str(root / "labels" / f"{stem}.png"),
+                ((confidence >= 0.5) * 255).astype(np.uint8))
+    cv2.imwrite(str(root / "confidence" / f"{stem}.png"),
+                np.clip(confidence * 255, 0, 255).astype(np.uint8))
+    cv2.imwrite(str(root / "tissue" / f"{stem}.png"),
+                np.full((n, n), 255, np.uint8))
+    df = pd.DataFrame([{"id": stem, "tile_size": n, "tissue_fraction": 1.0,
+                        "fat_fraction": 0.0, "slide": "s", "batch": "b"}])
+    ds = make_dataset(df, root, cfg, training=False, batch_size=1)
+    for _, _, w in ds:
+        return np.asarray(w)[0, ..., 0]
+    raise AssertionError("dataset produced nothing")
+
+
+def test_the_dataset_hands_the_loss_the_raw_vote_fraction():
+    """The two loss terms need different weights, so the transform belongs in
+    `make_loss`. A dataset that had already collapsed the vote fraction into
+    one of them could not give the other what it needs."""
+    conf = np.zeros((8, 8), np.float32)
+    conf[0, :] = 1.0
+    conf[1, :] = 0.5
+    w = _weights_from_dataset(conf, UNetConfig())
+    assert w[4, 4] == 0.0, f"expected the raw vote fraction, got {w[4, 4]}"
+    assert w[0, 0] > 0.9
+    assert 0.4 < w[1, 0] < 0.6
+
+
+def _fixture_loss_inputs(n=32):
+    conf = np.zeros((n, n), np.float32)
+    conf[:4, :4] = 1.0                       # a small real droplet
+    label = (conf >= 0.5).astype(np.float32)
+    good = label.copy()
+    bad = label.copy()
+    bad[16:28, 16:28] = 1.0                  # invented, all at confidence 0
+    return conf, label, good, bad
+
+
+def _ev(cfg, label, conf, pred):
+    import keras.ops as K
+    loss = make_loss(cfg)
+    return float(loss(K.convert_to_tensor(label[None, ..., None]),
+                      K.convert_to_tensor(pred[None, ..., None].astype(np.float32)),
+                      K.convert_to_tensor(conf[None, ..., None])))
+
+
+def test_inventing_fat_on_rejected_tissue_costs_something():
+    """The property the whole weighting question is about: painting fat where
+    the ensemble unanimously said background must move the loss."""
+    conf, label, good, bad = _fixture_loss_inputs()
+    penalty = (_ev(UNetConfig(), label, conf, bad)
+               - _ev(UNetConfig(), label, conf, good))
+    assert penalty > 1e-3, (
+        f"inventing 144 px of fat on unanimously-background tissue cost "
+        f"{penalty:.3e}")
+
+
+def test_the_published_folds_weighting_is_still_reachable_and_still_blind():
+    """The first eight folds were trained with the vote fraction in the BCE.
+    Reproducing their numbers requires that exact behaviour, so it stays
+    available by name -- including the blindness, which is the thing being
+    reproduced."""
+    conf, label, good, bad = _fixture_loss_inputs()
+    cfg = UNetConfig(weight_mode="vote_fraction")
+    d = _ev(cfg, label, conf, bad) - _ev(cfg, label, conf, good)
+    assert abs(d) < 1e-9, f"the vote_fraction path should be blind here: {d:.3e}"
+
+
+def test_the_dice_term_is_not_given_certainty():
+    """Dice is a positive-class overlap statistic: both its terms are sums over
+    the positive set. Weighted by certainty instead of by the vote fraction,
+    `sum(w*p)` stops being the model's mass over the voted pixels and becomes
+    its mass over the whole tile, so on an empty label the term saturates near
+    1 with a flat gradient. Two of eight folds trained that way collapsed."""
+    import keras.ops as K
+
+    n = 64
+    conf = np.zeros((n, n), np.float32)       # an entirely empty label
+    label = np.zeros((n, n), np.float32)
+    pred = np.full((n, n), 0.02, np.float32)  # a little probability everywhere
+
+    y = K.convert_to_tensor(label[None, ..., None])
+    p = K.convert_to_tensor(pred[None, ..., None])
+    vote = float(soft_dice_loss(y, p, K.convert_to_tensor(conf[None, ..., None])))
+    cert = float(soft_dice_loss(
+        y, p, K.convert_to_tensor(np.maximum(conf, 1 - conf)[None, ..., None])))
+    assert cert > vote, "fixture does not reproduce the saturation"
+
+    # And the shipped loss must be on the un-saturated side of that.
+    used = _ev(UNetConfig(), label, conf, pred)
+    used_vote = _ev(UNetConfig(weight_mode="vote_fraction"), label, conf, pred)
+    assert abs(used - used_vote) < 0.05, (
+        f"switching weight_mode moved the empty-label loss from {used_vote:.4f} "
+        f"to {used:.4f}; the Dice term is being handed certainty")
+
+
 def test_an_output_pixel_maps_to_its_input_pixel():
     """'same' padding throughout, or a predicted mask is offset from the
     pseudo-label it is scored against and every Dice is quietly wrong."""

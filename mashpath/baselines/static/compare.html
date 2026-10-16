@@ -1,0 +1,337 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hepatic steatosis — two detectors, one slide</title>
+<link rel="icon" href="data:,">
+<script src="openseadragon.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f4f2; --surface-1: #fcfcfb; --surface-2: #eeeeea;
+  --line: #dcdcd6; --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #7c7b76;
+  --seq-400: #3987e5; --seq-450: #2a78d6;
+  --ours: #e34948; --theirs: #2a78d6; --both: #23aa5f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #232321;
+    --line: #35352f; --ink: #ffffff; --ink-2: #c3c2b7; --ink-3: #8e8d84;
+    --ours: #e66767; --theirs: #5b9df0; --both: #3cc47c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #121211; --surface-1: #1a1a19; --surface-2: #232321;
+  --line: #35352f; --ink: #ffffff; --ink-2: #c3c2b7; --ink-3: #8e8d84;
+  --ours: #e66767; --theirs: #5b9df0; --both: #3cc47c;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column;
+  font: 14px/1.55 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--surface-0); color: var(--ink);
+}
+header {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 10px 16px; background: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+}
+header h1 { font-size: 14px; font-weight: 650; margin: 0; }
+header .sub { color: var(--ink-3); font-size: 12px; }
+select, button {
+  font: inherit; color: var(--ink); background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px;
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--ink-3); }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--seq-450); outline-offset: 1px; }
+main { flex: 1; display: flex; min-height: 0; }
+#osd { flex: 1; min-width: 0; background: var(--surface-2); }
+#osd-wrap { position: relative; flex: 1; min-width: 0; display: flex; }
+aside {
+  width: 400px; flex: none; overflow-y: auto; padding: 14px;
+  background: var(--surface-1); border-left: 1px solid var(--line);
+}
+@media (max-width: 900px) {
+  main { flex-direction: column; }
+  aside { width: auto; border-left: none; border-top: 1px solid var(--line); }
+  #osd { min-height: 52vh; }
+}
+.card {
+  background: var(--surface-1); border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px; margin-bottom: 12px;
+}
+.card h2 {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--ink-3); margin: 0 0 9px; font-weight: 650;
+}
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-variant-numeric: tabular-nums; }
+.pair .n { font-size: 31px; font-weight: 620; line-height: 1.05; letter-spacing: -.02em; }
+.pair .n small { font-size: 15px; font-weight: 500; color: var(--ink-2); margin-left: 1px; }
+.pair .who { font-size: 11.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.pair .who i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; font-style: normal; }
+.pair .cap { color: var(--ink-3); font-size: 11px; margin-top: 2px; }
+.delta { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+  font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.delta b { color: var(--ink); }
+.toggle {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 7px;
+  padding: 9px 11px; border-radius: 9px; font-weight: 560;
+  border: 1px solid var(--line); background: var(--surface-2); cursor: pointer;
+}
+.toggle .dot { width: 11px; height: 11px; border-radius: 3px; flex: none; opacity: .25; }
+.toggle[aria-pressed="true"] .dot { opacity: 1; }
+.toggle .k { margin-left: auto; font-size: 11px; color: var(--ink-3); font-weight: 450; }
+#tA[aria-pressed="true"] { border-color: var(--ours); }
+#tB[aria-pressed="true"] { border-color: var(--theirs); }
+#tA .dot { background: var(--ours); }
+#tB .dot { background: var(--theirs); }
+input[type=range] { width: 100%; accent-color: var(--seq-450); margin-top: 4px; }
+.row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-variant-numeric: tabular-nums; }
+.row span:first-child { color: var(--ink-2); }
+.row span:last-child { font-weight: 560; }
+.bar { display: flex; height: 9px; border-radius: 5px; overflow: hidden; margin: 9px 0 5px; background: var(--surface-2); }
+.bar i { display: block; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--ink-2); }
+.legend s { text-decoration: none; display: flex; align-items: center; gap: 5px; }
+.legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.note { font-size: 11.5px; color: var(--ink-3); line-height: 1.45; margin-top: 9px; }
+.caveat { font-size: 11.5px; line-height: 1.45; color: var(--ink-2);
+  border-left: 2px solid var(--line); padding-left: 9px; }
+table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 3px 4px; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; color: var(--ink-2); }
+a { color: var(--seq-450); }
+details summary { cursor: pointer; color: var(--ink-3); font-size: 11.5px; }
+#hint {
+  position: absolute; left: 50%; transform: translateX(-50%); top: 14px;
+  background: var(--surface-1); border: 1px solid var(--line); z-index: 30;
+  border-radius: 999px; padding: 7px 16px; font-size: 13px; color: var(--ink-2);
+  box-shadow: 0 3px 14px rgba(0,0,0,.14);
+}
+#hint b { color: var(--ink); }
+</style>
+
+<header>
+  <h1>Hepatic steatosis — two detectors, one slide</h1>
+  <select id="pick"></select>
+  <span class="sub" id="prov"></span>
+  <button id="theme" style="margin-left:auto" title="Light / dark">◐</button>
+</header>
+
+<main>
+  <div id="osd-wrap">
+    <div id="osd"></div>
+    <div id="hint">Press <b>space</b> to cycle overlays · <b>1</b> / <b>2</b> toggle one · scroll to zoom</div>
+  </div>
+
+  <aside>
+    <div class="card">
+      <h2>Fat area, whole slide</h2>
+      <div class="pair">
+        <div>
+          <div class="who"><i style="background:var(--ours)"></i>Our U-Net</div>
+          <div class="n" id="nA">—<small>%</small></div>
+          <div class="cap">trained on our rule-based labels</div>
+        </div>
+        <div>
+          <div class="who"><i style="background:var(--theirs)"></i>Liver-Quant</div>
+          <div class="n" id="nB">—<small>%</small></div>
+          <div class="cap">published, never tuned here</div>
+        </div>
+      </div>
+      <div class="delta" id="delta"></div>
+    </div>
+
+    <div class="card">
+      <h2>Overlays</h2>
+      <button class="toggle" id="tA" aria-pressed="true">
+        <span class="dot"></span>Our U-Net<span class="k">1</span></button>
+      <button class="toggle" id="tB" aria-pressed="false">
+        <span class="dot"></span>Liver-Quant<span class="k">2</span></button>
+      <label class="note" for="op">Opacity</label>
+      <input type="range" id="op" min="0" max="100" value="62" aria-label="Overlay opacity">
+      <div class="note">Turn both on and the colours sit on top of each other:
+        where they agree you see a muddy overlap, where only one fires you see
+        its colour cleanly. That is the whole comparison.</div>
+    </div>
+
+    <div class="card" id="agreeCard">
+      <h2>Agreement, per pixel</h2>
+      <div class="bar" id="agreeBar"></div>
+      <div class="legend">
+        <s><i style="background:var(--both)"></i>both</s>
+        <s><i style="background:var(--ours)"></i>ours only</s>
+        <s><i style="background:var(--theirs)"></i>theirs only</s>
+      </div>
+      <div style="margin-top:10px" id="agreeRows"></div>
+      <div class="note" id="agreeNote"></div>
+    </div>
+
+    <div class="card">
+      <h2>Where they differ, and why</h2>
+      <table id="diffTable">
+        <tr><th>Question</th><th>Ours</th><th>Liver-Quant</th></tr>
+      </table>
+      <div class="note">Both call fat "a round white void", because lipid
+        dissolves out in processing. They were written independently, so
+        agreement is evidence the labels are real rather than an artefact of one
+        team's thresholds.</div>
+    </div>
+
+    <div class="card">
+      <h2>Read this before quoting a number</h2>
+      <p class="caveat">Neither detector has been checked against a
+        pathologist's segmentation of these slides. Liver-Quant is
+        <i>independent</i>, not <i>ground truth</i> — it reports
+        <span id="rhoNote">a strong correlation with pathologist scores in its
+        own validation cohort</span>, on human biopsies, not mouse liver. A
+        disagreement here tells you the two methods draw a boundary
+        differently; it does not by itself tell you which one is right.</p>
+      <div class="note" id="cite"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let viewer = null, itemA = null, itemB = null, DATA = null, CUR = null;
+const on = { A: true, B: false };
+
+// --- theme -----------------------------------------------------------------
+const applyTheme = t => document.documentElement.setAttribute('data-theme', t);
+let theme = localStorage.getItem('lqtheme') || '';
+if (theme) applyTheme(theme);
+$('#theme').onclick = () => {
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const now = document.documentElement.getAttribute('data-theme')
+    || (dark ? 'dark' : 'light');
+  theme = now === 'dark' ? 'light' : 'dark';
+  applyTheme(theme); localStorage.setItem('lqtheme', theme);
+};
+
+const pct = v => (v === null || v === undefined) ? '—' : v.toFixed(2);
+
+// --- panel painting --------------------------------------------------------
+function paint(s) {
+  CUR = s;
+  $('#nA').innerHTML = pct(s.model_fat_percent) + '<small>%</small>';
+  $('#nB').innerHTML = pct(s.baseline_fat_percent) + '<small>%</small>';
+
+  const d = s.baseline_fat_percent - s.model_fat_percent;
+  const rel = s.model_fat_percent ? 100 * d / s.model_fat_percent : 0;
+  $('#delta').innerHTML =
+    `Liver-Quant reads <b>${d >= 0 ? '+' : ''}${d.toFixed(2)} pp</b> ` +
+    `(${rel >= 0 ? '+' : ''}${rel.toFixed(0)}% relative) over ` +
+    `<b>${s.tissue_mm2.toFixed(1)} mm²</b> of tissue, ` +
+    `both measured on every tissue tile at ${s.mpp} µm/px — no sampling.`;
+
+  $('#prov').textContent =
+    `${s.name} · ${s.width.toLocaleString()} × ${s.height.toLocaleString()} px · ` +
+    `${s.tiles.toLocaleString()} tiles`;
+
+  const a = s.agreement;
+  const card = $('#agreeCard');
+  if (!a) { card.style.display = 'none'; }
+  else {
+    card.style.display = '';
+    const tot = a.both_pct + a.ours_only_pct + a.theirs_only_pct || 1;
+    $('#agreeBar').innerHTML =
+      `<i style="background:var(--both);width:${100*a.both_pct/tot}%"></i>` +
+      `<i style="background:var(--ours);width:${100*a.ours_only_pct/tot}%"></i>` +
+      `<i style="background:var(--theirs);width:${100*a.theirs_only_pct/tot}%"></i>`;
+    const row = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
+    $('#agreeRows').innerHTML =
+      row('Dice', a.pixel_dice.toFixed(3)) +
+      row('IoU', a.pixel_iou.toFixed(3)) +
+      row('Both call it fat', pct(a.both_pct) + '% of tissue') +
+      row('Only ours', pct(a.ours_only_pct) + '% of tissue') +
+      row('Only Liver-Quant', pct(a.theirs_only_pct) + '% of tissue') +
+      (a.tile_rho != null ? row('Per-tile ρ (Spearman)', a.tile_rho.toFixed(2)) : '');
+    $('#agreeNote').textContent = a.note || '';
+  }
+}
+
+function buildDiffTable(rows) {
+  const t = $('#diffTable');
+  t.innerHTML = '<tr><th>Question</th><th>Ours</th><th>Liver-Quant</th></tr>' +
+    rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+}
+
+// --- viewer ----------------------------------------------------------------
+function open(s) {
+  itemA = itemB = null;
+  if (viewer) viewer.destroy();
+  viewer = OpenSeadragon({
+    id: 'osd', prefixUrl: 'images/', showNavigator: true,
+    navigatorPosition: 'BOTTOM_RIGHT', maxZoomPixelRatio: 2.5,
+    visibilityRatio: 1, constrainDuringPan: true, tileSources: `${s.dir}/slide.dzi`,
+  });
+  viewer.addHandler('open', () => {
+    // Added in sequence so the paint order is deterministic: ours underneath,
+    // theirs on top. With both on, the top layer's colour wins where they
+    // agree, which is why the legend calls that band "both" rather than
+    // claiming either colour means anything there.
+    viewer.addTiledImage({
+      tileSource: `${s.dir}/${s.model_overlay}`, opacity: 0,
+      success: e => { itemA = e.item; apply(); },
+    });
+    viewer.addTiledImage({
+      tileSource: `${s.dir}/${s.baseline_overlay}`, opacity: 0,
+      success: e => { itemB = e.item; apply(); },
+    });
+  });
+  paint(s);
+}
+
+function apply() {
+  const o = $('#op').value / 100;
+  if (itemA) itemA.setOpacity(on.A ? o : 0);
+  if (itemB) itemB.setOpacity(on.B ? o : 0);
+  $('#tA').setAttribute('aria-pressed', String(on.A));
+  $('#tB').setAttribute('aria-pressed', String(on.B));
+}
+
+$('#tA').onclick = () => { on.A = !on.A; apply(); };
+$('#tB').onclick = () => { on.B = !on.B; apply(); };
+$('#op').oninput = apply;
+
+// space cycles the four states, which is the fastest way to see a difference:
+// none -> ours -> theirs -> both. Flipping between two static images is how
+// the eye detects a changed region; a side-by-side makes you hunt.
+const CYCLE = [[false,false],[true,false],[false,true],[true,true]];
+let ci = 1;
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    ci = (ci + 1) % CYCLE.length;
+    [on.A, on.B] = CYCLE[ci]; apply();
+  } else if (e.key === '1') { on.A = !on.A; apply(); }
+  else if (e.key === '2') { on.B = !on.B; apply(); }
+});
+
+// --- boot ------------------------------------------------------------------
+fetch('compare.json').then(r => r.json()).then(d => {
+  DATA = d;
+  buildDiffTable(d.differences || []);
+  $('#cite').innerHTML = d.citation || '';
+  if (d.baseline_rho_note) $('#rhoNote').textContent = d.baseline_rho_note;
+  const pick = $('#pick');
+  d.slides.forEach((s, i) => {
+    const o = document.createElement('option');
+    o.value = i; o.textContent = `${s.name} — ${pct(s.model_fat_percent)}% / ${pct(s.baseline_fat_percent)}%`;
+    pick.appendChild(o);
+  });
+  pick.onchange = () => open(d.slides[+pick.value]);
+  pick.style.display = d.slides.length > 1 ? '' : 'none';
+  open(d.slides[0]);
+});
+
+setTimeout(() => {
+  const h = $('#hint');
+  if (h) { h.style.transition = 'opacity .6s'; h.style.opacity = 0;
+           setTimeout(() => h.remove(), 700); }
+}, 6000);
+</script>
