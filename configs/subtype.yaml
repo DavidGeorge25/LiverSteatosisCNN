@@ -1,0 +1,30 @@
+# Large-droplet vs small-droplet macrovesicular steatosis (Ld-MaS / Sd-MaS).
+#
+# NOT a MashConfig overlay: MashConfig rejects unknown top-level keys, so this
+# file is read by `mashpath.features.steatosis.subtype` on its own
+# (`--subtype-config configs/subtype.yaml`) and is never passed as --config.
+# Method, the justification for the cut and its sensitivity analysis:
+# docs/STEATOSIS_SUBTYPES.md.
+#
+# THE CUT. A macro droplet is LARGE when its equivalent diameter is at least
+# half the hepatocyte's: 0.5 x 23.5 um = 11.75 um, which the stored histogram
+# resolves at its 12 um edge (113 um2). 23.5 um is this cohort's own median
+# hepatocyte diameter (ballooning watershed, R25-264-1, upscale 2). The
+# conclusions are re-derived at every cut from 8 to 20 um in the doc; none of
+# the zonal ones moves.
+#
+# WHAT IT IS NOT. Nothing here measures microvesicular steatosis. Droplets
+# under 1 um are not objects at 0.5 um/px; the detector's 3-40 um2 band
+# (LIMITATIONS.md §9) is recorded separately and is not micro either.
+
+subtype:
+  hepatocyte_diameter_um: 23.5
+  large_fraction_of_cell: 0.5
+  large_diameter_um: 12.0     # explicit, = the histogram edge nearest 11.75
+
+  # nuclear-displacement test (validation only; not used by the survey)
+  rim_contact_um: 1.5
+  flat_axis_ratio_max: 0.6
+  tangent_angle_min_deg: 60.0
+  min_nucleus_area_um2: 18.0
+  max_nucleus_area_um2: 120.0
