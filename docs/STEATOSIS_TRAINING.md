@@ -136,6 +136,20 @@ package at `outputs/annotation_set_v1/` remains the gate.
 > overlap statistic and certainty breaks it. `--weight-mode vote_fraction`
 > reproduces the eight folds below exactly.
 
+> **Corrected again 2026-10-16** — and this one applies to every run so far,
+> including the certainty folds. Under Keras 3 `model.fit` never handed the
+> per-pixel weight to the loss at all: it called `loss(y_true, y_pred)`,
+> computed **unweighted** BCE + Dice, and multiplied the result by the batch's
+> mean vote fraction. So `certainty` and `vote_fraction` trained identically,
+> no pixel was ever down-weighted, and a batch with no voted pixel (most CCl4
+> batches) gave zero gradient. Affected: every model in `outputs/unet/`, all of
+> which ran with `confidence_weighting` on. Their measured floors, AUCs and
+> Dice are what those models do; they are not evidence about the weighting.
+> Fixed by `unet.pack_weights`: the weight travels as a second channel of
+> y_true and `make_loss` unpacks it, as `finetune.py` already did. Checkpoints
+> are unaffected in form and load as before. Details, and the tests that now go
+> through `fit`: `STEATOSIS_EXPERT_LOOP.md` §9.
+
 | switch | default | why that default |
 | --- | --- | --- |
 | `confidence_weighting` | **on** | 26% of a positive tile's label area is contested; unweighted BCE spends equal gradient on a pixel nine members agreed about and one five argued over |
@@ -186,6 +200,73 @@ predicts what happens when the lab stains a new run next month.
 **Read the spread, not the mean.** A model at 0.90 on seven batches and 0.55 on
 the eighth has a mean of 0.85, reads as a good model, and will fail on the next
 staining run. The 0.55 is the finding.
+
+### On this laptop: the Apple GPU (`.venv-metal`)
+
+When Fir is out of reach. Measured 2026-10-16 on the M4 (10 cores, 24 GB,
+macOS 15.7) with `python -m mashpath.train.bench`, which runs `train_fold`'s own
+model, loss, `make_dataset(training=True)` + `pack_weights` and Adam at the
+defaults (256 px crop, batch 16, base 32, depth 4, strong augmentation) for a
+wall-clock budget. Measured while review agents were running, load average
+10-16, so the CPU rows are pessimistic; the GPU rows are less exposed.
+
+| path | train, real pipeline | train, cached batch | inference, 512 px | vs TF/CPU on a v4 checkpoint |
+| --- | ---: | ---: | ---: | --- |
+| `.venv` TF 2.21 CPU | 2.1 tiles/s | 2.5 | 9.1 tiles/s | reference |
+| `.venv-metal` TF 2.18.1 + tensorflow-metal 1.2.0 | **15.3** | 16.8 | **48** | max \|Δp\| 1.8e-6, 0 px flip at 0.5 |
+| Keras 3.15 torch backend, MPS (torch 2.14.1) | 5.9 | 6.3 | — | max \|Δp\| 1.7e-6, 0 px flip |
+
+Loss fell over the 2-minute run on every path (Metal 0.82 → 0.42). The real
+pipeline is within 10% of the cached batch on Metal, so decode + augmentation
+are not yet the bottleneck. `tests/test_unet.py`, `test_hitl_core.py` and
+`test_hitl_loop.py` pass unchanged under `.venv-metal`; `test_unet.py` passes
+under the torch backend too, which needed no code change (Keras iterates the
+tf.data pipeline itself). The torch venv was deleted after measuring: it is
+2.3 GB and 2.6x slower than Metal.
+
+Wall-clock estimates on Metal (CPU in brackets), from those rates:
+
+- **A full LOBO fold from scratch**: ~29,400 fit tiles + ~3,900 dev tiles an
+  epoch, 10-15 epochs before early stopping (the v4 sweep ran 10-15) --
+  ~33 min an epoch, **~6-8.5 h** a fold (CPU: ~4 h an epoch, 40-60 h).
+- **A fine-tune** of one fold's `best.keras` on ~1,600 corrected tiles + equal
+  replay for 6 epochs: `finetune`'s auto steps are 4 passes over the ~1,200
+  corrected fit tiles at half of each batch, ~600 steps = 9,600 tiles an
+  epoch -- ~63 min of fitting, plus held-out, reserved and reference scoring
+  of both models at 48 tiles/s: **~1.2 h** (CPU: ~8 h).
+
+```bash
+# once: ~1.8 GB. TF 2.18.1 is the newest TF tensorflow-metal 1.2.0 works with;
+# the main .venv's TF 2.21 has no Metal plugin. Gitignored by `.venv-*/`.
+/opt/homebrew/bin/python3.12 -m venv .venv-metal
+.venv-metal/bin/pip install --no-cache-dir tensorflow==2.18.1 tensorflow-metal==1.2.0 \
+    pandas opencv-python-headless scikit-image scipy pyyaml \
+    openslide-python openslide-bin pytest
+.venv-metal/bin/python -c "import tensorflow as tf; print(tf.config.list_physical_devices('GPU'))"
+
+# check the device before trusting it: same checkpoint, same tiles, two backends
+.venv/bin/python       -m mashpath.train.bench predict --checkpoint outputs/unet/teacher_pair/v4/best.keras --out /tmp/cpu.npz
+.venv-metal/bin/python -m mashpath.train.bench predict --checkpoint outputs/unet/teacher_pair/v4/best.keras --out /tmp/gpu.npz
+.venv/bin/python       -m mashpath.train.bench compare /tmp/cpu.npz /tmp/gpu.npz
+.venv-metal/bin/python -m mashpath.train.bench train --seconds 120       # tiles/s here
+
+# a fold, and a fine-tune: the same commands as on Fir, in the other venv
+.venv-metal/bin/python -m mashpath.train.unet --manifest outputs/dataset_v4_local/manifest.csv \
+    --root outputs/dataset_v4_local --held-out 2026-04-20_CCl4_HE \
+    --out outputs/unet/local_v4_packed/2026-04-20_CCl4_HE \
+    --reserved-root outputs/dataset_v4_local_reserved
+.venv-metal/bin/python -m mashpath.train.finetune --run outputs/unet/<run> --fold <batch> \
+    --refined outputs/hitl/refined/r1 --reference outputs/hitl/reference/r1 \
+    --reserved-root outputs/dataset_v4_local_reserved --out outputs/unet/ft_r1/<batch> --epochs 6
+```
+
+TF 2.18 pins numpy 2.0.2, whose Accelerate matmul prints spurious
+`divide by zero` / `overflow encountered in matmul` warnings from
+`augment.py`; the augmented tiles are bit-identical to the main venv's
+(checked on 5 seeded draws of a real tile). Ignore them.
+
+Run one job at a time; the GPU is one device and two fits share it. Keep the
+lid open and `caffeinate -i` the job: a sleeping Mac stops the GPU mid-epoch.
 
 ---
 

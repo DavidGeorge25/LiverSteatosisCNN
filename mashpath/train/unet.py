@@ -75,8 +75,9 @@ class UNetConfig:
     #                    about weighs 1 whichever way they agreed; a pixel five
     #                    argued over weighs 0.5. This is what §5 of
     #                    STEATOSIS_TRAINING.md describes.
-    #   "vote_fraction"  c itself. What the first eight folds were trained
-    #                    with, kept so those runs reproduce exactly. It sets
+    #   "vote_fraction"  c itself. What the first eight folds were MEANT to
+    #                    be trained with (they were not: see
+    #                    `legacy_batch_weight`). It sets
     #                    the weight of every unanimously-background pixel to
     #                    ZERO, and `weighted_bce` reduces as sum(bce*w)/sum(w),
     #                    so such a pixel enters neither the numerator nor the
@@ -88,11 +89,23 @@ class UNetConfig:
     # the measurement showing what happens when it is not.
     weight_mode: str = "certainty"   # certainty | vote_fraction
 
-    # Weight floor, applied after `weight_mode`. Pixels below it contribute
-    # nothing. 0 keeps every pixel and lets the weight do the work; raising it
-    # is a harder, more explicit claim about which pseudo-label pixels are
-    # worth learning. Under "certainty" the weight never falls below 0.5, so a
-    # floor above that discards the contested band outright.
+    # Reproduce how every run before 2026-10-16 ACTUALLY trained: hand `fit`
+    # the (x, y, w) tuple, so Keras 3 drops w from the loss call, computes
+    # unweighted BCE + Dice, and scales each batch by mean(w). `weight_mode`
+    # then has no effect. Off: the weight is packed into y_true and reaches
+    # the loss per pixel (`pack_weights`). Exists only so an old fold can be
+    # re-run like-for-like beside a fixed one.
+    legacy_batch_weight: bool = False
+
+    # Weight floor, applied to the BCE weight after `weight_mode`. Pixels
+    # below it contribute nothing. 0 keeps every pixel and lets the weight do
+    # the work; raising it is a harder, more explicit claim about which
+    # pseudo-label pixels are worth learning. Under "certainty" the weight
+    # never falls below 0.5, so a floor above that discards the contested
+    # band outright. (Until 2026-10-16 the floor was applied to the raw vote
+    # fraction in `make_dataset`, before `weight_mode`, so under "certainty"
+    # a floored pixel came back at weight max(0, 1-0) = 1 -- the opposite of
+    # the intent. No run ever set it; the CLI never exposed it.)
     confidence_floor: float = 0.0
     # Slides held out of the fit, from the TRAINING batches, for early stopping
     # and checkpoint selection. See `_dev_split`.
@@ -152,11 +165,13 @@ def build_unet(cfg: UNetConfig, channels: int = 3):
 def weighted_bce(y_true, y_pred, sample_weight=None):
     """Per-pixel BCE, weighted by how much the ensemble agreed about that pixel.
 
-    Keras applies `sample_weight` for us when it is passed through the dataset,
-    so this exists to keep the reduction explicit: the mean is over WEIGHT, not
-    over pixels. Dividing by pixel count instead would let a tile whose label is
-    almost entirely contested contribute as much gradient as one the ensemble
-    was unanimous about, which is the opposite of the intent.
+    The reduction is explicit: the mean is over WEIGHT, not over pixels.
+    Dividing by pixel count instead would let a tile whose label is almost
+    entirely contested contribute as much gradient as one the ensemble was
+    unanimous about, which is the opposite of the intent. Under `fit` the
+    weight reaches this function only because `make_loss` unpacks it from
+    y_true; Keras itself never hands a function loss its `sample_weight`
+    (see `pack_weights`).
     """
     import keras.ops as K
     eps = 1e-7
@@ -241,20 +256,37 @@ def make_loss(cfg: "UNetConfig"):
       selection a lottery.
 
     So the fix to one term must not be applied to the other. Dice behaves
-    exactly as it did in the first eight folds; only the BCE changes.
+    exactly as it was designed for the first eight folds; only the BCE
+    changes.
+
+    HOW THE WEIGHT GETS HERE. Two call forms, one arithmetic:
+
+      loss(y, p, w)    direct, as the unit tests call it;
+      loss(yw, p)      under `fit`/`evaluate`, where y_true is the 2-channel
+                       [label, vote fraction] that `pack_weights` builds.
+
+    The second is the only form that works under Keras 3. Its `fit` calls a
+    plain-function loss as fn(y_true, y_pred) -- never with the dataset's
+    sample_weight -- and multiplies the scalar it returns by the batch's
+    MEAN weight afterwards. Every run before 2026-10-16 trained that way;
+    see docs/STEATOSIS_TRAINING.md §5 for what it did to them.
     """
     import keras.ops as K
 
+    if cfg.weight_mode not in ("certainty", "vote_fraction"):
+        raise ValueError(f"weight_mode must be 'certainty' or 'vote_fraction', "
+                         f"got {cfg.weight_mode!r}")
+
     def loss(y_true, y_pred, sample_weight=None):
+        if sample_weight is None and y_true.shape[-1] == 2:
+            y_true, sample_weight = y_true[..., 0:1], y_true[..., 1:2]
         if sample_weight is None or cfg.weight_mode == "vote_fraction":
             w_bce = sample_weight
-        elif cfg.weight_mode == "certainty":
-            w_bce = K.maximum(sample_weight, 1.0 - sample_weight)
         else:
-            raise ValueError(
-                f"weight_mode must be 'certainty' or 'vote_fraction', "
-                f"got {cfg.weight_mode!r}"
-            )
+            w_bce = K.maximum(sample_weight, 1.0 - sample_weight)
+        if w_bce is not None and cfg.confidence_floor > 0:
+            w_bce = K.where(w_bce >= cfg.confidence_floor, w_bce,
+                            K.zeros_like(w_bce))
         out = weighted_bce(y_true, y_pred, w_bce)
         if cfg.dice_weight:
             out = out + cfg.dice_weight * soft_dice_loss(y_true, y_pred,
@@ -262,6 +294,29 @@ def make_loss(cfg: "UNetConfig"):
         return out
     loss.__name__ = "weighted_bce_dice"
     return loss
+
+
+def pack_weights(ds):
+    """(x, y, w) batches -> (x, [y, w]): the per-pixel weight rides in y_true.
+
+    Why not hand `fit` the 3-tuple. Keras 3 (3.14 on Fir, 3.15 here) reads the
+    third element as `sample_weight` and does NOT pass it to a plain-function
+    loss: the loss is called as fn(y_true, y_pred) and its scalar output is
+    multiplied by mean(w) over the batch. A per-pixel weight therefore
+    collapsed to one number per batch, `weight_mode` changed nothing, and a
+    batch with no voted pixel (mean vote fraction 0 -- most CCl4 batches)
+    contributed zero gradient. Inside y_true the weight cannot be dropped:
+    `make_loss` unpacks it and does its own reduction, and there is no
+    sample_weight left for Keras to apply on top.
+
+    The model never sees the extra channel, so the saved graph is unchanged
+    and `keras.models.load_model(path, compile=False)` loads every checkpoint,
+    old or new, for inference. Backend-neutral: Keras iterates a tf.data
+    pipeline under the torch and jax backends too.
+    """
+    import tensorflow as tf
+    return ds.map(lambda x, y, w: (x, tf.concat([y, w], axis=-1)),
+                  num_parallel_calls=tf.data.AUTOTUNE)
 
 
 def dice(y_true, y_pred, threshold: float = 0.5) -> float:
@@ -364,12 +419,11 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
         Deliberately NOT transformed here. The two loss terms need different
         weights -- see `make_loss` -- and a dataset that has already collapsed
         the vote fraction into one of them cannot give the other what it
-        needs.
+        needs. The confidence floor is a statement about the BCE weight
+        and so is applied in `make_loss` too, after `weight_mode`.
         """
         if not cfg.confidence_weighting:
             w = tf.ones_like(w)
-        if cfg.confidence_floor > 0:
-            w = tf.where(w >= cfg.confidence_floor, w, tf.zeros_like(w))
         return x, y, w
 
     AUTO = tf.data.AUTOTUNE
@@ -618,12 +672,17 @@ def train_fold(manifest: pd.DataFrame, root: str | Path, held_out: str,
     model = build_unet(cfg)
     model.compile(optimizer=keras.optimizers.Adam(cfg.learning_rate),
                   loss=make_loss(cfg))
+    pack = (lambda ds: ds) if cfg.legacy_batch_weight else pack_weights
     hist = model.fit(
-        make_dataset(fit_df, root, cfg, training=True),
+        # Packed, so the per-pixel weight reaches the loss: see `pack_weights`.
+        pack(make_dataset(fit_df, root, cfg, training=True)),
         # Dev, NOT the held-out batch: see `_dev_split`. The held-out batch is
-        # scored once, after training, and never chooses a weight.
-        validation_data=make_dataset(dev_df, root, cfg, training=False,
-                                     batch_size=max(cfg.batch_size // 2, 1)),
+        # scored once, after training, and never chooses a weight. Packed
+        # too, so val_loss -- which picks the checkpoint -- is the same
+        # per-pixel-weighted quantity the fit minimises.
+        validation_data=pack(make_dataset(
+            dev_df, root, cfg, training=False,
+            batch_size=max(cfg.batch_size // 2, 1))),
         epochs=cfg.epochs, verbose=verbose,
         callbacks=[
             keras.callbacks.ModelCheckpoint(
@@ -681,8 +740,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--weight-mode", default=None,
                    choices=["certainty", "vote_fraction"],
                    help="how the vote fraction becomes a weight; "
-                        "'vote_fraction' reproduces the first eight folds and "
+                        "'vote_fraction' is the first eight folds' intended weight and "
                         "gives every unanimously-background pixel weight 0")
+    p.add_argument("--confidence-floor", type=float, default=None,
+                   help="BCE weight below which a pixel contributes nothing "
+                        "(after --weight-mode); default 0")
+    p.add_argument("--legacy-batch-weight", action="store_true",
+                   help="train as every run before 2026-10-16 did: per-pixel "
+                        "weight dropped by Keras, batch scaled by mean(w)")
     p.add_argument("--augment", default=None, choices=["none", "mild", "strong"])
     p.add_argument("--stain-normalize", default=None,
                    choices=["none", "macenko", "reinhard"])
@@ -694,11 +759,14 @@ def main(argv: list[str] | None = None) -> int:
                  ("batch_size", a.batch_size), ("augment", a.augment),
                  ("stain_normalize", a.stain_normalize),
                  ("weight_mode", a.weight_mode),
+                 ("confidence_floor", a.confidence_floor),
                  ("dice_weight", a.dice_weight)):
         if v is not None:
             setattr(cfg, k, v)
     if a.no_confidence:
         cfg.confidence_weighting = False
+    if a.legacy_batch_weight:
+        cfg.legacy_batch_weight = True
 
     manifest = pd.read_csv(a.manifest)
     out = Path(a.out)

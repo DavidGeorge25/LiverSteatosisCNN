@@ -1,6 +1,9 @@
 .venv/
-.venv-*/          # redundant per-feature venvs; .venv has everything
-models/           # StarDist weights cached by cluster/cache_model.py
+# Per-feature venvs (.venv-metal: the Apple-GPU trainer, docs/STEATOSIS_TRAINING.md
+# §6). gitignore has no trailing comments, so this note sits on its own line.
+.venv-*/
+# StarDist weights cached by cluster/cache_model.py
+models/
 outputs/
 data/
 *.svs

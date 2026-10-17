@@ -207,10 +207,10 @@ def test_inventing_fat_on_rejected_tissue_costs_something():
 
 
 def test_the_published_folds_weighting_is_still_reachable_and_still_blind():
-    """The first eight folds were trained with the vote fraction in the BCE.
-    Reproducing their numbers requires that exact behaviour, so it stays
-    available by name -- including the blindness, which is the thing being
-    reproduced."""
+    """The first eight folds were designed with the vote fraction in the BCE
+    (and, under Keras 3, actually trained unweighted -- see
+    `UNetConfig.legacy_batch_weight`). The design stays available by name,
+    including the blindness, so it can be compared with certainty."""
     conf, label, good, bad = _fixture_loss_inputs()
     cfg = UNetConfig(weight_mode="vote_fraction")
     d = _ev(cfg, label, conf, bad) - _ev(cfg, label, conf, good)
@@ -354,6 +354,154 @@ def test_an_empty_label_has_no_cliff_to_fall_off():
     # The step from "essentially zero" to "a little" must be small, not a cliff.
     assert losses[1] - losses[0] < 0.2, f"cliff between 1e-9 and 1e-4: {losses}"
 
+
+
+# ---- the weight must reach the gradient THROUGH model.fit ----------------------
+#
+# Everything above calls the loss directly, with the weight as a third
+# argument -- which works, and is why none of it caught that Keras 3's `fit`
+# never makes that call. It calls fn(y_true, y_pred) and scales the result by
+# the batch-mean weight (docs/STEATOSIS_EXPERT_LOOP.md §9). These tests take
+# one optimizer step through `fit` itself and compare the weights it leaves.
+
+def _one_step(cfg: UNetConfig, x, y, w, packed: bool = True) -> np.ndarray:
+    """Weights of a tiny U-Net after ONE SGD step on one batch, from a fixed
+    initialisation. `packed=False` is the pre-fix path: (x, y, w) straight
+    into `fit`, so Keras treats w as sample_weight."""
+    import keras
+    import tensorflow as tf
+    from mashpath.train.unet import pack_weights
+    keras.utils.set_random_seed(0)
+    m = build_unet(UNetConfig(base_filters=2, depth=1, dropout=0.0))
+    m.compile(optimizer=keras.optimizers.SGD(0.5), loss=make_loss(cfg))
+    ds = tf.data.Dataset.from_tensor_slices((x, y, w)).batch(len(x))
+    m.fit(pack_weights(ds) if packed else ds, epochs=1, verbose=0, shuffle=False)
+    return np.concatenate([np.ravel(v) for v in m.get_weights()])
+
+
+def _step_inputs(n: int = 2, size: int = 16):
+    rng = np.random.default_rng(0)
+    x = rng.random((n, size, size, 3)).astype(np.float32)
+    y = np.zeros((n, size, size, 1), np.float32)
+    y[:, 2:6, 2:6] = 1.0
+    w = np.zeros_like(y)
+    w[:, 2:6, 2:6] = 1.0                         # a unanimous droplet ...
+    w[:, 8:, 8:] = 0.5                           # ... and a contested quadrant
+    return x, y, w
+
+
+def test_fit_ignores_labels_where_the_weight_is_zero():
+    """Change the label only where the weight is 0: the update must not move.
+    vote_fraction mode, where both terms take w itself, so w == 0 means the
+    pixel is in neither numerator nor normaliser of either term."""
+    cfg = UNetConfig(weight_mode="vote_fraction")
+    x, y, w = _step_inputs()
+    y2 = y.copy()
+    y2[:, 10:14, 0:4] = 1.0                      # invented, at w == 0
+    a, b = _one_step(cfg, x, y, w), _one_step(cfg, x, y2, w)
+    assert np.allclose(a, b, atol=1e-7, rtol=0), \
+        f"zero-weight pixels moved the update by {np.abs(a - b).max():.2e}"
+    # The pre-fix path saw those pixels at full weight: the label change moves it.
+    a0, b0 = (_one_step(cfg, x, y, w, packed=False),
+              _one_step(cfg, x, y2, w, packed=False))
+    assert np.abs(a0 - b0).max() > 1e-5, "fixture no longer shows the old bug"
+
+
+def test_the_two_weight_modes_now_train_differently():
+    x, y, w = _step_inputs()
+    cert = _one_step(UNetConfig(weight_mode="certainty"), x, y, w)
+    vote = _one_step(UNetConfig(weight_mode="vote_fraction"), x, y, w)
+    assert np.abs(cert - vote).max() > 1e-5, "weight_mode does not reach the gradient"
+    # Before the fix they were identical: the loss never saw a weight, so the
+    # mode switch inside it had nothing to act on.
+    c0 = _one_step(UNetConfig(weight_mode="certainty"), x, y, w, packed=False)
+    v0 = _one_step(UNetConfig(weight_mode="vote_fraction"), x, y, w, packed=False)
+    assert np.allclose(c0, v0, atol=1e-7, rtol=0), "fixture no longer shows the old bug"
+
+
+def test_a_batch_with_no_voted_pixel_still_teaches():
+    """An all-background batch (every pixel w == 0: CCl4) is unanimous, so
+    under certainty it is the most trustworthy batch there is. Pre-fix,
+    Keras scaled its loss by mean(w) == 0 and it taught nothing."""
+    x, _, _ = _step_inputs()
+    y = np.zeros((len(x), 16, 16, 1), np.float32)
+    w = np.zeros_like(y)
+    import keras
+    keras.utils.set_random_seed(0)
+    init = np.concatenate([np.ravel(v) for v in build_unet(
+        UNetConfig(base_filters=2, depth=1, dropout=0.0)).get_weights()])
+    after = _one_step(UNetConfig(), x, y, w)
+    before_fix = _one_step(UNetConfig(), x, y, w, packed=False)
+    assert np.abs(after - init).max() > 1e-4, "an unanimous batch gave no gradient"
+    # BatchNorm moving statistics update in a forward pass whatever the loss,
+    # so compare trainable weights only for the pre-fix zero-gradient claim.
+    assert _trainable_delta(before_fix, init) < 1e-9, "fixture no longer shows the old bug"
+
+
+def _trainable_delta(a: np.ndarray, b: np.ndarray) -> float:
+    import keras
+    keras.utils.set_random_seed(0)
+    m = build_unet(UNetConfig(base_filters=2, depth=1, dropout=0.0))
+    mask = np.concatenate([np.full(int(np.prod(v.shape)), v.trainable)
+                           for v in m.weights])
+    return float(np.abs(a - b)[mask].max())
+
+
+def test_fit_and_a_direct_call_compute_the_same_loss():
+    """The packed y_true must give exactly the number the 3-argument call
+    gives, so every loss-level test above still describes training."""
+    import keras
+    import keras.ops as K
+    import tensorflow as tf
+    from mashpath.train.unet import pack_weights
+    x, y, w = _step_inputs()
+    cfg = UNetConfig()
+    keras.utils.set_random_seed(0)
+    m = build_unet(UNetConfig(base_filters=2, depth=1, dropout=0.0))
+    m.compile(loss=make_loss(cfg))
+    ds = pack_weights(tf.data.Dataset.from_tensor_slices((x, y, w)).batch(len(x)))
+    via_fit = float(m.evaluate(ds, verbose=0))
+    p = m.predict(x, verbose=0)
+    direct = float(make_loss(cfg)(K.convert_to_tensor(y), K.convert_to_tensor(p),
+                                  K.convert_to_tensor(w)))
+    assert abs(via_fit - direct) < 1e-5, (via_fit, direct)
+
+
+def test_a_checkpoint_trained_packed_loads_for_inference(tmp_path=None):
+    """The extra channel lives in the targets, never in the model, so a
+    checkpoint saved by `fit` loads with compile=False and predicts 1 channel."""
+    import keras
+    import tensorflow as tf
+    from mashpath.train.unet import pack_weights
+    d = Path(tmp_path or tempfile.mkdtemp())
+    x, y, w = _step_inputs()
+    keras.utils.set_random_seed(0)
+    m = build_unet(UNetConfig(base_filters=2, depth=1, dropout=0.0))
+    m.compile(optimizer="sgd", loss=make_loss(UNetConfig()))
+    m.fit(pack_weights(tf.data.Dataset.from_tensor_slices((x, y, w)).batch(2)),
+          epochs=1, verbose=0)
+    m.save(str(d / "best.keras"))
+    r = keras.models.load_model(str(d / "best.keras"), compile=False)
+    assert r.predict(x, verbose=0).shape == (2, 16, 16, 1)
+    assert np.allclose(r.predict(x, verbose=0), m.predict(x, verbose=0), atol=1e-6)
+
+
+def test_the_confidence_floor_applies_after_the_weight_mode():
+    """A floor of 0.75 under certainty must drop the contested band (certainty
+    < 0.75), not -- as when it was applied to the raw vote fraction -- turn
+    every floored pixel into a certainty-1 pixel."""
+    import keras.ops as K
+    y = np.zeros((1, 4, 4, 1), np.float32)
+    p = np.full((1, 4, 4, 1), 0.3, np.float32)
+    p[:, :2] = 0.9                               # the contested half is the hard half
+    w = np.zeros_like(y)
+    w[:, :2] = 0.5
+    args = [K.convert_to_tensor(a) for a in (y, p, w)]
+    no_floor = float(make_loss(UNetConfig(dice_weight=0))(*args))
+    floored = float(make_loss(UNetConfig(dice_weight=0, confidence_floor=0.75))(*args))
+    easy_only = float(weighted_bce(args[0][:, 2:], args[1][:, 2:]))
+    assert abs(floored - easy_only) < 1e-5, (floored, easy_only)
+    assert no_floor > floored + 0.3
 
 
 def main() -> int:
