@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--ROBOTS-->
+<title>Steatosis Label Review</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div id="start" class="screen">
+  <div class="card">
+    <h1>Steatosis label review</h1>
+    <p class="lede">You will see one 512&times;512 px field at a time (about 250&nbsp;&micro;m across, full scan
+      resolution). Every white object the detector considered is outlined. <b>Filled yellow</b> =
+      the detector called it a fat droplet. <b>Dashed</b> outlines = it looked and said no (blue), vessel (red), too small / micro (cyan).
+      Click anything it got wrong.</p>
+    <label>Your initials <input id="initials" maxlength="6" autocomplete="off" placeholder="e.g. JS"></label>
+    <label id="slotRow">Reviewer number (from the coordinator)
+      <select id="slot"></select></label>
+    <p id="roundInfo" class="muted"></p>
+    <p id="resumeInfo" class="muted"></p>
+    <div class="row">
+      <button id="go" class="primary">Start</button>
+      <button id="goPrefs" class="ghost" style="display:none">Compare masks (A/B)</button>
+    </div>
+    <details><summary>Keyboard shortcuts</summary><div class="keys" id="keysStart"></div></details>
+    <p id="storeWarn" class="warn" style="display:none"></p>
+  </div>
+</div>
+
+<div id="main" class="screen" style="display:none">
+  <header>
+    <div class="title"><b id="tileTitle">Tile</b> <span id="tileFlags" class="muted"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div id="progText" class="muted"></div>
+    <div id="saveState" class="pill">not saved</div>
+    <button id="helpBtn" class="ghost" title="Shortcuts (?)">?</button>
+  </header>
+  <div class="body">
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="tip"></div>
+      <div id="modeBadge"></div>
+      <div class="zoomctl">
+        <button data-z="fit" title="Fit (0)">Fit</button>
+        <button data-z="1" title="Native pixels (Z)">1:1</button>
+        <button data-z="2" title="2x">2&times;</button>
+        <span id="zoomText" class="muted"></span>
+      </div>
+    </div>
+    <aside>
+      <section>
+        <h3>Objects <span class="muted" id="objCount"></span></h3>
+        <div class="legend" id="legend"></div>
+        <p class="hint">Hover an outline, then press a number &mdash; or click to cycle.
+          <kbd>0</kbd> resets it to the detector's call. <kbd>S</kbd> marks a fused group whose outline is wrong.</p>
+      </section>
+      <section>
+        <h3>Paint what no outline covers</h3>
+        <div class="row">
+          <button id="addBtn" class="tool" title="A">+ Add fat <kbd>A</kbd></button>
+          <button id="remBtn" class="tool" title="E">&minus; Remove <kbd>E</kbd></button>
+        </div>
+        <label class="inline"><input type="checkbox" id="microPaint"> painted fat is <i>microvesicular</i></label>
+        <p class="hint">Click points or drag a lasso; <kbd>Enter</kbd> or click the first point closes it.
+          <kbd>Esc</kbd> stops. Hover a region and press <kbd>Backspace</kbd> to delete it.</p>
+        <div id="regionList" class="muted"></div>
+      </section>
+      <section>
+        <h3>Field calls</h3>
+        <div class="call" data-key="micro"><span>Microvesicular <kbd>M</kbd></span></div>
+        <div class="call" data-key="macro_large_present"><span>Large-droplet (&gt;&frac12; cell) <kbd>L</kbd></span></div>
+        <div class="call" data-key="macro_small_present"><span>Small-droplet macro <kbd>K</kbd></span></div>
+        <div class="call" data-key="quality"><span>Image quality <kbd>Q</kbd></span></div>
+      </section>
+      <section>
+        <h3>When you are done with this field</h3>
+        <div class="call" data-key="__conf"><span>Confidence <kbd>C</kbd></span></div>
+        <label class="inline"><input type="checkbox" id="stillWrong"> the label is still wrong and I could not fix it <kbd>W</kbd></label>
+        <textarea id="notes" rows="2" placeholder="Notes (N to type, Esc to leave)"></textarea>
+        <div class="row">
+          <button id="prevBtn" class="ghost">&larr; Back</button>
+          <button id="nextBtn" class="primary">Save &amp; next <kbd>Enter</kbd></button>
+        </div>
+      </section>
+      <section class="footer">
+        <div class="row">
+          <button id="exportBtn" class="ghost">Download my results (.jsonl)</button>
+          <label class="ghost filebtn">Restore from file<input type="file" id="importFile" accept=".jsonl,.json,.txt"></label>
+        </div>
+        <div class="row">
+          <button id="toPrefs" class="ghost" style="display:none">A/B mask comparison</button>
+          <button id="jumpBtn" class="ghost">Next not yet done <kbd>J</kbd></button>
+        </div>
+        <p class="muted small" id="whoami"></p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div id="prefs" class="screen" style="display:none">
+  <header>
+    <div class="title"><b>Which label is better?</b> <span id="prefTitle" class="muted"></span></div>
+    <div class="progress"><div id="pbar"></div></div>
+    <div id="pprogText" class="muted"></div>
+    <div id="psaveState" class="pill">not saved</div>
+    <button id="backToMain" class="ghost">Back to correcting</button>
+  </header>
+  <div class="pairbody">
+    <div class="pane"><div class="panelabel">A <kbd>1</kbd></div><canvas id="cvA"></canvas></div>
+    <div class="pane"><div class="panelabel">B <kbd>2</kbd></div><canvas id="cvB"></canvas></div>
+  </div>
+  <div class="pairbar">
+    <button data-pick="a" class="primary">A is better <kbd>1</kbd></button>
+    <button data-pick="tie">Equally good <kbd>3</kbd></button>
+    <button data-pick="both_bad">Both wrong <kbd>4</kbd></button>
+    <button data-pick="b" class="primary">B is better <kbd>2</kbd></button>
+    <span class="muted">Hold <kbd>Space</kbd> to hide both labels. Scroll to zoom; both panes move together.</span>
+    <span class="muted">Confidence <kbd>C</kbd>: <b id="pconf">2</b></span>
+  </div>
+</div>
+
+<div id="help" class="modal" style="display:none"><div class="card">
+  <h2>Keyboard</h2><div class="keys" id="keysHelp"></div>
+  <p class="muted">Everything is saved when you move to the next field. Closing the tab is safe;
+    open the same page and type the same initials to continue where you stopped.</p>
+  <button id="helpClose" class="primary">Close</button>
+</div></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
