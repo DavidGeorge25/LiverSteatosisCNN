@@ -334,14 +334,15 @@ def slide_fat(man: pd.DataFrame, col: str) -> pd.Series:
     return g * 100
 
 
-def sanity(v5=V5_ROOT, v5r=V5_RESERVED) -> dict:
+def sanity(v5=V5_ROOT, v5r=V5_RESERVED, work: str | Path = OUT) -> dict:
     from ..train.evaluate import auc
     out = {}
+    work = Path(work)
     m = pd.read_csv(Path(v5) / "manifest.csv")
     s4, s5 = slide_fat(m, "fat_fraction_v4"), slide_fat(m, "fat_fraction")
     sl = m.groupby("slide").agg(batch=("batch", "first"), cohort=("cohort", "first")).join(
         s4.rename("v4")).join(s5.rename("v5")).reset_index()
-    sl.to_csv(OUT / "slides_v4_v5.csv", index=False)
+    sl.to_csv(work / "slides_v4_v5.csv", index=False)
     rows = []
     for (b, coh), g in sl.groupby(["batch", "cohort"]):
         rows.append({"batch": b, "cohort": coh, "slides": len(g), "v4_mean": g["v4"].mean(),
@@ -363,7 +364,7 @@ def sanity(v5=V5_ROOT, v5r=V5_RESERVED) -> dict:
         rs = r.groupby("slide").agg(diet=("diet", "first")).join(
             slide_fat(r, "fat_fraction_v4").rename("v4")).join(
             slide_fat(r, "fat_fraction").rename("v5")).reset_index()
-        rs.to_csv(OUT / "reserved_slides_v4_v5.csv", index=False)
+        rs.to_csv(work / "reserved_slides_v4_v5.csv", index=False)
         res = {}
         for c in ("v4", "v5"):
             ch, na = rs.loc[rs["diet"] == "chow", c], rs.loc[rs["diet"] == "nash", c]
@@ -560,23 +561,28 @@ def table_md(g: pd.DataFrame, whos: tuple[str, ...]) -> str:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("cmd", choices=["run", "taxonomy", "sanity", "figures"])
-    p.add_argument("--model", default=str(OUT / "corrector.pkl"))
+    p.add_argument("--model", default=None, help="default <out>/corrector.pkl")
     p.add_argument("--no-model", action="store_true")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--n-boot", type=int, default=1000)
     p.add_argument("--corrections", default=str(ROUND_DIR))
+    p.add_argument("--out", default=str(OUT), help="work dir for every table written here")
+    p.add_argument("--dataset", default=str(V5_ROOT), help="corrected dataset (sanity, figures)")
+    p.add_argument("--dataset-reserved", default=str(V5_RESERVED))
     a = p.parse_args(argv)
-    OUT.mkdir(parents=True, exist_ok=True)
-    model = None if a.no_model or not Path(a.model).exists() else a.model
+    work = Path(a.out)
+    work.mkdir(parents=True, exist_ok=True)
+    model_path = a.model or str(work / "corrector.pkl")
+    model = None if a.no_model or not Path(model_path).exists() else model_path
 
     if a.cmd == "run":
         t0 = time.time()
         if model:
             _W["thr"] = Corrector.load(model).cfg.threshold
         objs, pix, calls = run_reference(model, a.corrections, a.workers)
-        objs.to_pickle(OUT / "ref_objects.pkl")
-        pix.to_csv(OUT / "ref_pixels.csv", index=False)
-        calls.to_csv(OUT / "ref_calls.csv", index=False)
+        objs.to_pickle(work / "ref_objects.pkl")
+        pix.to_csv(work / "ref_pixels.csv", index=False)
+        calls.to_csv(work / "ref_calls.csv", index=False)
         o = add_consensus(objs)
         ab = ab_agreement(o, pix, calls)
         whos = ("teacher", "v5", "AB") if model else ("teacher", "AB")
@@ -589,10 +595,10 @@ def main(argv: list[str] | None = None) -> int:
         for agreed in (False, True):
             t = tile_table(o, pix, agreed_only=agreed)
             tag = "agreed" if agreed else "all"
-            t.to_csv(OUT / f"ref_tiles_{tag}.csv", index=False)
+            t.to_csv(work / f"ref_tiles_{tag}.csv", index=False)
             for by in (None, "batch", "fat_bin"):
                 g = grouped(t, by, whos, a.n_boot)
-                g.to_csv(OUT / f"ref_{tag}_{by or 'pooled'}.csv", index=False)
+                g.to_csv(work / f"ref_{tag}_{by or 'pooled'}.csv", index=False)
                 md += ["", f"## vs A/B consensus — objects: {tag}; by {by or 'pooled'}", "",
                        table_md(g, whos)]
         if model:
@@ -606,41 +612,41 @@ def main(argv: list[str] | None = None) -> int:
             md += ["", "## Corrector on REFERENCE objects (modelled classes)", "", "```",
                    json.dumps({k: v for k, v in res.items() if k.startswith("corrector")},
                               indent=1, default=float), "```"]
-        (OUT / "refeval.json").write_text(json.dumps(res, indent=2, default=float))
-        (OUT / "refeval.md").write_text("\n".join(md) + "\n")
+        (work / "refeval.json").write_text(json.dumps(res, indent=2, default=float))
+        (work / "refeval.md").write_text("\n".join(md) + "\n")
         print("\n".join(md))
         print(f"[{time.time() - t0:.0f}s]")
         return 0
 
     if a.cmd == "taxonomy":
-        o = add_consensus(pd.read_pickle(OUT / "ref_objects.pkl"))
+        o = add_consensus(pd.read_pickle(work / "ref_objects.pkl"))
         tr = taxonomy_reference(o)
-        tr.to_csv(OUT / "taxonomy_reference.csv", index=False)
-        oof = pd.read_pickle(OUT / "oof.pkl")
-        feats = pd.read_pickle(OUT / "features_both.pkl")[["tile_id", "object_id", "touches_border"]]
+        tr.to_csv(work / "taxonomy_reference.csv", index=False)
+        oof = pd.read_pickle(work / "oof.pkl")
+        feats = pd.read_pickle(work / "features_both.pkl")[["tile_id", "object_id", "touches_border"]]
         oof = oof.merge(feats, on=["tile_id", "object_id"], how="left")
         tf = taxonomy_refine(oof)
-        tf.to_csv(OUT / "taxonomy_refine.csv", index=False)
+        tf.to_csv(work / "taxonomy_refine.csv", index=False)
         print("REFERENCE (agreed flips):\n", tr.head(20).to_string())
         print("REFINE (single reads):\n", tf.head(20).to_string())
         return 0
 
     if a.cmd == "sanity":
-        san = sanity()
+        san = sanity(a.dataset, a.dataset_reserved, work)
         print(san["per_batch"].to_string())
         print(san["flips"].to_string())
         print(json.dumps(san.get("reserved"), indent=1, default=float))
-        san["per_batch"].to_csv(OUT / "sanity_per_batch.csv", index=False)
-        san["flips"].to_csv(OUT / "sanity_flips.csv", index=False)
-        (OUT / "sanity_reserved.json").write_text(json.dumps(san.get("reserved"), indent=2, default=float))
+        san["per_batch"].to_csv(work / "sanity_per_batch.csv", index=False)
+        san["flips"].to_csv(work / "sanity_flips.csv", index=False)
+        (work / "sanity_reserved.json").write_text(json.dumps(san.get("reserved"), indent=2, default=float))
         return 0
 
     if a.cmd == "figures":
         FIG.mkdir(exist_ok=True)
-        fig_taxonomy(pd.read_csv(OUT / "taxonomy_reference.csv"),
-                     pd.read_csv(OUT / "taxonomy_refine.csv"), FIG / "hitl_taxonomy.png")
-        fig_fat(sanity(), FIG / "hitl_fat_v4_v5.png")
-        fig_montage(pd.read_csv(V5_ROOT / "flips.csv"), model, FIG / "hitl_flip_montage.png")
+        fig_taxonomy(pd.read_csv(work / "taxonomy_reference.csv"),
+                     pd.read_csv(work / "taxonomy_refine.csv"), FIG / "hitl_taxonomy.png")
+        fig_fat(sanity(a.dataset, a.dataset_reserved, work), FIG / "hitl_fat_v4_v5.png")
+        fig_montage(pd.read_csv(Path(a.dataset) / "flips.csv"), model, FIG / "hitl_flip_montage.png")
         print("wrote figures/hitl_taxonomy.png, hitl_fat_v4_v5.png, hitl_flip_montage.png")
         return 0
     return 1

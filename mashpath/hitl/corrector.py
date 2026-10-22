@@ -1011,6 +1011,9 @@ def main(argv: list[str] | None = None) -> int:
     common(q)
     q.add_argument("--corrections", default=str(ROUND_DIR))
     q.add_argument("--features", default=None, help="default <out>/features_both.pkl")
+    q.add_argument("--train-tiles", action="append", default=None, metavar="ID_LIST",
+                   help="id list(s) of reviewed tiles to fit on, repeatable; "
+                        "default sets/refine.txt (REFERENCE is always refused)")
 
     q = sub.add_parser("regions", help="object vs region share of reviewer changes")
     common(q)
@@ -1049,7 +1052,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if a.cmd == "fit":
         feats = pd.read_pickle(a.features or out / "features_both.pkl")
-        refine_ids = set(read_ids(SETS / "refine.txt"))
+        refine_ids: set[str] = set()
+        for pth in (a.train_tiles or [SETS / "refine.txt"]):
+            refine_ids |= set(read_ids(pth))
         reference_ids = set(read_ids(SETS / "reference.txt"))
         recs = [r for r in read_round(a.corrections) if r.tile_id in refine_ids]
         rows, cnt = object_targets(feats[feats["tile_id"].isin(refine_ids)], recs)
