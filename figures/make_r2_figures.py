@@ -57,8 +57,10 @@ def val_loss_figure(present: list[str]) -> Path:
     for ax, name in zip(axes.ravel(), present):
         hs = histories(RUNS[name])
         for fold, h in hs.items():
+            # One colour per held-out batch in every panel, so a missing fold
+            # does not shift the colours of the ones after it.
             ax.plot(h["epoch"] + 1, h["val_loss"], marker="o", ms=2.5, lw=1,
-                    label=SHORT.get(fold, fold))
+                    color=f"C{list(SHORT).index(fold)}", label=SHORT.get(fold, fold))
         rng = max((h["val_loss"].max() / max(h["val_loss"].min(), 1e-9)) for h in hs.values()) if hs else float("nan")
         ax.set_title(f"{name}   max/min val_loss {rng:.1f}x", fontsize=9)
         ax.set_xlabel("epoch"); ax.set_ylabel("val_loss (dev slides)")

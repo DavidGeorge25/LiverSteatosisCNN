@@ -383,3 +383,108 @@ other seven folds, and `evaluate.py`'s `report()` prints the worst before the
 mean for a reason. It says nothing about pixel accuracy; `LIMITATIONS.md` §1 is
 untouched. And the model is 1.9M parameters at 192 px because that is what a
 laptop CPU will run in an evening, not because it is the right size.
+
+---
+
+## 8. Round 2 (2026-10-22): the repaired Dice, measured
+
+Every run below is eight leave-one-batch-out folds on the same 37,166 tiles
+(`dataset_r1v4` = v4 labels, `dataset_r1v5` = the corrector's v5 labels;
+REFERENCE pool and unusable tiles out of both), seed 0, 11 epochs, batch 16,
+crop 256, strong augmentation, no stain normalisation. The only differences
+are the loss and the labels. Figures: `figures/r2_val_loss.png`,
+`figures/r2_consensus_dice.png` (`figures/make_r2_figures.py`).
+
+**The grade** is Dice against the double-read REFERENCE consensus
+(`mashpath.hitl.student_eval`): 400 tiles, 50 per batch, each scored under
+the fold that held its batch out, so every number is out-of-batch as well as
+out-of-tile. It is a *model-reviewed* consensus (two Claude reads per tile,
+`STEATOSIS_CORRECTOR.md` §4), not ground truth. Deltas are paired by tile
+with a slide-bootstrap 95% CI (`student_eval compare`); the per-run CIs
+overlap long before a paired difference stops being real.
+
+| run | loss | labels | Dice vs consensus | Δ vs legacy_v4 [95% CI] | fat bias (pp) | `dice_vs_teacher` mean / worst | chow max (worst fold, %) | CCl4 floor (worst slide, %) | val_loss max/min (worst fold) |
+| --- | --- | --- | ---: | --- | ---: | --- | ---: | ---: | ---: |
+| legacy_v4 | unweighted BCE + Dice, batch × mean(w) | v4 | 0.695 | — | +0.32 | 0.832 / 0.663 | 0.144 | 0.286 | 7.5× |
+| legacy_v5 | same | v5 | **0.724** | **+0.029 [+0.008, +0.051]** | +0.73 | 0.786 / 0.510 | 0.207 | 0.260 | 14.5× |
+| packed_v4 | certainty BCE + vote-weighted Dice | v4 | 0.553 | −0.142 [−0.179, −0.106] | +1.84 | 0.686 / 0.357 | 2.470 | 0.481 | 6.4× |
+| packed_v5 | same | v5 | 0.450 | −0.244 [−0.329, −0.169] | +0.99 | 0.527 / 0.031 | 4.234 | 0.357 | 3.9× (one fold collapsed) |
+| **soft_v4** | certainty BCE + soft-label Dice | v4 | **0.707** | +0.012 [−0.009, +0.033] | **+0.25** | 0.821 / 0.653 | 0.227 | **0.274** | 4.7× (Christina; others ≤ 1.6×) |
+| soft_v5 | same | v5 | 0.689 | −0.006 [−0.027, +0.016] | +0.81 | 0.780 / 0.478 | 0.344 | 0.346 | 3.4× |
+| soft_v4, lr 3e-4 | same, Adam 3e-4 | v4 | 0.680 (7 folds) | +0.004 [−0.017, +0.026] | +0.41 | 0.795 / 0.605 | 0.128 | 0.286 | **1.3×** |
+| soft_v5, lr 3e-4 | same | v5 | 0.686 | −0.008 [−0.035, +0.017] | +0.87 | 0.780 / 0.501 | 1.058 | 0.269 | 2.4× |
+| ft_v4 | `finetune.py` on the r1_model corrections, from legacy_v4 | v4 + 1,079 corrected tiles | 0.692 | ≈ 0 (paired Δ with the r3 score) | +0.94 | 0.805 / 0.567 | 0.223 | 0.400 | — |
+
+Per batch (Dice vs consensus; every recipe is poor on the two batches whose
+tiles are mostly fat-free, Evelyn and CCl4, where a few invented pixels
+decide the Dice of an almost-empty mask):
+
+| batch | legacy_v4 | legacy_v5 | packed_v4 | soft_v4 | soft_v5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2025-03-07_Jaya HE | 0.784 | 0.827 | 0.687 | 0.745 | 0.786 |
+| 2025-04-29HE | 0.820 | 0.810 | 0.606 | 0.837 | 0.818 |
+| 2025-07-09_Evelyn_HE | 0.343 | 0.378 | 0.167 | 0.384 | 0.381 |
+| 2025-08-25HE | 0.789 | 0.788 | 0.697 | 0.799 | 0.781 |
+| 2025-09-24HE | 0.817 | 0.847 | 0.772 | 0.823 | 0.840 |
+| 2025-11-14HE | 0.852 | 0.909 | 0.801 | 0.878 | 0.863 |
+| 2026-04-20_CCl4_HE | 0.327 | 0.387 | 0.111 | 0.395 | 0.307 |
+| P273-2026-02-13_Christina HE | 0.825 | 0.842 | 0.582 | 0.792 | 0.732 |
+
+**What this says.**
+
+1. **The repair holds.** With the vote fraction as the Dice *target* the
+   instability is gone (validation loss within 1.1–1.6× across epochs on
+   seven of eight folds; the Christina fold still spikes at lr 1e-3 and is
+   smooth at 3e-4, which under-trains Evelyn and CCl4 in 11 epochs instead),
+   the chow maximum and the CCl4 floor are back in the legacy range, and the
+   over-prediction is gone (+0.25 pp fat against the consensus, the smallest
+   bias of any run). Against the consensus the repaired recipe is at parity
+   with legacy: +0.012 [−0.009, +0.033].
+2. **So per-pixel confidence weighting, done correctly, buys nothing
+   measurable.** That is a result, not a disappointment: "we weight by
+   ensemble confidence" has been a claim in this project since §5 was
+   written, and this is the first time it has been measured against anything
+   other than the teacher. Done wrong it cost 0.14 Dice; done right it is
+   worth about 0.01 and a smaller fat bias. The legacy recipe's real
+   weighting -- each batch scaled by its mean vote fraction, fat-free batches
+   contributing nothing -- was not hurting it on this grade.
+3. **The v5 labels help under the legacy loss (+0.029) and not under the
+   soft one (soft_v5 − soft_v4 = −0.018 [−0.043, +0.005]).** The candidate
+   explanation is what the two recipes read from `confidence/`. Legacy
+   reads nothing (the hard v5 label is the whole signal). The soft target
+   reads it literally, and in `dataset_v5` it is not a vote fraction
+   everywhere: a candidate the corrector flipped OUT stores its calibrated
+   P(fat), say 0.3, which the soft Dice then trains as "30% fat" -- a third
+   of the correction undone -- and a reviewed tile stores 0.5 ± 0.5·w, which
+   on a low-confidence read pulls every pixel's target toward 0.5. Round 3
+   (`--dice-target hard`: the legacy Dice beside the certainty-weighted
+   BCE, `r3_v4_hard` / `r3_v5_hard`) separates the BCE weight from the
+   Dice target and gives v5 its fair test under the fixed trainer; if it
+   reproduces the +0.03, the soft target needs a confidence map that is a
+   P(fat) on every tile, and `corrector.relabel` should write one.
+4. **Fine-tuning on the corrected tiles alone did not move the grade**
+   (0.692 vs 0.695), while relabelling everything through the corrector and
+   retraining did (+0.029). 1,079 corrected training tiles against 30,000
+   replayed ones is 3% of the fit; the corrector propagates the same reviews
+   to all 37k. The fine-tune did what its design says -- expert-dev loss
+   down on every fold, forgetting ≤ 0.02, NASH minimum up -- and predicted
+   more fat throughout (+0.94 pp; CCl4 worst slide 0.40%), consistent with
+   corrections that on balance add fat (5.30 → 5.93% on the reviewed tiles).
+   For the pathologist loop this argues for the corrector route, with the
+   fine-tune kept for a round too small to fit a corrector on.
+5. **The two hard batches are the filter's job, not the loss's.** Evelyn and
+   CCl4 sit at 0.3–0.4 under every recipe. Evelyn's reference tiles are
+   27.6% lung by the non-liver filter (`STEATOSIS_CORRECTOR.md` §10) and the
+   consensus there is mostly "no fat"; CCl4 is fat-free by design. A Dice on
+   an almost-empty mask is decided by a few pixels either way. The slide-level
+   numbers that matter on those batches -- the CCl4 floor, 0.274% worst slide
+   for soft_v4 -- are in the table.
+
+**Run provenance.** Fir: `/scratch/davidg25/outputs/unet/{r1_v4_legacy,
+r1_v5_legacy, r1_v4, r1_v5, r2_v4_soft, r2_v4_soft_lr3e4, r2_v5_soft,
+r2_v5_soft_lr3e4, ft_r1_model}`, jobs 65831944/45, 65801593–96, 66702111–15
+(+66704310/11, 66706984/85, 66709772 for folds that landed on nodes whose
+GPU TensorFlow could not see -- `cluster/gpu_check.py` caught every one),
+66705892 / 66707144 / 66707165 (fine-tune), scores 65832477, 66706986,
+66705892. Code `/scratch/davidg25/repo_r2` at a964292. Tile tables:
+`outputs/hitl/student_eval/student_tiles_r1.csv`, `student_tiles_r2.csv`.
