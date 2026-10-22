@@ -493,7 +493,8 @@ double-read REFERENCE consensus of the same model family
 | trainer repair | the per-pixel weighting, measured for the first time | done wrong −0.14; done right +0.012 [−0.009, +0.033] (§8 there) |
 | non-liver filter | tile classifier on the reviewers' `nonliver`/`unusable` calls (`CORRECTOR.md` §10, `NONLIVER_SLIDES.md`) | Evelyn is 26% lung on every slide; its fat is 0.20%, not 1.16%. 1,094 training tiles to drop |
 | round 2 | `select.py round` with the v5 students: 840 active (TTA on the laptop GPU, 29 min) + 180 negative + 180 random = 1,200 new tiles, slide-disjoint from REFERENCE, none from round 1; 60 chunks, six headless workers, ~2.5 h (one rate-limit stall) | 1,212 records; 146 `nonliver` calls (active learning finds the lung); 1,185 `label_ok`; 2,286 lung objects removed, ~6,000 contested/rejected candidates recovered as fat, 504 clearing and 291 vessel removals |
-| corrector, round 2 | refit on r1 + r2, relabel with the non-liver tiles excluded → `dataset_v6`, retrain | in progress at the time of writing; results go in `STEATOSIS_TRAINING.md` §8 |
+| corrector, round 2 | refit on r1 + r2, relabel with the non-liver tiles excluded → `dataset_v6` (labels vs consensus 0.874, bias ≈ 0) | **students on v6: 0.694, back at the v4 level (−0.030 vs v5)**. The round-1 gain did not compound. Ablation (corrector alone / exclusion alone / second seed) in `STEATOSIS_TRAINING.md` §8c–d |
+| pathologist round | `r1_path` selected (3 slots × 48 reference + 33 work tiles, TTA from the v5 students), packaged with 39 A/B pairs, rehearsed headless end to end; `outputs/hitl/rounds/r1_path/RUNBOOK.md` | ready to serve: `caffeinate -i .venv/bin/python -m mashpath.hitl.serve serve --round r1_path`, pathologist N opens `http://localhost:8765/?slot=N` |
 
 What round 2 changed in the machinery: `select.py`'s `--rounds-dir`
 exclusion reads earlier rounds' `manifest.csv`, and round 1 had none (it was
