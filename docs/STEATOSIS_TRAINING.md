@@ -411,7 +411,7 @@ overlap long before a paired difference stops being real.
 | packed_v5 | same | v5 | 0.450 | −0.244 [−0.329, −0.169] | +0.99 | 0.527 / 0.031 | 4.234 | 0.357 | 3.9× (one fold collapsed) |
 | **soft_v4** | certainty BCE + soft-label Dice | v4 | **0.707** | +0.012 [−0.009, +0.033] | **+0.25** | 0.821 / 0.653 | 0.227 | **0.274** | 4.7× (Christina; others ≤ 1.6×) |
 | soft_v5 | same | v5 | 0.689 | −0.006 [−0.027, +0.016] | +0.81 | 0.780 / 0.478 | 0.344 | 0.346 | 3.4× |
-| soft_v4, lr 3e-4 | same, Adam 3e-4 | v4 | 0.680 (7 folds) | +0.004 [−0.017, +0.026] | +0.41 | 0.795 / 0.605 | 0.128 | 0.286 | **1.3×** |
+| soft_v4, lr 3e-4 | same, Adam 3e-4 | v4 | 0.695 | +0.001 [−0.019, +0.020] | +0.34 | 0.795 / 0.605 | 0.128 | 0.286 | **1.3×** |
 | soft_v5, lr 3e-4 | same | v5 | 0.686 | −0.008 [−0.035, +0.017] | +0.87 | 0.780 / 0.501 | 1.058 | 0.269 | 2.4× |
 | ft_v4 | `finetune.py` on the r1_model corrections, from legacy_v4 | v4 + ~1,320 corrected tiles per fold | 0.692 | −0.003 [−0.026, +0.017] | +0.94 | 0.805 / 0.567 | 0.223 | 0.400 | — |
 
@@ -435,7 +435,8 @@ decide the Dice of an almost-empty mask):
 1. **The repair holds.** With the vote fraction as the Dice *target* the
    instability is gone (validation loss within 1.1–1.6× across epochs on
    seven of eight folds; the Christina fold still spikes at lr 1e-3 and is
-   smooth at 3e-4, which under-trains Evelyn and CCl4 in 11 epochs instead),
+   smooth at 3e-4, which under-trains Evelyn and CCl4 in 11 epochs instead
+   and ends at 0.695, exactly legacy),
    the chow maximum and the CCl4 floor are back in the legacy range, and the
    over-prediction is gone (+0.25 pp fat against the consensus, the smallest
    bias of any run). Against the consensus the repaired recipe is at parity
