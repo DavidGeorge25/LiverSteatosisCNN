@@ -60,11 +60,31 @@ def build_consensus(root: Path = DEFAULT_ROOT) -> Path:
     return OUT / "consensus.npz"
 
 
-def score(runs: dict[str, Path], root: Path = DEFAULT_ROOT, n_boot: int = 1000) -> pd.DataFrame:
+def drop_small_components(mask: np.ndarray, min_area: int) -> np.ndarray:
+    """Remove every 8-connected component smaller than `min_area` px. The
+    measurement convention of STEATOSIS_TRAINING.md section 8g: chosen on the
+    REFINE tiles at 150 px, the teacher's own 40 um^2 floor. 0 is a no-op.
+    (`hitl.minarea.filter_components` is the same operation; it is not
+    imported here because that module imports this one.)"""
+    m = np.asarray(mask, bool)
+    if min_area <= 0 or not m.any():
+        return m
+    import cv2
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
+    keep = stats[:, cv2.CC_STAT_AREA] >= min_area
+    keep[0] = False
+    return keep[lab]
+
+
+def score(runs: dict[str, Path], root: Path = DEFAULT_ROOT, n_boot: int = 1000,
+          min_area: int = 0) -> pd.DataFrame:
+    """`min_area` > 0 applies `drop_small_components` to every prediction and
+    writes student_tiles_min<N>.csv / student_summary_min<N>.csv instead."""
     import keras
     from ..train.finetune import predict_masks
     meta = pd.read_csv(OUT / "consensus.csv")
     cons = np.load(OUT / "consensus.npz")
+    suffix = f"_min{min_area}" if min_area > 0 else ""
     rows = []
     for name, d in runs.items():
         for batch, g in meta.groupby("batch"):
@@ -76,12 +96,12 @@ def score(runs: dict[str, Path], root: Path = DEFAULT_ROOT, n_boot: int = 1000) 
             pred = predict_masks(model, root, list(g["tile_id"]))
             for r in g.itertuples():
                 m = np.unpackbits(cons[r.tile_id])[: 512 * 512].reshape(512, 512).astype(bool)
-                p = pred[r.tile_id]
+                p = drop_small_components(pred[r.tile_id], min_area)
                 rows.append({"run": name, "tile_id": r.tile_id, "batch": batch, "slide": r.slide,
                              "dice": dice(p, m), "fat_pred": p.sum() / max(r.tissue_px, 1),
                              "fat_cons": m.sum() / max(r.tissue_px, 1)})
     t = pd.DataFrame(rows)
-    t.to_csv(OUT / "student_tiles.csv", index=False)
+    t.to_csv(OUT / f"student_tiles{suffix}.csv", index=False)
     out = []
     for (name, batch), g in list(t.groupby(["run", "batch"])) + [((n, "all"), g) for n, g in t.groupby("run")]:
         _, lo, hi = slide_bootstrap(g, lambda x: {"d": x["dice"].mean()}, n_boot)["d"]
@@ -89,7 +109,7 @@ def score(runs: dict[str, Path], root: Path = DEFAULT_ROOT, n_boot: int = 1000) 
                     "lo": lo, "hi": hi,
                     "fat_bias_pp": 100 * (g["fat_pred"] - g["fat_cons"]).mean()})
     s = pd.DataFrame(out)
-    s.to_csv(OUT / "student_summary.csv", index=False)
+    s.to_csv(OUT / f"student_summary{suffix}.csv", index=False)
     return s
 
 
@@ -130,6 +150,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("consensus")
     s = sub.add_parser("score")
     s.add_argument("--run", action="append", required=True, help="name=DIR")
+    s.add_argument("--min-area", type=int, default=0,
+                   help="drop predicted components below this many px (section 8g: 150)")
     c = sub.add_parser("compare", help="paired deltas vs one run, from student_tiles.csv")
     c.add_argument("--base", required=True)
     c.add_argument("--tiles", default=str(OUT / "student_tiles.csv"))
@@ -143,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         print(t.to_string(index=False, float_format=lambda x: f"{x:+.3f}"))
     else:
         runs = dict(r.split("=", 1) for r in a.run)
-        print(score(runs).to_string(index=False))
+        print(score(runs, min_area=a.min_area).to_string(index=False))
     return 0
 
 
