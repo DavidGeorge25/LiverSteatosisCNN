@@ -209,40 +209,85 @@ def test_inventing_fat_on_rejected_tissue_costs_something():
 def test_the_published_folds_weighting_is_still_reachable_and_still_blind():
     """The first eight folds were designed with the vote fraction in the BCE
     (and, under Keras 3, actually trained unweighted -- see
-    `UNetConfig.legacy_batch_weight`). The design stays available by name,
-    including the blindness, so it can be compared with certainty."""
+    `UNetConfig.legacy_batch_weight`); the first eight PACKED folds (r1_v4,
+    r1_v5) had it weighting both Dice sums as well. Each design stays
+    available by name, including the blindness, so it can be compared with
+    what replaced it."""
     conf, label, good, bad = _fixture_loss_inputs()
-    cfg = UNetConfig(weight_mode="vote_fraction")
+    cfg = UNetConfig(weight_mode="vote_fraction", dice_target="vote_weighted")
     d = _ev(cfg, label, conf, bad) - _ev(cfg, label, conf, good)
     assert abs(d) < 1e-9, f"the vote_fraction path should be blind here: {d:.3e}"
 
 
-def test_the_dice_term_is_not_given_certainty():
-    """Dice is a positive-class overlap statistic: both its terms are sums over
-    the positive set. Weighted by certainty instead of by the vote fraction,
-    `sum(w*p)` stops being the model's mass over the voted pixels and becomes
-    its mass over the whole tile, so on an empty label the term saturates near
-    1 with a flat gradient. Two of eight folds trained that way collapsed."""
+def test_the_dice_term_sees_fat_invented_on_unanimous_background():
+    """The r1 packed folds' Dice weighted both sums by the vote fraction, so
+    `sum(w*p)` ran over the voted pixels only and fat invented where every
+    member said background cost the term nothing -- the BCE alone carried
+    the false positives, at 1/N of a tile each, and the folds over-predicted.
+    Against the vote fraction as a soft target, `sum(p)` is over every pixel."""
     import keras.ops as K
-
-    n = 64
-    conf = np.zeros((n, n), np.float32)       # an entirely empty label
-    label = np.zeros((n, n), np.float32)
-    pred = np.full((n, n), 0.02, np.float32)  # a little probability everywhere
-
+    from mashpath.train.unet import soft_label_dice_loss
+    conf, label, good, bad = _fixture_loss_inputs()
+    v = K.convert_to_tensor(conf[None, ..., None])
     y = K.convert_to_tensor(label[None, ..., None])
-    p = K.convert_to_tensor(pred[None, ..., None])
-    vote = float(soft_dice_loss(y, p, K.convert_to_tensor(conf[None, ..., None])))
-    cert = float(soft_dice_loss(
-        y, p, K.convert_to_tensor(np.maximum(conf, 1 - conf)[None, ..., None])))
-    assert cert > vote, "fixture does not reproduce the saturation"
+    pg, pb = (K.convert_to_tensor(a[None, ..., None]) for a in (good, bad))
+    blind = float(soft_dice_loss(y, pb, v)) - float(soft_dice_loss(y, pg, v))
+    assert abs(blind) < 1e-9, f"fixture no longer shows the r1 blindness: {blind:.2e}"
+    seen = float(soft_label_dice_loss(v, pb)) - float(soft_label_dice_loss(v, pg))
+    assert seen > 0.5, f"144 invented px on a 16 px droplet cost only {seen:.3f}"
+    # And it is the shipped default: the whole loss moves by at least that much.
+    d = _ev(UNetConfig(), label, conf, bad) - _ev(UNetConfig(), label, conf, good)
+    assert d > 0.5, f"make_loss moved by only {d:.3f}"
 
-    # And the shipped loss must be on the un-saturated side of that.
-    used = _ev(UNetConfig(), label, conf, pred)
-    used_vote = _ev(UNetConfig(weight_mode="vote_fraction"), label, conf, pred)
-    assert abs(used - used_vote) < 0.05, (
-        f"switching weight_mode moved the empty-label loss from {used_vote:.4f} "
-        f"to {used:.4f}; the Dice term is being handed certainty")
+
+def test_a_contested_pixel_counts_in_proportion_to_its_votes():
+    """Predicting fat on a pixel 8 of 9 members voted for must cost less than
+    predicting it on one 2 of 9 did; a binary vote map must give exactly the
+    legacy folds' unweighted Dice."""
+    import keras.ops as K
+    from mashpath.train.unet import soft_label_dice_loss
+    n = 16
+    conf = np.zeros((n, n), np.float32)
+    conf[:4, :4] = 1.0
+    conf[8, 8] = 8 / 9
+    conf[8, 10] = 2 / 9
+    def with_fat_at(r, c):
+        p = (conf >= 0.5).astype(np.float32); p[r, c] = 1.0
+        return float(soft_label_dice_loss(K.convert_to_tensor(conf[None, ..., None]),
+                                          K.convert_to_tensor(p[None, ..., None])))
+    assert with_fat_at(8, 8) < with_fat_at(8, 10) < with_fat_at(12, 12)
+    binary = (conf >= 0.5).astype(np.float32)
+    rng = np.random.default_rng(1)
+    p = K.convert_to_tensor(rng.random((1, n, n, 1)).astype(np.float32))
+    yb = K.convert_to_tensor(binary[None, ..., None])
+    assert abs(float(soft_label_dice_loss(yb, p)) - float(soft_dice_loss(yb, p))) < 1e-6
+
+
+def test_the_dice_term_does_not_depend_on_the_weight_mode():
+    """`weight_mode` is about the BCE weight. Whatever it is set to, the Dice
+    term must be the same number -- the thing that went wrong once was the
+    Dice being handed certainty, which saturates it on an empty label."""
+    conf, label, good, bad = _fixture_loss_inputs()
+    pred = np.full_like(label, 0.02); pred[:4, :4] = 0.9
+    def dice_part(mode):
+        return (_ev(UNetConfig(weight_mode=mode), label, conf, pred)
+                - _ev(UNetConfig(weight_mode=mode, dice_weight=0), label, conf, pred))
+    assert abs(dice_part("certainty") - dice_part("vote_fraction")) < 1e-6
+
+
+def test_without_confidence_the_dice_target_is_the_hard_label():
+    """`--no-confidence` hands the loss a map of ones in place of the vote
+    fraction. That is a weight, not a label: a soft target of all ones would
+    ask for fat on every pixel."""
+    import keras.ops as K
+    conf, label, good, bad = _fixture_loss_inputs()
+    ones = np.ones_like(conf)
+    cfg = UNetConfig(confidence_weighting=False)
+    got = _ev(cfg, label, ones, good) - _ev(UNetConfig(confidence_weighting=False, dice_weight=0), label, ones, good)
+    want = float(soft_dice_loss(K.convert_to_tensor(label[None, ..., None]),
+                                K.convert_to_tensor(good[None, ..., None])))
+    assert abs(got - want) < 1e-6, (got, want)
+    assert got < 0.1, f"a perfect prediction scored Dice loss {got:.3f} without confidence"
 
 
 def test_an_output_pixel_maps_to_its_input_pixel():

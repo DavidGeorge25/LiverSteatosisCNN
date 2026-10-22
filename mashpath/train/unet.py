@@ -89,6 +89,22 @@ class UNetConfig:
     # the measurement showing what happens when it is not.
     weight_mode: str = "certainty"   # certainty | vote_fraction
 
+    # WHAT THE DICE TERM IS COMPUTED AGAINST.
+    #
+    #   "soft"           the vote fraction is the target: 2 sum(v p) /
+    #                    (sum(v) + sum(p)). sum(p) runs over every pixel, so a
+    #                    false positive on unanimous background costs overlap.
+    #                    Equal to the legacy folds' unweighted Dice wherever
+    #                    the vote map is binary. `soft_label_dice_loss`.
+    #   "vote_weighted"  the hard label, with the vote fraction as a per-pixel
+    #                    weight on BOTH sums. That removes every w == 0 pixel
+    #                    from sum(w p) too, so the term cannot see fat
+    #                    invented on unanimous background. The r1_v4 / r1_v5
+    #                    packed folds of 2026-10-18 trained this way, swung
+    #                    0.15-2.0 in val_loss and over-predicted on every
+    #                    batch; kept so that run is reproducible by name.
+    dice_target: str = "soft"        # soft | vote_weighted
+
     # Reproduce how every run before 2026-10-16 ACTUALLY trained: hand `fit`
     # the (x, y, w) tuple, so Keras 3 drops w from the loss call, computes
     # unweighted BCE + Dice, and scales each batch by mean(w). `weight_mode`
@@ -197,25 +213,67 @@ def soft_dice_loss(y_true, y_pred, sample_weight=None):
     non-empty label however small that label is, so the term is large exactly
     where cross-entropy has gone quiet.
 
-    Weighted by the same confidence map, so a contested pseudo-label pixel is
-    worth less here too. Computed over the whole batch rather than per image:
-    per-image Dice on a tile whose label is empty is either undefined or 1 by
-    convention, and 67% of the negative tiles carry an empty mask.
+    Computed over the whole batch rather than per image: per-image Dice on a
+    tile whose label is empty is either undefined or 1 by convention, and 67%
+    of the negative tiles carry an empty mask.
+
+    THE WEIGHTED FORM IS BLIND TO FALSE POSITIVES, and that is why it is no
+    longer the default (`UNetConfig.dice_target`). With `sample_weight` the
+    vote fraction, both sums carry w, so a pixel every member called
+    background (w == 0: 93.5% of a tile, every vessel lumen, all of CCl4)
+    drops out of `sum(w * y_pred)` as well. Fat predicted there costs this
+    term nothing; only the BCE sees it, at 1/262,144 of a tile per pixel.
+    The first eight packed folds (r1_v4 / r1_v5, 2026-10-18) trained that way
+    and over-predicted on every batch (+1.8 pp fat pooled, +9 pp on Evelyn,
+    chow max 2.5% on the Christina fold), with val_loss swinging 0.15-2.0
+    epoch to epoch and one fold collapsing, and scored 0.14 Dice below the
+    unweighted legacy recipe against the reference consensus. The function
+    stays, with the weight, so that result can be reproduced by name
+    (`--dice-target vote_weighted`); `soft_label_dice_loss` replaces it.
     """
     import keras.ops as K
-    # Smoothing of 1.0, not 1e-6. With a tiny epsilon the empty-label case has a
-    # cliff: when the label is empty the loss is 1 - eps/(sum(p)+eps), which
-    # keeps falling as the outputs are driven toward 1e-12, so the model is
-    # rewarded for numerical extremity rather than for segmentation. Measured on
-    # the CCl4 fold, where 67% of tiles carry an empty label: validation loss
-    # reached 0.0013 after one epoch, which is that cliff and not a good model.
-    # At 1.0 the empty case degrades smoothly to roughly sum(p) and there is
-    # nothing to win past predicting nothing.
-    smooth = 1.0
     w = K.ones_like(y_true) if sample_weight is None else sample_weight
     num = 2.0 * K.sum(w * y_true * y_pred)
     den = K.sum(w * y_true) + K.sum(w * y_pred)
-    return 1.0 - (num + smooth) / (den + smooth)
+    return 1.0 - (num + DICE_SMOOTH) / (den + DICE_SMOOTH)
+
+
+# Smoothing of 1.0, not 1e-6. With a tiny epsilon the empty-label case has a
+# cliff: when the label is empty the loss is 1 - eps/(sum(p)+eps), which keeps
+# falling as the outputs are driven toward 1e-12, so the model is rewarded for
+# numerical extremity rather than for segmentation. Measured on the CCl4 fold,
+# where 67% of tiles carry an empty label: validation loss reached 0.0013 after
+# one epoch, which is that cliff and not a good model. At 1.0 the empty case
+# degrades smoothly to roughly sum(p) and there is nothing to win past
+# predicting nothing.
+DICE_SMOOTH = 1.0
+
+
+def soft_label_dice_loss(vote, y_pred):
+    """1 - soft Dice between the prediction and the VOTE FRACTION ITSELF.
+
+    The ensemble's vote fraction is already a soft label: 1 where every member
+    called fat, 0 where every member called background, 0.4 where four of nine
+    did. Dice between two soft masks,
+
+        2 * sum(v * p) / (sum(v) + sum(p)),
+
+    is the Dice the model would score against the teacher if both were read as
+    fuzzy masks. It keeps the one thing the weighted form lost: `sum(p)` runs
+    over EVERY pixel, so fat invented on unanimous background shrinks the
+    overlap like any other false positive. And it keeps the thing the weighting
+    was for: raising p at a pixel helps iff 2v exceeds the current batch Dice,
+    so a pixel with fewer than ~40% of the votes is pushed toward background
+    and a unanimous one toward fat, with the contested band in between pulled
+    in proportion to its votes rather than at full strength either way.
+
+    With a binary vote map this is exactly the unweighted Dice the legacy
+    folds trained on, so the legacy recipe is the special case v == y.
+    """
+    import keras.ops as K
+    num = 2.0 * K.sum(vote * y_pred)
+    den = K.sum(vote) + K.sum(y_pred)
+    return 1.0 - (num + DICE_SMOOTH) / (den + DICE_SMOOTH)
 
 
 def make_loss(cfg: "UNetConfig"):
@@ -242,22 +300,19 @@ def make_loss(cfg: "UNetConfig"):
       rejected is in that set, which is where the student was seen inventing
       fat while its loss stayed silent.
 
-      DICE KEEPS THE VOTE FRACTION. It is not symmetric: numerator and
-      denominator are both sums over the positive class, so "how much does
-      this pixel count as fat" is the right weight for it and certainty is
-      not. Handing it certainty breaks it outright -- `sum(w*p)` stops being
-      the model's probability mass over the few thousand voted pixels and
-      becomes its mass over all 262,144 pixels of the tile. On a tile whose
-      label is empty, and 67% of the negative ones are, the numerator is 0 and
-      the term saturates: measured at 0.9985 against 0.9198, with a gradient
-      of 1/(S+1)^2 that is flat at that scale. Two of eight folds trained that
-      way collapsed to an empty mask and the rest had validation loss
-      oscillating between 0.38 and 1.78 epoch to epoch, which made checkpoint
-      selection a lottery.
+      DICE TAKES THE VOTE FRACTION AS ITS TARGET (`dice_target="soft"`,
+      `soft_label_dice_loss`): 2 sum(v p) / (sum(v) + sum(p)). Not as a
+      per-pixel weight. Weighting both Dice sums by the vote fraction
+      (`dice_target="vote_weighted"`, what the first packed folds did) makes
+      `sum(w p)` the model's mass over the voted pixels only, so fat invented
+      on unanimous background is invisible to the term; weighting by certainty
+      instead makes an empty tile saturate at ~1 with a flat gradient. The
+      soft target does neither: `sum(p)` is over every pixel, so a false
+      positive costs overlap wherever it is, and a contested pixel enters the
+      overlap in proportion to its votes.
 
-    So the fix to one term must not be applied to the other. Dice behaves
-    exactly as it was designed for the first eight folds; only the BCE
-    changes.
+    So the two terms must not be given the same thing, and neither should be
+    given the vote fraction as a weight.
 
     HOW THE WEIGHT GETS HERE. Two call forms, one arithmetic:
 
@@ -276,6 +331,14 @@ def make_loss(cfg: "UNetConfig"):
     if cfg.weight_mode not in ("certainty", "vote_fraction"):
         raise ValueError(f"weight_mode must be 'certainty' or 'vote_fraction', "
                          f"got {cfg.weight_mode!r}")
+    if cfg.dice_target not in ("soft", "vote_weighted"):
+        raise ValueError(f"dice_target must be 'soft' or 'vote_weighted', "
+                         f"got {cfg.dice_target!r}")
+    # With confidence weighting off the dataset hands over a map of ones in
+    # place of the vote fraction. That is a weight, not a label, and a soft
+    # target of all ones would ask for fat everywhere -- so the Dice then
+    # falls back to the hard label, which is the unweighted Dice either way.
+    soft_target = cfg.dice_target == "soft" and cfg.confidence_weighting
 
     def loss(y_true, y_pred, sample_weight=None):
         if sample_weight is None and y_true.shape[-1] == 2:
@@ -289,8 +352,13 @@ def make_loss(cfg: "UNetConfig"):
                             K.zeros_like(w_bce))
         out = weighted_bce(y_true, y_pred, w_bce)
         if cfg.dice_weight:
-            out = out + cfg.dice_weight * soft_dice_loss(y_true, y_pred,
-                                                         sample_weight)
+            if soft_target and sample_weight is not None:
+                d = soft_label_dice_loss(sample_weight, y_pred)
+            elif cfg.dice_target == "soft":
+                d = soft_dice_loss(y_true, y_pred)
+            else:
+                d = soft_dice_loss(y_true, y_pred, sample_weight)
+            out = out + cfg.dice_weight * d
         return out
     loss.__name__ = "weighted_bce_dice"
     return loss
@@ -745,6 +813,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--confidence-floor", type=float, default=None,
                    help="BCE weight below which a pixel contributes nothing "
                         "(after --weight-mode); default 0")
+    p.add_argument("--dice-target", default=None,
+                   choices=["soft", "vote_weighted"],
+                   help="what the Dice term is scored against: the vote "
+                        "fraction as a soft label (default), or the hard label "
+                        "with the vote fraction weighting both sums -- the "
+                        "2026-10-18 packed folds, blind to false positives")
+    p.add_argument("--learning-rate", type=float, default=None,
+                   help="Adam step; default 1e-3")
+    p.add_argument("--seed", type=int, default=None)
     p.add_argument("--legacy-batch-weight", action="store_true",
                    help="train as every run before 2026-10-16 did: per-pixel "
                         "weight dropped by Keras, batch scaled by mean(w)")
@@ -760,7 +837,9 @@ def main(argv: list[str] | None = None) -> int:
                  ("stain_normalize", a.stain_normalize),
                  ("weight_mode", a.weight_mode),
                  ("confidence_floor", a.confidence_floor),
-                 ("dice_weight", a.dice_weight)):
+                 ("dice_weight", a.dice_weight),
+                 ("dice_target", a.dice_target),
+                 ("learning_rate", a.learning_rate), ("seed", a.seed)):
         if v is not None:
             setattr(cfg, k, v)
     if a.no_confidence:
