@@ -263,6 +263,23 @@ def test_a_contested_pixel_counts_in_proportion_to_its_votes():
     assert abs(float(soft_label_dice_loss(yb, p)) - float(soft_dice_loss(yb, p))) < 1e-6
 
 
+def test_the_hard_target_is_the_legacy_dice_beside_the_weighted_bce():
+    """`dice_target="hard"` is the control: the legacy folds' unweighted Dice
+    with the certainty-weighted BCE in front of it. Its Dice term must not
+    see the vote fraction at all, and must still charge for invented fat."""
+    import keras.ops as K
+    conf, label, good, bad = _fixture_loss_inputs()
+    soft_conf = conf.copy(); soft_conf[:4, :4] = 0.6          # a contested droplet
+    cfg = UNetConfig(dice_target="hard")
+    def dice_part(c):
+        return _ev(cfg, label, c, good) - _ev(UNetConfig(dice_target="hard", dice_weight=0), label, c, good)
+    assert abs(dice_part(conf) - dice_part(soft_conf)) < 1e-6, "hard Dice read the vote fraction"
+    want = float(soft_dice_loss(K.convert_to_tensor(label[None, ..., None]),
+                                K.convert_to_tensor(good[None, ..., None])))
+    assert abs(dice_part(conf) - want) < 1e-6
+    assert _ev(cfg, label, conf, bad) - _ev(cfg, label, conf, good) > 0.5
+
+
 def test_the_dice_term_does_not_depend_on_the_weight_mode():
     """`weight_mode` is about the BCE weight. Whatever it is set to, the Dice
     term must be the same number -- the thing that went wrong once was the

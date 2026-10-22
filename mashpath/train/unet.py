@@ -103,7 +103,15 @@ class UNetConfig:
     #                    packed folds of 2026-10-18 trained this way, swung
     #                    0.15-2.0 in val_loss and over-predicted on every
     #                    batch; kept so that run is reproducible by name.
-    dice_target: str = "soft"        # soft | vote_weighted
+    #   "hard"           the hard label, unweighted: exactly the legacy
+    #                    folds' Dice, beside the certainty-weighted BCE. The
+    #                    control that separates "the BCE weight" from "the
+    #                    Dice target". Also the right choice for a label set
+    #                    whose confidence/ map is not a P(fat): dataset_v5
+    #                    stores calibrated flip probabilities and reviewer
+    #                    weights there, which the soft target would read as
+    #                    "30% fat" on a candidate the corrector removed.
+    dice_target: str = "soft"        # soft | hard | vote_weighted
 
     # Reproduce how every run before 2026-10-16 ACTUALLY trained: hand `fit`
     # the (x, y, w) tuple, so Keras 3 drops w from the loss call, computes
@@ -331,8 +339,8 @@ def make_loss(cfg: "UNetConfig"):
     if cfg.weight_mode not in ("certainty", "vote_fraction"):
         raise ValueError(f"weight_mode must be 'certainty' or 'vote_fraction', "
                          f"got {cfg.weight_mode!r}")
-    if cfg.dice_target not in ("soft", "vote_weighted"):
-        raise ValueError(f"dice_target must be 'soft' or 'vote_weighted', "
+    if cfg.dice_target not in ("soft", "hard", "vote_weighted"):
+        raise ValueError(f"dice_target must be 'soft', 'hard' or 'vote_weighted', "
                          f"got {cfg.dice_target!r}")
     # With confidence weighting off the dataset hands over a map of ones in
     # place of the vote fraction. That is a weight, not a label, and a soft
@@ -354,7 +362,7 @@ def make_loss(cfg: "UNetConfig"):
         if cfg.dice_weight:
             if soft_target and sample_weight is not None:
                 d = soft_label_dice_loss(sample_weight, y_pred)
-            elif cfg.dice_target == "soft":
+            elif cfg.dice_target in ("soft", "hard"):
                 d = soft_dice_loss(y_true, y_pred)
             else:
                 d = soft_dice_loss(y_true, y_pred, sample_weight)
@@ -814,11 +822,13 @@ def main(argv: list[str] | None = None) -> int:
                    help="BCE weight below which a pixel contributes nothing "
                         "(after --weight-mode); default 0")
     p.add_argument("--dice-target", default=None,
-                   choices=["soft", "vote_weighted"],
+                   choices=["soft", "hard", "vote_weighted"],
                    help="what the Dice term is scored against: the vote "
-                        "fraction as a soft label (default), or the hard label "
-                        "with the vote fraction weighting both sums -- the "
-                        "2026-10-18 packed folds, blind to false positives")
+                        "fraction as a soft label (default); the hard label, "
+                        "unweighted (the legacy Dice, beside the weighted BCE); "
+                        "or the hard label with the vote fraction weighting both "
+                        "sums -- the 2026-10-18 packed folds, blind to false "
+                        "positives")
     p.add_argument("--learning-rate", type=float, default=None,
                    help="Adam step; default 1e-3")
     p.add_argument("--seed", type=int, default=None)
