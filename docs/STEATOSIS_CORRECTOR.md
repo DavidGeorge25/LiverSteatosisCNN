@@ -211,7 +211,7 @@ corrector, no reviews (none exist; `relabel_dataset(reserved=True)` refuses
 corrections), so the diet contrast is measured under the same labeller.
 Evaluation only, as before.
 
-## 8. Sanity: v4 vs v5 (pending)
+## 8. Sanity: v4 vs v5 (and v6, §11)
 
 `python -m mashpath.hitl.refeval sanity` (queued) writes
 `sanity_per_batch.csv` (slide fat, tissue-weighted, v4 vs v5 by batch and
@@ -470,3 +470,69 @@ Outputs: `features.pkl/.json`, `model.pkl`, `cv.json`, `eval.md`, `oof.csv`
 (per reviewed tile: every candidate's OOF probability and the REFERENCE
 score), `scores.csv`, `slides.csv`, `batches.csv`, `flagged.txt`, and the
 logs `features.log`, `fit.log`, `apply.log`.
+
+## 11. Round 2: the corrector refit on r1 + r2, and `dataset_v6` (2026-10-22)
+
+Round `r2_model` (`STEATOSIS_EXPERT_LOOP.md` §10b): 1,200 new tiles chosen
+by `select.py` from the v5 students' uncertainty, student–teacher
+disagreement and ensemble contest (840 active, 180 negative, 180 random;
+slide-disjoint from the REFERENCE pool, none from round 1), read once each
+by the same headless reviewers under the same protocol. 146 of the 1,200
+came back `nonliver`: the active learner found Evelyn's lung on its own.
+
+**Refit** (`outputs/hitl/corrector_r12/`; `corrector fit --corrections
+outputs/hitl/rounds/r12_model --train-tiles sets/refine.txt --train-tiles
+sets/refine_r2.txt`): 2,744 tiles, 188 slides, 16,370 explicit verdicts.
+Out of fold (slide-grouped 5-fold, calibrated, threshold 0.5):
+
+| | objects | teacher acc | corrector acc | flip-precision (in / out) | flip-recall (in / out) |
+| --- | ---: | ---: | ---: | --- | --- |
+| r1 fit, r1 tiles (§3) | 68,841 | 0.899 | 0.948 | 0.789 (0.747 / 0.919) | 0.657 (0.628 / 0.745) |
+| r1+r2 fit, all tiles | 149,727 | 0.891 | 0.944 | 0.794 (0.735 / 0.920) | 0.654 (0.586 / 0.815) |
+| r1+r2 fit, r1 tiles only | 68,841 | 0.899 | 0.947 | 0.807 (0.785 / 0.862) | 0.624 (0.579 / 0.763) |
+| r1+r2 fit, r2 tiles only | 80,886 | 0.885 | 0.942 | 0.786 (0.698 / 0.952) | 0.676 (0.592 / 0.843) |
+
+On the round-1 tiles the refit is at the same accuracy, more precise on
+flip-ins (0.785 vs 0.747) and finds fewer of them (recall 0.579 vs 0.628):
+the second round made it more conservative. The r2 rows are not comparable
+to r1's -- those tiles were picked where the v5 students were unsure, so the
+teacher is worse there (0.885; Evelyn 0.680 vs 0.777) and flips are denser.
+Weak spots: 2025-04-29 on r2 tiles (flip-precision 0.63, recall 0.36) and
+2025-11-14 (precision 0.66). Evelyn flip-outs are 0.995 precise.
+
+**Relabel → `outputs/dataset_v6_corrected/`** with the REFERENCE pool and
+`outputs/hitl/nonliver/flagged.txt` (§10) excluded: 36,179 tiles (v5:
+37,166); excluded 1,471 = 1,094 flagged + 374 further REFERENCE + 3
+unusable. 2,563 reviewed tiles, 22,711 unreviewed tiles changed, flips
+91,149 in / 10,771 out (v5: 105,488 / 19,465 -- Evelyn's 9,697 flip-outs
+are gone with the tiles rather than flipped). 47 min on 4 workers.
+
+**REFERENCE (400 tiles, never in either fit) vs the A/B consensus**
+(`corrector_r12/refeval.md`; A–B Dice 0.922):
+
+| labels | object precision | object recall | pixel Dice (mean) | pixel Dice (pooled) | fat bias (pp) |
+| --- | --- | --- | --- | ---: | --- |
+| v4 teacher | 0.934 [0.883, 0.966] | 0.890 [0.875, 0.905] | 0.725 [0.654, 0.793] | 0.897 | +0.09 [−0.32, +0.54] |
+| v5 (r1 fit) | 0.936 [0.923, 0.946] | 0.961 [0.951, 0.969] | 0.868 [0.831, 0.900] | 0.958 | +0.18 [+0.04, +0.35] |
+| **v6 (r1+r2 fit)** | **0.951 [0.939, 0.960]** | 0.953 [0.942, 0.962] | **0.874 [0.842, 0.903]** | **0.963** | **+0.08 [−0.01, +0.21]** |
+
+v6 ≈ v5 within the CIs, with the fat bias now centred on zero. Per batch
+(Dice v4 / v5 / v6): Evelyn 0.31 / 0.76 / 0.77, CCl4 0.39 / 0.86 / 0.87,
+04-29 0.79 / 0.90 / 0.92, 11-14 0.87 / 0.89 / 0.90, Jaya 0.82 / 0.90 / 0.89,
+09-24 0.93 / 0.86 / 0.86 (still the one batch where v4 beats both). Flip
+precision on agreed REFERENCE objects 0.863 (r1: 0.823), recall 0.724
+(0.757).
+
+**Sanity, v4 → v6** (slide fat, tissue-weighted, on the v6 tile set):
+Jaya pos 4.63 → 5.25%; 04-29 pos 4.95 → 5.32, neg 0.27 → 0.17; **Evelyn pos
+0.23 → 0.12, neg 0.11 → 0.03** (v4 on the v5 tile set read 1.65 / 1.01: the
+filter alone removes almost all of Evelyn's "fat"); 08-25 pos 9.74 → 10.96;
+09-24 7.82 → 9.07; 11-14 pos 10.08 → 11.09; **CCl4 0.154 → 0.019**;
+Christina pos 8.93 → 9.93. R22-354 under the same corrector, no reviews:
+chow mean 0.115 → 0.015%, chow max 0.155 → 0.024, NASH mean 11.85 → 13.29,
+NASH min 9.80 → 11.45, AUC 1.0, Cohen's d 10.7 → 12.6 (v5: 13.0).
+
+**Students on v6**: Fir `r4_v6_legacy` / `r4_v6_soft` / `r4_v6_hard`
+(`/scratch/davidg25/outputs/dataset_r1v6`, jobs 66733629–31, score
+66733632); results in `STEATOSIS_TRAINING.md` §8c.
+
