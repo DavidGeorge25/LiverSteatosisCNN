@@ -467,7 +467,9 @@ def montage(picks: pd.DataFrame, images: Path, path: Path, tile_px: int = 512, c
             d.text((x, y + tile_px + 22), str(r.tile_id)[:60], fill=(110, 110, 110), font=f_cap)
         y += tile_px + cap + gutter
     path.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(path, optimize=True)
+    # JPEG at q92 (4 MB) rather than PNG (12.6 MB): the cytoplasm stays
+    # judgeable and the repo does not carry a 13 MB montage.
+    sheet.convert("RGB").save(path, quality=92, subsampling=0, optimize=True)
     return path
 
 
