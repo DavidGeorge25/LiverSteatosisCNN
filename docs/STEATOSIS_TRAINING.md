@@ -413,7 +413,7 @@ overlap long before a paired difference stops being real.
 | soft_v5 | same | v5 | 0.689 | −0.006 [−0.027, +0.016] | +0.81 | 0.780 / 0.478 | 0.344 | 0.346 | 3.4× |
 | soft_v4, lr 3e-4 | same, Adam 3e-4 | v4 | 0.680 (7 folds) | +0.004 [−0.017, +0.026] | +0.41 | 0.795 / 0.605 | 0.128 | 0.286 | **1.3×** |
 | soft_v5, lr 3e-4 | same | v5 | 0.686 | −0.008 [−0.035, +0.017] | +0.87 | 0.780 / 0.501 | 1.058 | 0.269 | 2.4× |
-| ft_v4 | `finetune.py` on the r1_model corrections, from legacy_v4 | v4 + 1,079 corrected tiles | 0.692 | ≈ 0 (paired Δ with the r3 score) | +0.94 | 0.805 / 0.567 | 0.223 | 0.400 | — |
+| ft_v4 | `finetune.py` on the r1_model corrections, from legacy_v4 | v4 + ~1,320 corrected tiles per fold | 0.692 | −0.003 [−0.026, +0.017] | +0.94 | 0.805 / 0.567 | 0.223 | 0.400 | — |
 
 Per batch (Dice vs consensus; every recipe is poor on the two batches whose
 tiles are mostly fat-free, Evelyn and CCl4, where a few invented pixels
@@ -463,8 +463,9 @@ decide the Dice of an almost-empty mask):
    reproduces the +0.03, the soft target needs a confidence map that is a
    P(fat) on every tile, and `corrector.relabel` should write one.
 4. **Fine-tuning on the corrected tiles alone did not move the grade**
-   (0.692 vs 0.695), while relabelling everything through the corrector and
-   retraining did (+0.029). 1,079 corrected training tiles against 30,000
+   (0.692 vs 0.695; paired −0.003 [−0.026, +0.017]; +0.036 on 2025-11-14,
+   −0.147 on CCl4), while relabelling everything through the corrector and
+   retraining did (+0.029). ~1,000 corrected fit tiles against 30,000
    replayed ones is 3% of the fit; the corrector propagates the same reviews
    to all 37k. The fine-tune did what its design says -- expert-dev loss
    down on every fold, forgetting ≤ 0.02, NASH minimum up -- and predicted
