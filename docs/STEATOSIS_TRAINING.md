@@ -676,3 +676,43 @@ student level, under two seeds, before adopting its labels. The
 pathologist round (`r1_path`) is still worth running: its value is the
 expert reference set and the audit of the model reviewers, which this
 grade cannot provide.
+
+### 8e. Round 6 (2026-10-22): a third seed, and a longer student
+
+Interim: the wider (`--base-filters 48`) and larger-crop (`--crop 384`)
+arms are still queued on Fir at the time of writing (jobs 66750001/2,
+score 66750005); the rows below are from the interim score 66757461.
+
+| run | Dice vs consensus | Δ vs legacy_v4 (seed 0) [95% CI] | fat bias (pp) | `dice_vs_teacher` mean / worst | NASH min (%) | CCl4 floor (worst slide, %) |
+| --- | ---: | --- | ---: | --- | ---: | ---: |
+| legacy_v4, seeds 0 / 1 / 2 | 0.695 / 0.693 / 0.720 (6 folds) | — / −0.002 / — | +0.32 / +0.34 / +0.34 | 0.832 / 0.809 / 0.838 | 9.8 / 10.0 / 10.2 | 0.286 / 0.282 / — |
+| legacy_v5, seeds 0 / 1 / 2 | **0.724 / 0.708 / 0.690** | +0.029 [+0.007, +0.051] / +0.013 [−0.016, +0.046] / −0.004 [−0.037, +0.027] | +0.73 / +0.42 / +0.44 | 0.786 / 0.772 / 0.751 | 11.3 / 8.9 / **6.0** | 0.260 / 0.370 / 0.367 |
+| legacy_v5, 20 epochs (seed 0) | 0.700 | +0.006 [−0.019, +0.029]; vs v5 at 11 epochs −0.024 [−0.044, −0.005] | +1.01 | 0.776 / 0.519 | 11.2 | 0.311 |
+
+Seed-pooled v5 − v4: two seeds each +0.022 [−0.002, +0.048]; three v5
+seeds against two v4 seeds, 400 tiles, **+0.014 [−0.011, +0.038]**; three
+against three on the 300 tiles whose v4 seed-2 fold has finished (CCl4
+and Christina missing, and CCl4 is where v5 loses) +0.028 [+0.009, +0.049].
+
+**What this says.**
+
+1. **The round-1 gain shrinks with every seed added: +0.029, +0.013,
+   −0.004.** Three seeds of the v5 student span 0.690–0.724; three of the v4
+   student span 0.693–0.720. The honest statement is now **+0.01 to +0.02,
+   with a CI that includes zero**, and the v5 students are the more
+   variable of the two (one seed's NASH minimum falls to 6.0% and its CCl4
+   floor to 0.37%, against 9.8–10.2% and 0.28–0.29% for every v4 seed).
+   The corrector-written labels are not only no better for the student,
+   they make its training less reproducible.
+2. **Training longer does not help.** Early stopping (patience 4) already
+   ends most folds between epoch 5 and 10; given 20 the Evelyn fold runs
+   to 19 and 08-25 to 14, and the pooled grade is 0.700 with the largest
+   fat bias of any legacy run (+1.0 pp). The 11-epoch budget was not what
+   held the student back.
+3. The capacity arms (wider, larger crop) will say whether the student
+   can be moved at all on this grade. Until they land, the project's
+   claim stands as written in §8d: one model-reviewed round, propagated by
+   the corrector, buys the student about +0.01–0.02 Dice toward the
+   reviewers' consensus, within training noise; the labels themselves
+   are 0.15 Dice closer to the reviewers than the teacher's were, and
+   that is the deliverable the loop has actually produced.
