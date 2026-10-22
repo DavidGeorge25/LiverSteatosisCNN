@@ -37,6 +37,8 @@ RUNS = {
     "packed_v4": "r1_v4", "packed_v5": "r1_v5",
     "soft_v4": "r2_v4_soft", "soft_v5": "r2_v5_soft",
     "soft_lr3e4_v4": "r2_v4_soft_lr3e4", "soft_lr3e4_v5": "r2_v5_soft_lr3e4",
+    "hard_v4": "r3_v4_hard", "hard_v5": "r3_v5_hard",
+    "legacy_v4_s1": "r3s1_v4_legacy", "soft_v4_s1": "r3s1_v4_soft", "legacy_v5_s1": "r3s1_v5_legacy",
 }
 SHORT = {"2025-03-07_Jaya HE": "Jaya", "2025-04-29HE": "04-29", "2025-07-09_Evelyn_HE": "Evelyn",
          "2025-08-25HE": "08-25", "2025-09-24HE": "09-24", "2025-11-14HE": "11-14",
@@ -53,7 +55,8 @@ def histories(tag: str) -> dict[str, pd.DataFrame]:
 
 def val_loss_figure(present: list[str]) -> Path:
     n = len(present)
-    fig, axes = plt.subplots(2, (n + 1) // 2, figsize=(3.6 * ((n + 1) // 2), 6), squeeze=False)
+    cols = (n + 2) // 3
+    fig, axes = plt.subplots(3, cols, figsize=(3.6 * cols, 9), squeeze=False)
     for ax, name in zip(axes.ravel(), present):
         hs = histories(RUNS[name])
         for fold, h in hs.items():

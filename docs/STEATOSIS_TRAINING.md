@@ -489,3 +489,71 @@ GPU TensorFlow could not see -- `cluster/gpu_check.py` caught every one),
 66705892 / 66707144 / 66707165 (fine-tune), scores 65832477, 66706986,
 66705892. Code `/scratch/davidg25/repo_r2` at a964292. Tile tables:
 `outputs/hitl/student_eval/student_tiles_r1.csv`, `student_tiles_r2.csv`.
+
+### 8b. Round 3 (2026-10-22): the hard-target control and a second seed
+
+Same folds, same 400 reference tiles, same scorer. `hard_v4` / `hard_v5` are
+`--dice-target hard` (the legacy folds' unweighted Dice beside the
+certainty-weighted BCE); the `_s1` runs are `--seed 1` replicates of the
+three recipes the conclusions rest on. Jobs 66709796/97, 66724078–82, score
+66724083; tile table `outputs/hitl/student_eval/student_tiles_s1.csv`.
+
+| run | Dice vs consensus | Δ vs legacy_v4 (seed 0) [95% CI] | fat bias (pp) | `dice_vs_teacher` mean / worst | chow max (worst fold, %) | CCl4 floor (worst slide, %) | epochs run (min–max) / val_loss max/min (worst fold) |
+| --- | ---: | --- | ---: | --- | ---: | ---: | --- |
+| legacy_v4, seed 1 | 0.693 | −0.002 [−0.024, +0.021] | +0.34 | 0.809 / 0.590 | 0.196 | 0.282 | 6–11 / 5.2× |
+| legacy_v5, seed 1 | 0.708 | +0.013 [−0.017, +0.047] | +0.42 | 0.772 / 0.379 | 0.267 | 0.370 | 6–11 / 6.2× |
+| soft_v4, seed 1 | 0.683 | −0.011 [−0.033, +0.008] | +0.36 | 0.805 / 0.571 | 0.138 | 0.289 | 8–11 / 4.4× (Christina) |
+| hard_v4 | 0.694 | −0.000 [−0.025, +0.024] | **+0.04** | 0.795 / 0.594 | 0.129 | 0.274 | 7–11 / 6.7× |
+| hard_v5 | 0.579 | −0.115 [−0.187, −0.053] | −0.58 | 0.644 / **0.039** | 0.268 | 0.306 | **5–7** / 5.7× (one fold collapsed) |
+
+**Seed-pooled** (each recipe's two seeds averaged per tile, then paired):
+
+| contrast | Δ [95% CI] | seed 0 alone | seed 1 alone |
+| --- | --- | --- | --- |
+| legacy_v5 − legacy_v4 | **+0.022 [−0.002, +0.047]** | +0.029 [+0.006, +0.051] | +0.015 [−0.022, +0.054] |
+| soft_v4 − legacy_v4 | +0.001 [−0.013, +0.016] | +0.012 [−0.009, +0.033] | −0.009 [−0.029, +0.007] |
+
+**What this says, over §8.**
+
+1. **The v5 gain is in the same direction under both seeds and about +0.02,
+   and the pooled CI just includes zero.** It is a modest, consistent
+   improvement from one model-reviewed round, not a large one: by batch it
+   is carried by Evelyn (+0.10, where the reviewers removed lung), Jaya,
+   09-24, 11-14 and Christina (+0.02–0.04), and it costs CCl4 (−0.04, the
+   fat-free batch, where the v5 students call slightly more fat). Round 2 +
+   the non-liver filter (`dataset_v6`, §8c when scored) is the test of
+   whether a second turn adds to it.
+2. **Soft-target and legacy are the same recipe on this grade: +0.001.**
+   The per-seed swing (+0.012, −0.009) is larger than the difference between
+   them. The soft target keeps its two advantages -- a stable validation
+   curve to choose a checkpoint by, and the smallest over-prediction -- and
+   nothing else.
+3. **The hard target is not the control it was meant to be.** Beside the
+   certainty-weighted BCE, the unweighted hard Dice trains *less* stably
+   than either neighbour (validation swings 2.4–6.7× on v4, early stopping
+   at epoch 5–7 on v5, one v5 fold collapsed to Dice 0.04), and scores at
+   legacy parity on v4 (−0.000) and far below on v5 (−0.115). So the
+   explanation in §8.3 -- that v5's `confidence/` map misleads the soft
+   target -- is not supported: the hard target, which never reads that map,
+   does worse on v5, not better. What the legacy recipe has that neither
+   weighted recipe has is the batch-mean scaling, which mutes every batch
+   that is mostly fat-free. Under per-pixel weighting those batches count
+   in full, and on v5 -- where the corrector removed most of the fat from
+   CCl4 and Evelyn (teacher floor 0.028% vs 0.160%) -- a larger share of
+   the training signal is "predict nothing", which is where a Dice-driven
+   model is fragile (`soft_dice_loss`'s docstring). The soft target
+   survives it because a contested pixel still asks for something; the hard
+   one does not.
+4. **The recipe to carry forward is the legacy one for v5-type labels and
+   the soft one when the confidence map is a true vote fraction (v4).**
+   Neither per-pixel weighting is worth adopting for accuracy. The claim
+   this project can make is the measured one: against a model-reviewed
+   consensus, confidence weighting of the pseudo-labels changes nothing
+   detectable; the labels themselves do.
+
+Per batch, seed-pooled (`legacy_v4` / `legacy_v5` / `soft_v4`, with
+`hard_v4`): Jaya 0.782 / 0.817 / 0.765 / 0.742; 04-29 0.799 / 0.803 /
+0.786 / 0.864; Evelyn 0.331 / 0.430 / 0.362 / 0.419; 08-25 0.794 / 0.779 /
+0.795 / 0.792; 09-24 0.817 / 0.849 / 0.829 / 0.784; 11-14 0.845 / 0.886 /
+0.865 / 0.826; CCl4 0.357 / 0.314 / 0.365 / 0.371; Christina 0.825 / 0.847
+/ 0.793 / 0.756.
