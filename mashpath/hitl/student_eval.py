@@ -93,15 +93,54 @@ def score(runs: dict[str, Path], root: Path = DEFAULT_ROOT, n_boot: int = 1000) 
     return s
 
 
+def compare(tiles: pd.DataFrame, base: str, n_boot: int = 2000, seed: int = 0) -> pd.DataFrame:
+    """Every run against `base`, PAIRED BY TILE, with a slide bootstrap CI.
+
+    The per-run CIs `score` prints overlap long before a difference stops
+    being real: two students graded on the same 400 tiles share the tiles'
+    difficulty, and the paired delta removes it. Resampling slides rather
+    than tiles keeps the 50 tiles of one slide from counting as 50
+    independent draws. Per batch and pooled; the pooled row is the one with
+    power (`STEATOSIS_EXPERT_LOOP.md` §5)."""
+    p = tiles.pivot_table(index=["tile_id", "batch", "slide"], columns="run",
+                          values="dice").reset_index()
+    if base not in p:
+        raise SystemExit(f"base run {base!r} not in {sorted(set(tiles['run']))}")
+    rng = np.random.default_rng(seed)
+    out = []
+    for run in [r for r in p.columns if r not in ("tile_id", "batch", "slide", base)]:
+        both = p.dropna(subset=[run, base]).assign(d=lambda x: x[run] - x[base])
+        for batch, g in list(both.groupby("batch")) + [("all", both)]:
+            dg = g["d"].to_numpy()
+            slides = g["slide"].to_numpy()
+            us = np.unique(slides)
+            by = {s: dg[slides == s] for s in us}
+            boots = np.array([np.concatenate([by[s] for s in rng.choice(us, len(us))]).mean()
+                              for _ in range(n_boot)])
+            lo, hi = np.percentile(boots, [2.5, 97.5])
+            out.append({"run": run, "base": base, "batch": batch, "tiles": len(g),
+                        "delta": dg.mean(), "lo": lo, "hi": hi,
+                        "wins": int((dg > 0).sum()), "losses": int((dg < 0).sum())})
+    return pd.DataFrame(out)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("consensus")
     s = sub.add_parser("score")
     s.add_argument("--run", action="append", required=True, help="name=DIR")
+    c = sub.add_parser("compare", help="paired deltas vs one run, from student_tiles.csv")
+    c.add_argument("--base", required=True)
+    c.add_argument("--tiles", default=str(OUT / "student_tiles.csv"))
+    c.add_argument("--n-boot", type=int, default=2000)
     a = p.parse_args(argv)
     if a.cmd == "consensus":
         print(build_consensus())
+    elif a.cmd == "compare":
+        t = compare(pd.read_csv(a.tiles), a.base, a.n_boot)
+        t.to_csv(Path(a.tiles).with_name(f"student_compare_vs_{a.base}.csv"), index=False)
+        print(t.to_string(index=False, float_format=lambda x: f"{x:+.3f}"))
     else:
         runs = dict(r.split("=", 1) for r in a.run)
         print(score(runs).to_string(index=False))
