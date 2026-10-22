@@ -510,18 +510,30 @@ eligible slides left, the per-slide cap had to rise from 2 to 10 to fill
 ```bash
 # once, ever (frozen; --force invalidates every expert Dice computed on it).
 # Draws from outputs/hitl/sets/reference.txt (python -m mashpath.hitl.sample).
+# DONE 2026-10-22 -> outputs/hitl/reference_set.csv (48 tiles, 48 slides, 6 per batch).
 .venv/bin/python -m mashpath.hitl.select reference --root outputs/dataset_v4_local --n 48
 
-# 1. select (TTA needs the folds' best.keras; without them it uses the
-#    out-of-fold predictions CSVs only -- pass --no-tta)
+# 1. select. r1_path (2026-10-22) was selected with outputs/hitl/select_r1path.py:
+#    `select round` plus what select.py cannot see on its own -- the id
+#    exclusions for the model rounds (r1_model has no manifest, so its tiles,
+#    sets/refine.txt, are invisible to --rounds-dir) and a slide-aware TTA
+#    shortlist (the per-slide cap starved 2025-04-29 otherwise). TTA on the
+#    laptop GPU: .venv-metal + caffeinate, ~3.5 min for a 90-tile round.
+#    The round's own runbook: outputs/hitl/rounds/r1_path/RUNBOOK.md.
+caffeinate -i .venv-metal/bin/python outputs/hitl/select_r1path.py --round r1_path \
+    --root outputs/dataset_v4_local --runs outputs/unet/r1_v5_legacy \
+    --n-active 90 --reviewers 3 --overlap 0.1 --max-per-slide 2 --shortlist-factor 3
+#    Plain select.py is enough once every earlier round has a manifest.csv
+#    (TTA needs the folds' best.keras; without them pass --no-tta):
 .venv/bin/python -m mashpath.hitl.select round --root outputs/dataset_v4_local \
-    --runs outputs/unet/fir_lobo_v4_certainty --round r1_path --reviewers 3 --n-active 90
+    --runs outputs/unet/r1_v5_legacy --round r2_path --reviewers 3 --n-active 90
 
 # 2. package + serve (pathologists open http://localhost:8765/?slot=N)
 .venv/bin/python -m mashpath.hitl.serve build --round r1_path \
     --root outputs/dataset_v4_local --pairs 40
 .venv/bin/python -m mashpath.hitl.serve serve --round r1_path
-#    (offline / hosted copies: reviewers send back the downloaded .jsonl)
+#    (offline / hosted copies: build --web --inline-bundles --out <dir>;
+#     reviewers send back the downloaded .jsonl)
 
 # 3. ingest + agreement + reference consensus
 .venv/bin/python -m mashpath.hitl.ingest --round r1_path \

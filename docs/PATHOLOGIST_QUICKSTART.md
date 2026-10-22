@@ -57,12 +57,16 @@ A forced guess is noise.
 
 ## Practical notes
 
+- The link you were sent carries your **reviewer number**; the start page
+  shows it pre-selected. If it ever asks for one, use the number in the email.
+  Type your initials (the same ones every time) and press Start.
 - **Your progress saves itself** every time you move to the next field. You
   can stop whenever you like. To continue, open the same link and type the
   same initials: it resumes at the first field you have not done.
 - If the page says **"saved in browser"** rather than "saved ✓", nobody is
   collecting your work automatically. Press **Download my results** at the
-  end (and now and then), and email the file back.
+  end (and now and then), and email the file back (two files if you did the
+  A/B comparisons: `...jsonl` and `...prefs.jsonl`).
 - Some fields appear for every reviewer, and a few reappear in later rounds.
   That is deliberate: it measures how reproducible the task is. It is not a
   test of you. Just answer each field as you find it.
