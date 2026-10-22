@@ -476,6 +476,33 @@ UI (the schema and `apply` support it; the app records `{}`). Re-running the
 LOBO sweep with the `unet.py` weighting fix (§9): every published fold
 predates it.
 
+### 10b. Status: the loop has now been run twice, with model reviewers (2026-10-22)
+
+Everything below used Claude vision agents as stand-in reviewers through
+this exact schema (`reviewer_kind: model`, rounds `r1_model`, `r2_model`).
+Nothing here is expert agreement; the grade throughout is Dice against the
+double-read REFERENCE consensus of the same model family
+(`STEATOSIS_CORRECTOR.md` §4), out of batch and out of tile.
+
+| step | what was run | result |
+| --- | --- | --- |
+| round 1 | 2,400 tile-reads: 1,600 REFINE tiles (`sample.py`, contested/FP-rich) + 400 REFERENCE tiles read twice (A/B) | A/B tile Dice and kappa in `CORRECTOR_REPORT.md`; the teacher's error taxonomy, and the Evelyn lung finding |
+| corrector | `hitl/corrector.py`: per-object HGB on the reviews, propagated to all 37k tiles → `dataset_v5` | OOF accuracy 0.948 vs teacher 0.899; flip precision 0.79 |
+| retrain on v5 | 8 LOBO folds, legacy recipe | **+0.029 Dice [+0.008, +0.051]** vs v4 students on the reference consensus (`STEATOSIS_TRAINING.md` §8) |
+| fine-tune instead | `finetune.py` on the round-1 corrections (replay 0.5, corrected weight 3), from the v4 folds | −0.003 [−0.026, +0.017]: a wash; gains on 2025-11-14, loses on CCl4 (predicts more fat). Relabel-and-retrain is the route for a round this size |
+| trainer repair | the per-pixel weighting, measured for the first time | done wrong −0.14; done right +0.012 [−0.009, +0.033] (§8 there) |
+| non-liver filter | tile classifier on the reviewers' `nonliver`/`unusable` calls (`CORRECTOR.md` §10, `NONLIVER_SLIDES.md`) | Evelyn is 26% lung on every slide; its fat is 0.20%, not 1.16%. 1,094 training tiles to drop |
+| round 2 | `select.py round` with the v5 students: 840 active (TTA on the laptop GPU, 29 min) + 180 negative + 180 random = 1,200 new tiles, slide-disjoint from REFERENCE, none from round 1; 60 chunks, six headless workers, ~2.5 h (one rate-limit stall) | 1,212 records; 146 `nonliver` calls (active learning finds the lung); 1,185 `label_ok`; 2,286 lung objects removed, ~6,000 contested/rejected candidates recovered as fat, 504 clearing and 291 vessel removals |
+| corrector, round 2 | refit on r1 + r2, relabel with the non-liver tiles excluded → `dataset_v6`, retrain | in progress at the time of writing; results go in `STEATOSIS_TRAINING.md` §8 |
+
+What round 2 changed in the machinery: `select.py`'s `--rounds-dir`
+exclusion reads earlier rounds' `manifest.csv`, and round 1 had none (it was
+built from `sample.py` chunks), so `outputs/hitl/select_r2.py` adds the
+exclusions by id and trims the pool before the TTA shortlist; with only 188
+eligible slides left, the per-slide cap had to rise from 2 to 10 to fill
+1,200. The per-round scripts (`supervise_r2.py`, `progress_r2.sh`,
+`REVIEWER_AGENT_PROMPT_r2.md`) are the round-1 ones parametrised by round.
+
 ---
 
 ## Running a round
