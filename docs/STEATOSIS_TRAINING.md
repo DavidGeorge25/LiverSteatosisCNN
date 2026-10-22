@@ -762,3 +762,40 @@ fat-free crops (CCl4, chow, most of Evelyn) not at all, and the per-pixel fix al
 here) did not move the grade. The arm to run next is a tile-level term that charges fat on an empty-label tile at the tile's price rather
 than 300/262,144 of the BCE, with the corrector's removals as weighted hard negatives; of the capacity arms queued, the 384 px crop (a
 lumen is told from a droplet by its wall and neighbours) is the one this taxonomy asks for, and the base-48 width is not.
+
+### 8g. A minimum component area, chosen off the grade
+
+`mashpath.hitl.minarea` (2026-10-22; `outputs/hitl/minarea/sweep_refine.md`, `sweep_refine_r2.md`, `reference_minarea150.md`). §8f's 100 px was swept on
+the reference, i.e. on the grade. Here the threshold is chosen on the 1,516 usable round-1 REFINE tiles (1,600 less the 84 the reviewer called unusable or
+nonliver; 188 slides, slide-disjoint from the reference), each predicted under the fold that held its batch out and scored against its single model read
+applied by `apply.refine` -- the label `dataset_v5` trained on, so the student is graded against its own refined label, out of batch. Components are
+8-connected on the thresholded, tissue-confined mask; grid {0, 25, 50, 75, 100, 150, 200, 300, 400} px. **Rule:** N = argmax of the mean tile Dice over all
+usable REFINE tiles for the v5 student, ties to the smaller N; then the reference once. CIs are slide bootstraps of the paired Δ against N = 0.
+
+| min area px | v5 Dice | Δ v5 [95% CI] | v4 Dice | v5 pooled | v5 bias pp | v5 on 427 empty | v5 on 1,089 non-empty |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0.765 | — | 0.765 | 0.928 | +0.02 | 0.496 | 0.870 |
+| 50 | 0.796 | +0.031 [+0.021, +0.041] | 0.785 | 0.928 | −0.00 | 0.604 | 0.871 |
+| 100 | 0.805 | +0.040 [+0.028, +0.051] | 0.795 | 0.929 | −0.03 | 0.635 | 0.871 |
+| **150** | **0.812** | +0.047 [+0.032, +0.063] | 0.798 | 0.927 | −0.11 | 0.691 | 0.859 |
+| 200 | 0.788 | +0.023 [+0.001, +0.046] | 0.774 | 0.918 | −0.28 | 0.735 | 0.808 |
+| 400 | 0.722 | −0.042 [−0.082, −0.000] | 0.708 | 0.862 | −1.04 | 0.897 | 0.654 |
+
+**N = 150 px** for v5 and v4 alike (25 / 75 / 300 px: 0.788 / 0.801 / 0.755) -- 36.8 µm² at 0.495 µm/px, the teacher's own macro `min_area_um2` (40 µm²
+= 163 px): the filter removes what the teacher's vocabulary never contained. 150 is a peak, not a plateau edge: it costs the non-empty tiles 0.011 and
+three batches 0.01 each (Jaya, 2025-09-24, Christina; wins/losses 547/509 against 664/292 at 100, where no batch loses) and buys +0.08 / +0.12 / +0.19
+on 2025-04-29 / Evelyn / CCl4. Of the 2.1% of predicted pixels it drops, 48% were in the refined mask: the gain is tiles, not pixels (pooled 0.928 → 0.927).
+
+**Reference, once, at 150 px.** v5 0.724 → **0.782**, Δ +0.059 [+0.031, +0.092], 149 wins / 106 losses; v4 0.695 → 0.742, +0.047 [+0.020, +0.079]. Pooled
+Dice 0.875 → 0.876 and the 258 non-empty tiles 0.854 → 0.853 (no cost on fat-bearing tissue); the 142 empty tiles 0.486 → 0.655 (69 → 93 at Dice 1); fat
+bias +0.73 → +0.62 pp; non-lung 0.755 → 0.818. Per batch (v5): Jaya +0.018, 2025-04-29 +0.046, Evelyn +0.083, 2025-08-25 +0.025, 2025-09-24 +0.001,
+2025-11-14 +0.005, CCl4 +0.265 (0.387 → 0.652), Christina +0.029 -- no batch loses; §8f's in-sample 100 px had given 0.778. **Round-2 check** (1,052 usable
+of the 1,200 uncertainty-selected tiles, 181 empty, harder by construction): v5 0.732 → 0.762 at 100, 0.763 at 150 (+0.031 [+0.019, +0.046]; the rule picks
+150); v4 0.735 → 0.747 at 100 (its argmax), 0.745 at 150 (+0.010 [+0.003, +0.017]). The 100–150 plateau holds; the gain is a third of REFINE's.
+
+**Caveats.** Model-reviewed labels (one read on REFINE and round 2, the A/B consensus on the reference); one seed per label (`r3s1_*` have no `best.keras`
+locally); the held-out `dice_vs_teacher` effect not re-run (`predictions_heldout.csv` keeps no masks). A prob-gated variant (drop a small component only when
+its mean probability is under p) keeps rising to the grid edge at p ≥ 0.9 (0.824 at 400 px on REFINE): two parameters, not chosen, not spent on the reference.
+A component filter is a measurement convention, not a model change: if adopted, the same N must be applied in the pipeline's slide-level fat fraction,
+between the tissue confinement and the pixel count in `unet.predict_frame` (which `slide_summary` averages), where `teacher_rule_mask` -- the teacher's
+area and shape projection, off by default -- already sits; neither is edited here.
