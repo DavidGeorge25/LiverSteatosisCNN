@@ -173,7 +173,10 @@ so 36% overstates Evelyn's lung share. The v5 manifest's flip-outs per
 Evelyn tile will measure it. **Recommendation:** a tile-level
 liver/non-liver classifier, or a lung mask, before any Evelyn number is
 quoted. The corrector removes lung objects one by one (out-of-fold flip-out precision
-0.99 on Evelyn) but leaves the tiles in training as fat-free "liver".
+0.99 on Evelyn) but leaves the tiles in training as fat-free "liver". **Built:
+§10, the tile-level non-liver filter** (`mashpath/hitl/nonliver.py`), which
+flags 27.6% of the Evelyn batch and takes its slide fat fractions from a
+mean of 1.61% to 0.19%.
 
 ## 7. The relabel: `outputs/dataset_v5_corrected/`
 
@@ -253,7 +256,217 @@ would remove that cost). `relabel --resume` continues a killed run from
    one object at a time because every object on them looks like a lung
    object; the corrector has no notion of "this tile is not liver", and an
    unreviewed lung tile stays in the training set as a fat-free tile. A
-   tile-level tissue classifier is the right fix (§6).
+   tile-level tissue classifier is the right fix (§6); §10 builds it, and
+   `outputs/hitl/nonliver/flagged.txt` is the exclusion list it produces.
 7. **No teacher change.** v5 is a label, not a teacher: object ids still refer
    to v4's enumeration, which is what makes the corrections and the corrector
    meaningful. A new reference version starts only with a new teacher.
+
+## 10. The non-liver tile filter
+
+Written 2026-10-21. Code: `mashpath/hitl/nonliver.py`; tests:
+`tests/test_nonliver.py` (7 tests, ~3 s, synthetic tiles only); work dir:
+`outputs/hitl/nonliver/`; figure: `figures/nonliver_montage.png`.
+
+**What it is.** A tile-level classifier, P(the reviewers would call this
+512 px tile `nonliver` or `unusable`), applied to all 37,650 tiles of
+`dataset_v4_local`, so that lung (and scanner background, tiles of blood,
+necrosis, lymph node, duct epithelium) can be dropped or zero-weighted from
+training and left out of slide fat fractions. It is the fix §6 and §9.6 ask
+for. **The labels are model-reviewer tile quality calls, not pathologist
+calls**: everything below inherits the caveats of §9.1-2.
+
+### 10.1 Labels
+
+`tile_calls["quality"]` from round `r1_model`. Positive = `nonliver` or
+`unusable` (= `apply.UNUSABLE`, the set `refine_dataset` already excludes on
+reviewed tiles); negative = `ok`, `edge`, `blurry`, `fold` (liver, if
+imperfect); a read with no quality call is dropped (7 REFINE reads, 5
+REFERENCE reads). The reviewed `nonliver` reads are overwhelmingly Evelyn
+lung (111 of 123 reads). By the reviewers' notes, the 113 positive tiles
+across both sets are lung 86 (all Evelyn), blood or clot 8, scanner
+background / glass / out of focus 8, duct, airway or gut epithelium 6,
+lymphoid tissue 5; only 20 positives lie outside Evelyn.
+
+| set | tiles with a target | positive | of which `nonliver` / `unusable` | slides |
+| --- | ---: | ---: | --- | ---: |
+| REFINE (train) | 1,593 | 84 (5.3%) | 76 / 8 | 188 |
+| REFERENCE (held out) | 399 | 29 any read (23 both reads) | 26 / 4 | 63 |
+
+A REFERENCE tile has two reads. It is positive if **either** read is
+(`y_any`, the primary target); the consensus (`y_both`) is reported beside
+it. Of the 396 tiles with both reads, 21 are positive in both, 2 in A only,
+4 in B only (Cohen's kappa 0.87); the splits are part-liver tiles one reader
+called `edge`. For a filter whose false positive costs one tile in 37,650,
+the recall-oriented reading is the right target. REFERENCE is used here as a
+tile QUALITY label and is still never admitted to any set that trains the
+U-Net.
+
+### 10.2 Features (66 stain-robust + 9 stain, `tile_features`)
+
+A pure function of the tile RGB, the exported tissue mask, the mpp and the
+manifest row; 44 ms per tile. "White" is grey >= 200 (the loosest teacher
+threshold) inside the tissue mask; "tissue" is the non-white part of it.
+
+| group | features |
+| --- | --- |
+| white morphology (14) | white fraction; components per mm^2; share of white area in components >= 500 px, >= 2,000 px, >= 1,000 um^2 (a lumen), in the largest, in those touching the border; area-weighted solidity and circularity, p25 solidity, count of components >= 100 px; distance transform inside white (mean, p90, max) |
+| tissue strands (6) | fraction of tissue within 2, 4, 8 px of white; mean / p50 / p90 distance to white. Alveolar septa are 1-3 cells thin, hepatocyte cords are not |
+| nuclei (6) | Otsu on the haematoxylin OD (`rgb2hed`) within tissue: nuclear area fraction, nuclei per mm^2, mean and p90 nucleus area, share of small (< 40 px) nuclei; stain-relative darkness fraction |
+| texture (28) | rotation-invariant uniform LBP histograms, P = 8 at R = 1 and 3 (monotone-grey invariant) over the tissue mask; GLCM contrast / homogeneity / correlation / energy at 2 and 8 px, 32 grey levels |
+| quality (5) | tissue-mask fraction, dark fraction (grey < 60: scanner background), erythrocyte fraction (`detect.erythrocyte_mask`), bright fraction, grey SD |
+| teacher (6) | manifest `fat_fraction`, `contested_of_label`, `unanimous_of_any`, any-vote and label fractions, `tissue_fraction` |
+| stain (9, ablation only) | mean R, G, B of tissue; mean and p90 H and E; the Otsu H threshold; mean saturation. **Not in the carried model** |
+
+No batch or slide identity. The 165 Evelyn `ok` reads are negatives in the
+same training set, so "Evelyn stain" cannot be the positive class by itself.
+
+### 10.3 Model, validation, results
+
+Three candidates on the robust features, fitted on REFINE only:
+`HistGradientBoosting` (300 iters, 15 leaves, min leaf 20, L2 1), a
+median-imputed standardised logistic regression (C = 0.3), and the mean of
+the two. Leave-one-slide-out over the 188 REFINE slides gives the
+out-of-fold probabilities; the candidate and the threshold (max F1) are
+chosen on those alone (`cv.json: selection`); the REFERENCE set is scored
+once by the final refit. Chosen: **the mean, threshold 0.472** (OOF max-F1:
+HGB 0.931, logistic 0.952, mean 0.958). The HGB learns thresholds and takes
+NaN as a category; the logistic extrapolates along a feature the rare
+classes sit at the end of (red fraction, dark fraction), which is where the
+HGB alone missed.
+
+| evaluation | n | pos | AUC | AP | precision | recall | tp / fp / fn |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| REFINE LOSO OOF, t = 0.472 | 1,593 | 84 | 0.999 | 0.985 | 0.975 | 0.940 | 79 / 2 / 5 |
+| REFINE 5-fold grouped (stability) | 1,593 | 84 | 0.999 | 0.979 | 0.938 | 0.905 | 76 / 5 / 8 |
+| REFINE OOF, HGB + stain features (ablation) | 1,593 | 84 | 0.999 | 0.983 | 0.974 | 0.905 | 76 / 2 / 8 |
+| REFINE OOF **outside Evelyn** | 1,393 | 12 | 0.992 | 0.707 | 0.875 | 0.583 | 7 / 1 / 5 |
+| **REFERENCE, y_any** (held out) | 399 | 29 | 0.995 | 0.960 | 0.885 | 0.793 | 23 / 3 / 6 |
+| REFERENCE, y_both | 399 | 23 | 0.992 | 0.912 | 0.769 | 0.870 | 20 / 6 / 3 |
+| REFERENCE, `nonliver` reads only | 399 | 26 | 0.994 | 0.929 | 0.846 | 0.846 | 22 / 4 / 4 |
+| REFERENCE **outside Evelyn** | 349 | 8 | 0.985 | 0.748 | 0.571 | 0.500 | 4 / 3 / 4 |
+
+Adding the raw colour group does not help (F1 0.938 vs 0.931 for the HGB),
+which is what one wants: the signal is morphology. Permutation importance on
+REFERENCE (AUC drop when shuffled; evaluation only) is led by `lbp1_3`
+(0.011), `white_solidity_w` (0.005), `red_frac` (0.002), `lbp3_3`,
+`white_largest_of_tissue`, `nuc_area_p90`, `nuc_small_frac` -- texture,
+white-space shape and nuclear size, no single feature dominating.
+
+**Per-batch false-positive rate on reviewed liver tiles** (negatives
+flagged), REFINE OOF and REFERENCE:
+
+| batch | REFINE neg | FP | REFERENCE neg | FP |
+| --- | ---: | ---: | ---: | ---: |
+| 2025-03-07_Jaya HE | 195 | 1 | 45 | 0 |
+| 2025-04-29HE | 199 | 0 | 50 | 0 |
+| 2025-07-09_Evelyn_HE | 128 | 1 | 29 | 0 |
+| 2025-08-25HE | 200 | 0 | 50 | 0 |
+| 2025-09-24HE | 200 | 0 | 50 | 0 |
+| 2025-11-14HE | 199 | 0 | 46 | 2 |
+| 2026-04-20_CCl4_HE | 193 | 0 | 50 | 0 |
+| P273-2026-02-13_Christina HE | 195 | 0 | 50 | 1 |
+
+Every false positive is a reviewed `edge` or `blurry` tile: a large vessel
+lumen with blood and a strip of wall (REFINE x2), a capsule/hilar portal
+tract of ducts and vessels over a few hepatocytes (REFERENCE 2025-11-14 x2),
+and one badly out-of-focus tile. None of the 1,408 REFINE `ok` reads is
+flagged. The misses are the rare classes: tiles entirely of blood or clot
+(4), necrotic/autolysed debris, glass with fragments, an out-of-focus tile,
+biliary/gallbladder-type epithelium (2, one sitting exactly at the
+threshold), a lymphoid capsule, gastric mucosa and stratified squamous
+epithelium lining a lumen (Evelyn, 2). **Evelyn lung itself is caught: 72 of
+72 REFINE positives out of fold, 19 of 21 on REFERENCE.** The `unusable`
+class alone is caught 4 of 8 OOF and 1 of 4 on REFERENCE: this is a lung
+filter with a weak hand on blood and debris, because the training set holds
+12 non-Evelyn positives.
+
+### 10.4 Applied to all 37,650 tiles (`scores.csv`, `slides.csv`, `batches.csv`, `flagged.txt`)
+
+1,094 tiles flagged (2.91%). `fat_all` / `fat_kept` are the tissue-weighted
+mean of the manifest (v4) `fat_fraction` per slide with and without the
+flagged tiles, averaged over slides:
+
+| batch | slides | tiles | flagged | % | slides with flags | fat all → kept (%) | Δ pp mean (worst slide) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 2025-03-07_Jaya HE | 29 | 4,350 | 92 | 2.11 | 22 | 3.90 → 3.97 | +0.07 (−0.01) |
+| 2025-04-29HE | 43 | 6,450 | 6 | 0.09 | 4 | 2.34 → 2.34 | 0.00 |
+| **2025-07-09_Evelyn_HE** | 23 | 3,450 | **953** | **27.6** | **23 of 23** | **1.61 → 0.19** | **−1.42 (−2.27)** |
+| 2025-08-25HE | 40 | 6,000 | 3 | 0.05 | 3 | 9.04 → 9.04 | 0.00 |
+| 2025-09-24HE | 25 | 3,750 | 0 | 0 | 0 | 7.82 → 7.82 | 0.00 |
+| 2025-11-14HE | 24 | 3,600 | 10 | 0.28 | 6 | 9.65 → 9.66 | +0.02 |
+| 2026-04-20_CCl4_HE | 37 | 5,550 | 16 | 0.29 | 12 | 0.16 → 0.16 | 0.00 (−0.02) |
+| P273-2026-02-13_Christina HE | 30 | 4,500 | 14 | 0.31 | 10 | 8.62 → 8.64 | +0.02 |
+
+What the flags are (by cheap image statistics; `dark` = grey < 60 on over
+half the tile, `blood` = erythrocyte fraction > 0.25, `open` = white > 30%
+of tissue): Evelyn 738 open (alveolar) + 213 dense (congested / collapsed
+lung, bronchial wall) + 2 blood; Jaya 57 dark (black scanner background
+that the slide-level tissue mask admits as tissue at `tissue_fraction` 1.0)
++ 8 blood + 23 dense (out-of-focus) + 4 open; the other six batches 3-16
+tiles each: lymphoid tissue, blood, duct epithelium, and a few steatotic
+liver tiles beside a large lumen or the tissue edge that are probably false
+positives (see the 2025-11-14 and Christina rows of the montage). 940 of
+the 1,094 flags have p > 0.9; 94 tiles sit within 0.15 of the threshold.
+
+**Evelyn.** Every slide is flagged 17-39% (median 28%), consistent with §6's
+72 / 200 on an oversampled REFINE and 21 / 50 on REFERENCE. Its slide fat
+fractions fall from a mean of 1.61% to 0.19% (every slide drops, by 0.46 to
+2.27 pp): on the v4 teacher, **almost all of Evelyn's "fat" is alveoli**. No
+Evelyn number quoted from v4 or v5 should be read without this filter. The
+other batches move by at most 0.07 pp (Jaya rises slightly because the
+dropped tiles are fat-free background).
+
+### 10.5 How to use it
+
+`outputs/hitl/nonliver/flagged.txt` is a plain id list in the form
+`corrector relabel --exclude` and `apply.read_ids` take; `scores.csv` has
+`p_nonliver` per tile for a soft weight instead of a hard drop. Slide fat
+fractions should sum over unflagged tiles (as `slides.csv: fat_kept` does).
+The reserved R22-354 root is not scored here; `apply --src
+outputs/dataset_v4_local_reserved` scores it the same way (features are
+computed on the fly when `features.pkl` does not cover the root).
+
+### 10.6 Caveats, and what a pathologist should spot-check
+
+1. **Model-reviewed labels** (§9.1). "Lung" is what two Claude vision reads
+   called lung. The montage is the check: `figures/nonliver_montage.png`
+   shows the top-8 flagged tiles per batch and the 16 most borderline.
+2. **The Evelyn confound was mitigated, not removed.** 111 of 123
+   `nonliver` reads are Evelyn; the model saw 165 Evelyn liver tiles as
+   negatives, has no batch identity and no raw colour, and adding colour
+   did not help -- but the held-out proof outside Evelyn rests on 8
+   positives (4 caught) and 349 negatives (3 flagged). Treat the non-Evelyn
+   flags as candidates, not calls.
+3. **Rare classes are under-learned.** Blood-filled and necrotic tiles,
+   debris on glass, out-of-focus tiles: half are missed. A dozen more
+   reviewed examples of each would fix most of it; the features that
+   describe them (`red_frac`, `dark_frac`, `nuc_per_mm2`) are already there.
+4. **The false-positive mode is a large lumen at a tissue edge** with a
+   strip of liver beside it. Those tiles are nearly fat-free liver, so
+   dropping them costs little; a pathologist should look at the
+   2025-04-29, 2025-11-14 and Christina rows of the montage, where some
+   steatotic parenchyma beside a vessel was flagged at p 0.5-0.8.
+5. **Threshold.** Max-F1 on the REFINE out-of-fold probabilities; the
+   precision-0.90 point (0.320) flags 8 instead of 2 REFINE negatives for
+   the same recall. Either is defensible; the operating point is a
+   `--threshold` away.
+6. **Spot-check protocol** for a pathologist (about 20 min): the Evelyn row
+   and borderline rows of the montage; 20 random Evelyn tiles with
+   p < 0.1 (missed lung?); the 141 non-Evelyn flagged tiles
+   (`scores.csv`, `flagged & batch != Evelyn`), sorted by p.
+
+### 10.7 Commands and runtime
+
+```
+.venv/bin/python -m mashpath.hitl.nonliver features --workers 6        # 37,650 tiles: 407 s (44 ms/tile/core)
+.venv/bin/python -m mashpath.hitl.nonliver fit                         # LOSO x 4 models + 5-fold: 64 s
+.venv/bin/python -m mashpath.hitl.nonliver apply                       # < 1 s from features.pkl
+.venv/bin/python -m mashpath.hitl.nonliver montage                     # figures/nonliver_montage.png
+.venv/bin/python tests/test_nonliver.py
+```
+
+Outputs: `features.pkl/.json`, `model.pkl`, `cv.json`, `eval.md`, `oof.csv`
+(per reviewed tile: every candidate's OOF probability and the REFERENCE
+score), `scores.csv`, `slides.csv`, `batches.csv`, `flagged.txt`, and the
+logs `features.log`, `fit.log`, `apply.log`.
