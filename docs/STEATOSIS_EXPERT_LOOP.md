@@ -266,7 +266,8 @@ traded the one external validation for agreement with a few hundred tiles.
   the experts. Both loss terms are weighted by `weights/`, the reviewer
   agreement × confidence map `apply.refine` writes, × `--corrected-weight 3`.
 - **Replay:** unreviewed tiles of the same training batches, using the
-  original recipe (certainty-weighted BCE, vote-fraction Dice). Half of
+  original recipe (certainty-weighted BCE, Dice against the vote fraction as
+  a soft label -- `STEATOSIS_TRAINING.md` §5, third correction). Half of
   every batch by default (`--replay-ratio 0.5`), so a few hundred corrected
   tiles cannot drag the model away from the 30,000 it learned the stains
   from. `--replay-reward scores.csv` re-weights replay tiles by

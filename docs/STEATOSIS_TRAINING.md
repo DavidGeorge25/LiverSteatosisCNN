@@ -150,10 +150,35 @@ package at `outputs/annotation_set_v1/` remains the gate.
 > are unaffected in form and load as before. Details, and the tests that now go
 > through `fit`: `STEATOSIS_EXPERT_LOOP.md` §9.
 
+> **Corrected a third time 2026-10-21** — the first folds trained with the
+> weight actually reaching the loss (`r1_v4` / `r1_v5`, 2026-10-18, eight
+> folds each on `dataset_v4` and the corrected `dataset_v5`) were **worse than
+> the runs the bug had produced**: `val_loss` swinging 0.15–2.0 between
+> epochs, the v5 Christina fold collapsed to an empty mask (AUC 0.5), every
+> fold over-predicting (+1.8 pp fat pooled on the reference tiles, +9 pp on
+> Evelyn, chow max 2.5% on the Christina fold against 0.12% for the legacy
+> fold), and **0.14 Dice below the legacy recipe** against the reference
+> consensus (0.55 vs 0.69, paired by tile, slide bootstrap CI −0.18 to −0.10).
+> The cause is the Dice term, not the BCE. Weighted by the vote fraction, *both*
+> of its sums drop every pixel the ensemble unanimously called background —
+> 93.5% of a tile, every vessel lumen, all of CCl4 — so `sum(w·p)` is the
+> model's mass over the *voted* pixels only and fat predicted anywhere else
+> costs the term nothing. The BCE alone carried every false positive, at
+> 1/262,144 of a tile each, and lost. The Dice is now scored against the vote
+> fraction *as a soft label*, 2·Σvp / (Σv + Σp): Σp runs over every pixel, so
+> an invented droplet shrinks the overlap wherever it lands, a contested pixel
+> enters in proportion to its votes, and with a binary vote map it is exactly
+> the unweighted Dice the legacy folds trained on. `--dice-target vote_weighted`
+> reproduces the r1 folds by name. The round-2 sweep (`r2_*`) measures the
+> repaired recipe against legacy on the same folds and reference tiles —
+> results in §8 when they land. `finetune.packed_loss` had the same blindness
+> on replay tiles and was changed the same way.
+
 | switch | default | why that default |
 | --- | --- | --- |
 | `confidence_weighting` | **on** | 26% of a positive tile's label area is contested; unweighted BCE spends equal gradient on a pixel nine members agreed about and one five argued over |
 | `weight_mode` | **certainty** | agreement is agreement whichever way the members agreed; the vote fraction makes the loss unable to see a false positive at all |
+| `dice_target` | **soft** | the vote fraction is the Dice target, not its weight: a weight on both sums hides every unanimous-background pixel from the term (third correction above) |
 | `augment` | **strong** | removes the stain shortcut whether or not a residue was left |
 | `stain_normalize` | **none** | `BATCH_EFFECTS.md` §4: normalization is an intervention on the exact axis under test, so the first number must be the un-normalized baseline it has to beat |
 

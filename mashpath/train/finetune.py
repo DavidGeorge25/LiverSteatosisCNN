@@ -13,14 +13,16 @@ every training tile: the reviewed ones with expert labels and a per-pixel
 weight map (`weights/`), the rest symlinked to the teacher's. A fine-tuning
 batch mixes the two:
 
-  corrected   `hitl_reviewed` tiles, label from the experts, BCE and Dice both
-              weighted by the weight map times `--corrected-weight`. Only
-              tiles from this fold's TRAINING batches: a corrected tile from
-              the held-out batch would put the unseen stain into the fit and
-              the fold would no longer measure what it says.
+  corrected   `hitl_reviewed` tiles, label from the experts, BCE weighted by
+              the agreement map times `--corrected-weight`, Dice scored
+              against the label pulled toward 0.5 where reviewers disagreed
+              (`load_example`). Only tiles from this fold's TRAINING batches:
+              a corrected tile from the held-out batch would put the unseen
+              stain into the fit and the fold would no longer measure what
+              it says.
   replay      unreviewed tiles from the same training batches, the teacher's
-              label with the original recipe (certainty-weighted BCE,
-              vote-fraction Dice). Without replay a few hundred corrected
+              label with the original recipe (certainty-weighted BCE, Dice
+              against the vote fraction). Without replay a few hundred corrected
               tiles would drag the model wherever they happen to sit and it
               would forget the 30,000 tiles it learned the stain from; with
               `--replay-ratio 0.5` half of every batch is a reminder.
@@ -187,7 +189,17 @@ class Roots:
 
 def load_example(root, tid: str, corrected: bool, cfg: FinetuneConfig,
                  tile_weight: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
-    """(x float32 HxWx3 in [0,1], y float32 HxWx3 = [label, w_bce, w_dice])."""
+    """(x float32 HxWx3 in [0,1], y float32 HxWx4 = [label, w_bce, v, k]).
+
+    `v` is the Dice term's SOFT TARGET and `k` a per-tile scalar on it (see
+    `packed_loss`). For a replay tile v is the teacher's vote fraction. For a
+    corrected tile it is the expert label pulled toward 0.5 where the
+    reviewers disagreed: 0.5 + (label - 0.5) * w, the encoding
+    `apply.confidence_png` writes, so a contested pixel asks for nothing
+    either way and an agreed one asks for its label in full. The BCE weight
+    is the reviewers' agreement (corrected) or the teacher's certainty
+    (replay), times the tile's weight.
+    """
     R = root if isinstance(root, Roots) else Roots(root)
     x = _read(R("images", tid), True).astype(np.float32) / 255.0
     lab = (_read(R("labels", tid)) > 127).astype(np.float32)
@@ -198,18 +210,18 @@ def load_example(root, tid: str, corrected: bool, cfg: FinetuneConfig,
         else:   # refined tile without a weight map: derive from confidence
             c = _read(R("confidence", tid)).astype(np.float32) / 255.0
             w = np.abs(2 * c - 1)
-        w = w * cfg.corrected_weight * tile_weight
-        y = np.dstack([lab, w, w])
+        k = cfg.corrected_weight * tile_weight
+        y = np.dstack([lab, w * k, 0.5 + (lab - 0.5) * w, np.full_like(lab, k)])
     else:
         v = _read(R("confidence", tid)).astype(np.float32) / 255.0
         k = cfg.replay_weight * tile_weight
-        y = np.dstack([lab, np.maximum(v, 1 - v) * k, v * k])
+        y = np.dstack([lab, np.maximum(v, 1 - v) * k, v, np.full_like(lab, k)])
     return x, y.astype(np.float32)
 
 
 def make_ft_dataset(root, rows: pd.DataFrame, cfg: FinetuneConfig,
                     training: bool, weights: dict[str, float] | None = None):
-    """tf.data of (x, y3). Training: infinite, cropped, flipped, colour-jittered."""
+    """tf.data of (x, y4). Training: infinite, cropped, flipped, colour-jittered."""
     import tensorflow as tf
     ids = rows["id"].tolist()
     corr = rows["hitl_reviewed"].astype(bool).tolist() if "hitl_reviewed" in rows else [False] * len(ids)
@@ -225,12 +237,12 @@ def make_ft_dataset(root, rows: pd.DataFrame, cfg: FinetuneConfig,
 
     def load(i, c, w):
         x, y = tf.numpy_function(_load, [i, c, w], [tf.float32, tf.float32])
-        x.set_shape((None, None, 3)); y.set_shape((None, None, 3))
+        x.set_shape((None, None, 3)); y.set_shape((None, None, 4))
         return x, y
 
     def crop_flip(x, y):
         s = tf.concat([x, y], -1)
-        s = tf.image.random_crop(s, (cfg.crop, cfg.crop, 6))
+        s = tf.image.random_crop(s, (cfg.crop, cfg.crop, 7))
         s = tf.image.random_flip_left_right(s)
         s = tf.image.random_flip_up_down(s)
         s = tf.image.rot90(s, tf.random.uniform((), 0, 4, tf.int32))
@@ -257,22 +269,30 @@ def make_ft_dataset(root, rows: pd.DataFrame, cfg: FinetuneConfig,
 
 
 def packed_loss(dice_weight: float = 1.0):
-    """Weighted BCE + weighted soft Dice, weights unpacked from y_true.
+    """Weighted BCE + soft-label Dice, everything unpacked from y_true.
 
-    Same reductions as `unet.weighted_bce` / `unet.soft_dice_loss`: BCE is a
-    mean over WEIGHT, Dice is pooled over the batch with smoothing 1.0 -- see
-    those functions for why each choice was made."""
+    y_true is [label, w_bce, v, k]. Same reductions as `unet.weighted_bce` /
+    `unet.soft_label_dice_loss`: BCE is a mean over WEIGHT, Dice is pooled
+    over the batch with smoothing 1.0 and scored against the soft target v,
+    with k -- constant across a tile -- scaling that tile's share of both
+    sums. k is never 0 on a pixel of a tile that is in the batch, so
+    `sum(k p)` runs over every pixel and an invented droplet costs overlap
+    wherever it lands. Until 2026-10-21 the Dice here carried a per-PIXEL
+    weight on both sums, which for replay tiles was the vote fraction: 0 on
+    unanimous background, so fat predicted there was invisible to the term
+    (`unet.soft_dice_loss` records the measured consequences)."""
     import keras.ops as K
 
     def loss(y_true, y_pred):
-        y, wb, wd = y_true[..., 0:1], y_true[..., 1:2], y_true[..., 2:3]
+        y, wb = y_true[..., 0:1], y_true[..., 1:2]
+        v, k = y_true[..., 2:3], y_true[..., 3:4]
         eps = 1e-7
         p = K.clip(y_pred, eps, 1 - eps)
         bce = -(y * K.log(p) + (1 - y) * K.log(1 - p))
         out = K.sum(bce * wb) / (K.sum(wb) + eps)
         if dice_weight:
-            num = 2.0 * K.sum(wd * y * y_pred)
-            den = K.sum(wd * y) + K.sum(wd * y_pred)
+            num = 2.0 * K.sum(k * v * y_pred)
+            den = K.sum(k * v) + K.sum(k * y_pred)
             out = out + dice_weight * (1.0 - (num + 1.0) / (den + 1.0))
         return out
     loss.__name__ = "packed_bce_dice"

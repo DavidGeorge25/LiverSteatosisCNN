@@ -393,17 +393,34 @@ def test_keras_fit_does_not_hand_sample_weight_to_a_function_loss():
 
 
 def test_packed_loss_sees_its_weights_through_fit():
-    import keras
-    import tensorflow as tf
     from mashpath.train.finetune import packed_loss
     y = np.zeros((1, 8, 8, 1), "f4"); y[:, :2, :2] = 1
     p_bad = np.full((1, 8, 8, 1), 0.9, "f4")      # fat everywhere
     loss = packed_loss(1.0)
-    w_on = np.concatenate([y, np.ones_like(y), np.ones_like(y)], -1)
-    w_off = np.concatenate([y, np.ones_like(y) * 1e-6, np.ones_like(y) * 1e-6], -1)
-    w_off[:, :2, :2, 1:] = 1                       # only the true droplet counts
+    one = np.ones_like(y)
+    w_on = np.concatenate([y, one, y, one], -1)
+    w_off = np.concatenate([y, one * 1e-6, y, one], -1)
+    w_off[:, :2, :2, 1:2] = 1                      # only the true droplet counts in the BCE
     hi, lo = float(loss(w_on, p_bad)), float(loss(w_off, p_bad))
     assert hi > lo + 0.3, (hi, lo)
+
+
+def test_packed_dice_is_not_blind_to_fat_on_unanimous_background():
+    """A replay tile's soft target is 0 on every pixel the ensemble called
+    background. The Dice term must still charge for fat predicted there --
+    the per-pixel-weighted form it replaced did not."""
+    from mashpath.train.finetune import packed_loss
+    y = np.zeros((1, 16, 16, 1), "f4"); y[:, :3, :3] = 1
+    good = y.copy()
+    bad = y.copy(); bad[:, 8:14, 8:14] = 1        # invented, where v == 0
+    one = np.ones_like(y)
+    yt = np.concatenate([y, one, y, one], -1)      # v == label: a unanimous teacher
+    d = float(packed_loss(1.0)(yt, bad)) - float(packed_loss(1.0)(yt, good))
+    assert d > 0.5, f"36 invented px on a 9 px droplet cost {d:.3f}"
+    # And a contested pixel (v == 0.5) is charged half as much as a unanimous one.
+    v = y.copy(); v[:, 0, 0] = 0.5
+    yt2 = np.concatenate([y, one, v, one], -1)
+    assert float(packed_loss(1.0)(yt2, good)) > float(packed_loss(1.0)(yt, good))
 
 
 # ---- refine + fine-tune -------------------------------------------------------------
