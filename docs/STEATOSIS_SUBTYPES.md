@@ -453,3 +453,190 @@ Not built, deliberately: §5 shows model labels would teach it macro fat.
 - `figures/subtypes_sensitivity.png`: core ratio and Ld share against the cut.
 - `figures/subtypes_micro_feasibility.png`: micro calls against macro fat,
   and the retest matrix.
+
+---
+
+## 8. What the model reviewers called micro, rounds 1–2 (2026-10-22)
+
+Section 5 answered the micro question with 145 blind tiles and one reviewer
+read twice. The two correction rounds since then carry the same tile call on
+a far larger set: every record of `r1_model` and `r2_model` could set
+`tile_calls.micro ∈ {none, focal, diffuse}` (schema.py `TILE_CALLS`), and the
+400 REFERENCE tiles of round 1 were read by two independent chunks
+(`reference_A_*`, `reference_B_*`). `mashpath/hitl/microcalls.py` collects
+those calls; `tests/test_microcalls.py` pins the dedupe rule, the Wilson
+interval and the kappa. Output is in `outputs/hitl/microcalls/` (gitignored):
+`tile_calls.csv`, `micro_by_batch.csv`, `micro_by_slide.csv`,
+`reference_agreement.json`, `micro_vs_fat.csv`, `notes_vocabulary.csv`,
+`summary.json`, and the montage below.
+
+    .venv/bin/python -m mashpath.hitl.microcalls --rounds r1_model r2_model
+
+**What was counted.** 3,600 reads of 3,200 tiles (round 1: 1,600 REFINE
+tiles once and 400 REFERENCE tiles twice; round 2: 1,200 tiles once).
+Within a chunk a re-submitted tile is superseded by its last record as a
+whole (`schema.latest`): 28 such re-reads. `micro` is optional in the
+protocol ("omit a key rather than guess") and was set on **2,581 reads
+(72%)**. The omission is not random: 69–71% of round-1 reads of `quality:
+ok` carry it and 91% of round-2's, but only 10–26% of reads called
+`nonliver`, and 51–59% of reads at zero teacher fat against 82–84% above 5%.
+Rates below are over the reads that carry the call, with the lower bound
+(every uncalled read counted as `none`) given where it matters.
+
+### Per batch
+
+Fraction of called reads, both rounds pooled, Wilson 95% CI on
+focal + diffuse. The random slice is round 2's `random` role only (180
+tiles, uniform within batch, `select.py`): the one slice of either round
+that is not fat-stratified or uncertainty-selected.
+
+| batch | reads called | none | focal | diffuse | **focal + diffuse** | random slice (n) | Ld present | Sd present |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2025-03-07 Jaya | 346 | 17% | 42% | 42% | **84%** [79, 87] | 68% (19) | 64% | 87% |
+| 2025-04-29 | 343 | 35% | 21% | 44% | **65%** [60, 70] | 44% (18) | 34% | 63% |
+| 2025-07-09 Evelyn (lung, LIMITATIONS §15) | 164 | 83% | 11% | 6% | **17%** [12, 24] | 22% (18) | 0.5% | 8% |
+| 2025-08-25 (R25-264 MASH) | 366 | 9% | 36% | 54% | **91%** [87, 93] | 100% (21) | 76% | 91% |
+| 2025-09-24 (R22--063) | 411 | 1% | 21% | 78% | **99%** [98, 100] | 100% (22) | 76% | 98% |
+| 2025-11-14 | 341 | 19% | 32% | 49% | **81%** [76, 85] | 47% (17) | 80% | 93% |
+| 2026-04-20 CCl4 | 261 | 86% | 5% | 9% | **14%** [11, 19] | 24% (17) | 1.4% | 3.5% |
+| P273 Christina | 349 | 9% | 49% | 42% | **91%** [88, 94] | 94% (17) | 83% | 94% |
+| **positive cohort** | 1,987 | 11% | 34% | 55% | **89%** [87, 90] | 80% (109) | 70% | 86% |
+| **negative cohort** | 594 | 76% | 13% | 11% | **24%** [21, 28] | 23% (40) | 7% | 20% |
+| **all** | 2,581 | 26% | 29% | 45% | **74%** [72, 76] | **64%** [57, 72] (149) | 51% | 68% |
+| *all, uncalled = none* | 3,600 | | | | *53%* [51, 55] | *53%* [46, 61] (180) | | |
+
+So the reviewers call micro on three quarters of the tiles they chose to
+call, on nine tenths of positive-cohort tiles, and on **64% of the random
+slice** (53% counting omissions as none). Within a batch the negative
+cohort is always lower (2025-04-29: 35% vs 91%; Jaya 56% vs 88%; 2025-08-25
+38% vs 97%; 2025-11-14 0/18 vs 85%; Christina 0/13 vs 95%), and the two
+batches with no steatosis (CCl4, Evelyn) sit at 14–17%. **2025-09-24 is
+called micro on 99% of reads, 78% diffuse**, including 10 of its 12 called
+reads at zero teacher fat; its R22--063 slides fill the top of
+`micro_by_slide.csv` (251 slides, 127 with ≥ 10 called reads; several
+negative slides at 0 of 10–18).
+
+### Two reads of one tile: the REFERENCE set
+
+| call | tiles both called | % agree | Cohen κ | note |
+| --- | ---: | ---: | ---: | --- |
+| `micro`, 3-class | 202 of 400 | 82.2% | **0.72** (linear-weighted 0.76) | A only 56, B only 58, neither 84 |
+| `micro`, focal + diffuse vs none | 202 | 96.0% | **0.88** | |
+| `macro_large_present` | 360 | 96.7% | 0.93 | |
+| `macro_small_present` | 352 | 99.1% | 0.98 | |
+| `quality` | 396 | 95.2% | 0.82 | 7 ok/edge, 4 edge/nonliver |
+
+The 3×3 table: none/none 40, focal/focal 45, diffuse/diffuse 81; **28 of the
+36 disagreements are focal ↔ diffuse** (15 + 13), 8 cross the none line.
+That is the same shape as §5's single-reviewer retest (κ 0.56, binary
+0.85, "focal and diffuse swap"), but tighter: κ 0.72 / 0.88. Agreement on
+whether micro is *present* is as good as on the Ld/Sd calls; where on the
+focal–diffuse scale it falls is the soft part. Disagreeing pairs sit at a
+higher teacher fat (median 6.4%) than agreeing ones (4.9%). Both reads are
+the same model in different chunks and company, so this is
+self-consistency, not inter-rater agreement.
+
+### Micro against the teacher's macro fat
+
+| teacher fat | reads called | focal + diffuse, all | positive | negative | random slice |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| exactly 0 | 235 | **20%** [15, 25] | 40% (67) | 11% (168) | 17% (29) |
+| < 1% | 413 | 42% [37, 47] | 63% (189) | 24% (224) | 44% (27) |
+| 1–5% | 611 | 74% [70, 77] | 89% (432) | 37% (179) | 75% (36) |
+| > 5% | 1,322 | 94% [92, 95] | 95% (1,299) | 26% (23) | 91% (57) |
+
+In §5's bins, for the direct comparison: **< 0.5% macro: 28% called (§5:
+3%)**; 0.5–1.5%: 61% (38%); 1.5–5%: 77% (76%); > 5%: 94% (100%). The
+rounds' reviewers call micro far more often at low macro fat than the §5
+reviewer did on blinded tiles, and the call still rises monotonically with
+macro fat (Spearman ρ 0.37 on the 3-level call, 0.52 on the random slice;
+§5's 0.81 was on a set designed to span the fat range, so the number is not
+comparable, the shape is). Two things differ from §5:
+
+1. **At zero teacher fat there is a cohort contrast: positive 27/67 (40%),
+   negative 19/168 (11%)**; on `quality: ok` reads only, 23/55 vs 15/143.
+   §5 found MASH 0/7 vs CCl4 2/55. Within batches the direction holds on
+   small counts (Jaya 4/10 vs 2/9, 2025-11-14 3/6 vs 0/7, Christina 3/4 vs
+   0/5, Evelyn 4/29 vs 4/19), but the positive side is **mostly one batch:
+   2025-09-24, 10 of 12**. And these reviewers were **not blind**: the
+   review kit header prints batch, slide and cohort (`review_kit.py`), and
+   the protocol itself says the CCl4 batch has no steatosis. §5's tiles
+   were renamed. A cohort contrast from a reviewer who knows the cohort is
+   not evidence.
+2. **The reviewers' word for it.** `notes_vocabulary.csv`: notes on
+   `diffuse` reads contain "foam" 66%, "clearing" 42%, "lacy" 36%,
+   "microvesicular" 30%, "ballooning" 9%, "hydropic" 8%, "glycogen" 2%.
+   Notes on `none` reads: "clearing" 32%, **"glycogen" 19%**, "foam" 0%.
+   So the reviewers draw one consistent line: lacy/foamy cytoplasm is
+   micro, glycogen-type perinuclear clearing is none, and hydropic or
+   ballooning clearing goes to micro one time in ten. That is §5's "glycogen
+   vs foam" judgement, made the same way 2,581 times. 26 objects on 14
+   reads got the `fat_micro` verdict, all on focal/diffuse tiles; no
+   `fat_micro` region was painted.
+
+### The montage
+
+![micro calls](../figures/micro_calls_montage.jpg)
+
+`figures/micro_calls_montage.jpg` (JPEG q92, 4.3 MB; 24 tiles at native 512 px,
+true colour, so a pathologist can judge the cytoplasm at 0.495 µm/px; ids
+in `outputs/hitl/microcalls/montage_picks.csv`). Rows: 8 REFERENCE tiles
+both readers called `diffuse` (ordered by joint confidence, then lowest
+teacher fat first), 8 both called `focal`, 8 both called `none` at the
+highest teacher fat.
+
+- **Diffuse.** Two tiles at 17–22% macro fat, then six at 0–0.5%, five of
+  them R22--063 (2025-09-24) and one R25-264-22. At native resolution the
+  zero-fat ones show every hepatocyte with pale, flocculent cytoplasm and
+  1–3 µm clear vacuoles, nuclei central, no discrete droplet above the
+  floor. That is exactly the appearance §5 called "foamy" and could not
+  separate from glycogen or hydropic change. Whether it is microvesicular
+  steatosis is the question for the pathologist, and those five tiles are
+  the ones to ask it on.
+- **Focal.** Mostly fatty tiles (6–24%) with Sd droplets and patches of
+  lacy cytoplasm between them; one at 0.6% (R25-079_17) with fine
+  vacuolation around scattered small droplets. "Focal" is mostly the Sd end
+  of macro plus texture, as §5 said.
+- **None at high fat.** Only two both-`none` REFERENCE tiles have more than
+  1.2% teacher fat (Christina 7.2%, Jaya 1.2%); the other six are CCl4 at
+  0.2–1.2%, where the "fat" is the teacher's vessel and clearing false
+  positives: compact eosinophilic hepatocytes, granular cytoplasm, no
+  vacuolation. `none` is, in practice, the no-fat call: among reference
+  tiles both readers agreed on, "none with real macro fat" barely exists.
+
+### Caveats
+
+- **Model-reviewed, not pathology.** Same reviewer kind as §5; the 400
+  A/B pairs measure its self-consistency, not accuracy.
+- **"Micro" here is a texture.** The protocol defines it as "foamy
+  microvesicular cells present", and the notes show it is read as
+  foamy/lacy clearing. §5 showed sub-micron droplets are not resolvable at
+  0.5 µm/px, so the reviewers may be conflating microvesicular change with
+  hydropic/ballooning clearing or with rarefied glycogen-poor cytoplasm.
+- **Not population rates.** Round 1 is flat over teacher fat bins with
+  contested tiles oversampled (`sample.py`); round 2 is 70% active
+  (uncertainty-selected) and 15% hard negatives. Only the random 15% of
+  round 2 is unbiased: **64% of 149 called reads, 53% of 180 reads**, with
+  the CI in the table.
+- **Not blind to cohort or batch**, unlike §5. The zero-fat cohort contrast
+  cannot be read as a micro signal.
+- **Omissions are informative.** `micro` is missing on 28% of reads, less
+  often on fatty tiles; "fraction of called reads" is an upper-side
+  estimate and the uncalled-as-none row is the lower side.
+- **One batch carries the diffuse-at-zero-fat evidence.** 2025-09-24
+  (R22--063) is 99% micro and 78% diffuse, whatever the macro fat. A
+  batch-wide pale cytoplasm can be diet, fixation or stain
+  (docs/BATCH_EFFECTS.md); only 3 of the 145 §5 tiles are among these 3,200,
+  so the two reviews never saw the same tile.
+
+**For the planned pathologist micro calls (§6, item 1).** Start with the
+five zero-fat `diffuse` montage tiles and the R22--063 slides: if the
+pathologist reads them as glycogen or hydropic change, the reviewers'
+"micro" is clearing and the 74% rate means nothing; if as microvesicular,
+the 2025-09-24 batch is the first real micro signal and the §7 classifier
+has its matched-zero-macro positives. Blind the pathologist to batch and
+slide as §5 did, and add "glycogen / hydropic clearing" as an explicit
+alternative call so the conflation is measured rather than assumed. The 400
+REFERENCE tiles already carry two model reads, so the agreement baseline
+the pathologist's calls are compared against is now κ 0.72 (binary 0.88),
+not §5's 0.56.
