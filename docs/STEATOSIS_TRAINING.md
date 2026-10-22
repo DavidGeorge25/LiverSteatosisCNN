@@ -716,3 +716,49 @@ and Christina missing, and CCl4 is where v5 loses) +0.028 [+0.009, +0.049].
    reviewers' consensus, within training noise; the labels themselves
    are 0.15 Dice closer to the reviewers than the teacher's were, and
    that is the deliverable the loop has actually produced.
+
+### 8f. Where the student loses to the reviewers: an error taxonomy on the reference
+
+`mashpath.hitl.student_errors` (2026-10-22; tables in `outputs/hitl/student_errors/summary.md`, montage `figures/student_errors_montage.png`)
+splits the seed-0 v5 / v4 students' disagreement with the A/B consensus on the 400 reference tiles (out-of-batch folds, as in §8) into
+objects (a candidate is fat for a side when ≥ 50% of its body is in that side's mask), pixels (each tile's XOR partitioned with a 3 px
+band around objects both sides call fat) and tiles. Model-reviewed consensus, not ground truth: a "missed object" is one the reviewers called fat.
+
+| mean Dice vs the consensus | tiles | v4 label | v5 label | v5 student | v4 student |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| all | 400 | 0.725 | 0.868 | 0.724 | 0.695 |
+| ≥ 500 consensus px, not lung | 221 | 0.926 | 0.918 | 0.895 | 0.889 |
+| 1–499 consensus px, not lung | 31 | 0.787 | 0.658 | 0.669 | 0.587 |
+| consensus empty, not lung | 122 | 0.459 | 0.877 | 0.525 | 0.484 |
+| lung-flagged | 26 | 0.202 | 0.651 | 0.266 | 0.156 |
+
+| share of the student's error, v5 / v4 | invented object | invented, part of one | invented, no candidate | boundary (3 px) | missed object |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| of 1 − mean Dice (what the grade is made of) | 63% / 69% | 18% / 11% | 6% / 3% | 7% / 5% | 6% / 11% |
+| of pooled XOR pixels (what the fat-rich tiles are made of) | 62% / 51% | 8% / 4% | 1% / 1% | 20% / 17% | 9% / 26% |
+
+Recall of consensus-fat objects by body area, v5 / v4: < 100 px 54% / 49% (n = 68), 100–400 px 87% / 81% (3,492), 400–1,600 px 98% / 93%
+(3,345), > 1,600 px 99% / 96% (647). Pooled pixel Dice (0.875 / 0.881) is the labels' level; 71% / 67% of boundary pixels are consensus-only (the student runs 1–2 px tight).
+
+**Reading.** The 0.15 gap is not on the fat-bearing tiles: on the 221 non-lung tiles with ≥ 500 consensus px the students sit 0.02–0.03
+under the labels, and what is left there is rim tightness and droplets under 100 px. It is on the fat-free tiles, and it is precision:
+142 reference tiles have an empty consensus, the v5 student paints something on 73 of them (v4: 81), each scored 0, and those tiles are
+66% of its deficit (58 non-lung tiles, 52%; the 26 lung tiles are a separate 17%). The v5 *label* on the 122 non-lung empty tiles is 0.877
+-- the corrector removed the teacher's lumens -- but the student trained on it is at 0.525: it does not learn the removals. What it paints
+is small (median 427 px a tile) and mostly objects the teacher labelled and both reviewers removed (42 of the 73 objects it invents on
+non-lung empty tiles are `macro:accepted`): vessel lumens and sinusoidal spaces on CCl4 (28 tiles) and Evelyn (27). On fat-bearing tiles
+the same habit is 42–44% precision on the `contested` / `rejected` classes (571 / 319 invented objects, v5) and 297 of 16,890 `micro`
+specks. Per-tile Dice with empty = 1 is binary there, but that is the grade a chow or CCl4 slide needs (§7). The v5 student's +0.03 over
+v4 is eight fewer Dice-0 tiles and contested-object recall (49% → 73%) bought with more invented objects (1,227 → 1,528); on the fat-rich tiles it nets +0.006.
+
+**The next lever.** Not resolution (boundary is 7% of the deficit, its sign an offset a threshold shift fixes, ≤ 0.02) and not capacity
+for recall (93% of consensus-fat objects, 98–99% above 400 px): false fat on fat-free tissue, in two parts. (a) Specks: a 100 px
+minimum-component filter on the cached masks lifts v5 from 0.724 to 0.778 (v4 0.695 → 0.739) at no cost on the fat-rich tiles (0.895 →
+0.897) and returns 21 of the 73 empty tiles to Dice 1 -- more than any training change in §8b–8e; at 200 px it eats droplets (0.876).
+(b) Lumens: the other ~50 empty tiles carry components no area filter removes without the droplets (largest per tile: median 290 px,
+upper quartile 1,908). That is a loss problem before an encoding one: the shipped legacy recipe scales each batch's loss by its mean vote
+fraction (`legacy_batch_weight`), so a fat-free crop is trained only in proportion to the fat its batch-mates carry and a batch of
+fat-free crops (CCl4, chow, most of Evelyn) not at all, and the per-pixel fix alone (`soft_v4`, 0.707, §8; folds on Fir, not taxonomised
+here) did not move the grade. The arm to run next is a tile-level term that charges fat on an empty-label tile at the tile's price rather
+than 300/262,144 of the BCE, with the corrector's removals as weighted hard negatives; of the capacity arms queued, the 384 px crop (a
+lumen is told from a droplet by its wall and neighbours) is the one this taxonomy asks for, and the base-48 width is not.
