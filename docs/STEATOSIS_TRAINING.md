@@ -558,3 +558,59 @@ Per batch, seed-pooled (`legacy_v4` / `legacy_v5` / `soft_v4`, with
 0.795 / 0.792; 09-24 0.817 / 0.849 / 0.829 / 0.784; 11-14 0.845 / 0.886 /
 0.865 / 0.826; CCl4 0.357 / 0.314 / 0.365 / 0.371; Christina 0.825 / 0.847
 / 0.793 / 0.756.
+
+### 8c. Round 4 (2026-10-22): students on `dataset_v6` -- a negative result
+
+`dataset_v6` is the corrector refit on review rounds 1 + 2 applied to every
+tile, with the 1,094 non-liver tiles dropped (`STEATOSIS_CORRECTOR.md` §11).
+Its labels grade slightly *better* than v5 against the reference consensus
+(pixel Dice 0.874 vs 0.868, object precision 0.951 vs 0.936, fat bias +0.08
+vs +0.18 pp). The students trained on it do not. Jobs 66733629–31, score
+66733632; tile table `outputs/hitl/student_eval/student_tiles_v6.csv`.
+
+| run | Dice vs consensus | Δ vs legacy_v4 [95% CI] | Δ vs legacy_v5 [95% CI] | fat bias (pp) | `dice_vs_teacher` mean / worst | chow max (worst fold, %) | NASH min (%) | CCl4 floor (worst slide, %) |
+| --- | ---: | --- | --- | ---: | --- | ---: | ---: | ---: |
+| legacy_v5 (§8) | 0.724 | +0.029 [+0.006, +0.051] | — | +0.73 | 0.786 / 0.510 | 0.207 | 11.3 | 0.260 |
+| **legacy_v6** | **0.694** | −0.001 [−0.021, +0.020] | **−0.030 [−0.052, −0.008]** | +0.53 | 0.774 / 0.488 | 0.198 | 8.6 | 0.410 |
+| soft_v6 | 0.657 | −0.038 [−0.073, −0.006] | −0.067 [−0.103, −0.037] | +1.16 | 0.769 / 0.492 | 1.677 (Christina) | 11.4 | 0.366 |
+| hard_v6 | 0.543 | −0.152 [−0.233, −0.081] | −0.181 [−0.254, −0.119] | −0.49 | 0.636 / 0.032 (collapsed) | 0.298 | 0.0 | 0.381 |
+
+Per batch, legacy_v5 → legacy_v6: Jaya 0.827 → 0.806, 04-29 0.810 → 0.813,
+Evelyn 0.378 → 0.316, 08-25 0.788 → 0.785, 09-24 0.847 → 0.829, 11-14
+0.909 → 0.867, CCl4 0.387 → 0.324, Christina 0.842 → 0.811. The drop is on
+every batch but one, and it is not the lung tiles: on the 374 reference
+tiles the filter does not flag, legacy_v6 − legacy_v5 is −0.025; on the 26
+it flags, −0.09 (and on Evelyn's 19 lung tiles every recipe scores ~0.01,
+because the consensus there is empty and any predicted pixel zeroes the
+Dice).
+
+**What this says.** A second model-reviewed round, with the corrector
+refit on both and the lung tiles removed, gave the student back exactly
+what v4 gave: 0.694 vs 0.695. The round-1 gain (+0.029, seed-pooled +0.022)
+did not compound; it vanished. The label set moved toward the consensus and
+the student moved away from it, which means the thing that changed between
+v5 and v6 is not captured by grading the labels on 400 reference tiles.
+Two things changed at once, and seed noise on this grade is ±0.015, so
+before any conclusion is drawn round 5 runs the ablation: `legacy_v5
+nolung` (v5 labels, the same 1,094 tiles dropped: the exclusion alone),
+`legacy_v6b` (the round-2 corrector's labels with every tile kept: the
+corrector alone), and `legacy_v6 seed 1`. Candidate mechanisms, in the
+order the ablation can rule them out: (1) seed noise; (2) the refit is more
+conservative (91k flip-ins vs 105k, flip-in recall on the round-1 tiles
+0.58 vs 0.63), so v6 adds less fat than v5 on the ~22,700 unreviewed tiles it
+changed, and the student's +0.73 pp bias under v5 was closer to what the
+reviewers draw than v6's +0.53; (3) the round-2 tiles were chosen where the
+v5 students were *unsure*, so their reviews pull the corrector toward the
+hardest 3% of the data, which is not where the reference tiles sit. The
+soft and hard recipes on v6 are worse again (soft_v6 over-predicts on the
+Christina fold, chow max 1.7%; hard_v6 collapsed a fold, as hard_v5 did),
+which repeats §8b's finding that only the legacy loss trains these
+corrector-written labels stably.
+
+**Standing conclusion for the expert loop until the ablation lands:** one
+round of reviews, propagated by the corrector and retrained, is worth
+about +0.02 Dice against the reviewers' consensus; a second round chosen
+by the students' uncertainty did not add to it. The pathologist round
+(`outputs/hitl/rounds/r1_path`) should therefore be graded the same way
+before anyone trusts a second round of it, and the per-pixel-weighted
+recipes should not be used on corrector labels.
