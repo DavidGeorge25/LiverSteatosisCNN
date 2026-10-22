@@ -1,10 +1,14 @@
 # The non-liver tile filter on whole slides
 
-Written 2026-10-21. Code: `mashpath/hitl/nonliver_slides.py`; job:
-`cluster/nonliver_slides.sbatch` (Fir array 66711477, 43 tasks, all
-completed); tests: `tests/test_nonliver_slides.py` (6 tests, ~1 s); tables:
-`outputs/hitl/nonliver/slides_wholeslide.csv`, `batches_wholeslide.csv`;
-figures: `figures/nonliver_wholeslide_{R25-223-10_HE,R25-223-9_HE,R25-079_28_HE}.png`.
+Written 2026-10-21; §8 (every slide of the cohort) added 2026-10-22. Code:
+`mashpath/hitl/nonliver_slides.py`; job: `cluster/nonliver_slides.sbatch`
+(Fir array 66711477, 43 tasks, all completed; 66734458, the other 217, §8);
+tests: `tests/test_nonliver_slides.py` (6 tests, ~1 s); tables:
+`outputs/hitl/nonliver/slides_wholeslide.csv`, `batches_wholeslide.csv` (the
+43), `slides_wholeslide_all.csv`, `batches_wholeslide_all.csv`,
+`cohort_corrected.csv`, `cohort_corrected_batches.csv` (all 259, §8);
+figures: `figures/nonliver_wholeslide_{R25-223-10_HE,R25-223-9_HE,R25-079_28_HE}.png`,
+`figures/nonliver_cohort.png` (§8).
 Companion to `STEATOSIS_CORRECTOR.md` §10, which built the filter and scored
 the 150-tile-per-slide training export; this carries it to every tissue tile
 of the slides the cohort numbers come from.
@@ -300,3 +304,139 @@ rate that is about 40 core-hours.
 `/scratch/davidg25/nonliver_slides.txt` lists the 43 slides (23 Evelyn plus
 the 20 with >= 3 flagged exported tiles in `outputs/hitl/nonliver/slides.csv`).
 Logs: `/scratch/davidg25/logs/nonliver_66711477_*.out`.
+
+## 8. The whole cohort
+
+Added 2026-10-22. Job 66734458: the same sbatch on
+`/scratch/davidg25/nonliver_slides_rest.txt` (the 260 slides of
+`survey_9batches_vessel_zoned.csv` minus the 43 of §3-4; 217 tasks,
+`--array=1-217%40`). With 66711477 that is every slide of the nine-batch
+survey, so every slide the cohort tables are built from. Aggregated with
+`nonliver_slides aggregate --name wholeslide_all` into
+`slides_wholeslide_all.csv` / `batches_wholeslide_all.csv`, and joined to the
+survey by the new `nonliver_slides cohort` into **`cohort_corrected.csv`**
+(one row per survey slide: batch, accession, cohort, run or not, tiles,
+flagged, fat over all tiles and over the unflagged ones, delta, whether
+|delta| > 0.1 pp, the survey's 60-tile estimate) and
+**`cohort_corrected_batches.csv`** (per batch x cohort: slides in the survey
+and run, tiles, pooled and mean-of-slides flagged fraction, mean and median
+fat before and after, slides moved). The cohort column is the accession plus
+the diet or treatment where the lab recorded one -- R22-354 `chow` / `NASH`
+from the filenames (`STEATOSIS_NINE_BATCHES.md` §1), R25-264 `MASH`, R26-122
+`CCl4`; the other six accessions have no diet metadata and get none. Figure:
+`figures/nonliver_cohort.png` (`figures/make_nonliver_cohort_figure.py`;
+blue = every tissue tile, orange = flagged tiles removed, one pair per slide,
+batches in dataset order).
+
+**Headline.** 259 of 260 slides ran (`R26-122-14_HE` cannot be opened by
+openslide; it is the survey's one error row too). 658,469 tissue tiles,
+16,648 flagged (2.53%), 13,094 of them Evelyn's. **Outside Evelyn the filter
+flags 3,554 of 608,270 tiles (0.58%), 3,179 of those on Jaya; outside
+Evelyn and Jaya, 375 of 444,288 (0.08%), 138 at p > 0.9.** No slide outside
+Evelyn moves by more than +0.23 pp, and the six that move by more than 0.1
+pp are the six Jaya slides of §4 (all upward: out-of-focus and black-edge
+tiles removed). The corrected cohort table is therefore the old one with one
+row changed: Evelyn 1.16% -> 0.20% (mean of slides; median 1.15 -> 0.12).
+Every other batch mean moves by at most +0.06 pp (Jaya), the rest by 0.006
+pp or less.
+
+| batch | cohort | slides | tiles | flagged | % | fat all -> kept, mean | median | delta pp mean (min, max) | moved > 0.1 pp | survey mean | s / slide |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- | ---: | ---: | ---: |
+| 2025-03-07 Jaya | R25-079 | 29 | 163,982 | 3,179 | 1.94 | 3.63 -> 3.69 | 2.70 -> 2.76 | +0.056 (+0.000, +0.232) | 6 | 3.70 | 112 |
+| 2025-03-28 Celina | R22-354 NASH | 4 | 7,546 | 6 | 0.08 | 10.13 -> 10.13 | 10.63 -> 10.63 | +0.006 (+0.000, +0.022) | 0 | 9.35 | 54 |
+| 2025-03-28 Celina | R22-354 chow | 4 | 3,607 | 3 | 0.08 | 0.11 -> 0.11 | 0.09 -> 0.09 | +0.000 (+0.000, +0.000) | 0 | 0.11 | 21 |
+| 2025-04-29 | R25-151 | 43 | 58,637 | 26 | 0.04 | 2.17 -> 2.17 | 0.87 -> 0.87 | +0.000 (-0.004, +0.002) | 0 | 2.15 | 30 |
+| 2025-07-09 Evelyn | R25-223 | 23 | 50,199 | 13,094 | 26.08 | 1.16 -> 0.20 | 1.15 -> 0.12 | -0.962 (-1.466, -0.328) | 23 | 1.24 | 37 |
+| 2025-08-25 | R25-264 MASH | 40 | 122,066 | 64 | 0.05 | 8.01 -> 8.02 | 8.43 -> 8.44 | +0.003 (+0.000, +0.032) | 0 | 8.01 | 77 |
+| 2025-09-24 | R22-063 | 25 | 47,397 | 26 | 0.05 | 6.71 -> 6.71 | 6.97 -> 6.97 | +0.003 (+0.000, +0.015) | 0 | 6.68 | 53 |
+| 2025-11-14 | R25-345 | 24 | 59,052 | 55 | 0.09 | 8.76 -> 8.76 | 8.57 -> 8.57 | +0.005 (+0.000, +0.022) | 0 | 8.62 | 58 |
+| 2026-04-20 CCl4 | R26-122 CCl4 | 37 of 38 | 41,040 | 85 | 0.21 | 0.15 -> 0.15 | 0.14 -> 0.13 | -0.000 (-0.005, +0.001) | 0 | 0.15 | 23 |
+| P273 Christina | R26-041 | 30 | 104,943 | 110 | 0.10 | 8.02 -> 8.02 | 9.10 -> 9.10 | +0.006 (+0.000, +0.045) | 0 | 8.05 | 82 |
+| **all** | | 259 of 260 | 658,469 | 16,648 | 2.53 | 4.68 -> 4.60 | 3.50 -> 3.50 | -0.077 (-1.466, +0.232) | 29 | 4.66 | 57 |
+
+(`fat` in %, mean and median over slides, each slide tissue-weighted over its
+tiles; `%` is the pooled flagged fraction of tiles; `survey mean` is the
+60-tile `macro_pct` the cohort table carried.) Tissue-weighted within batch,
+Evelyn's flagged tiles hold 25.7% of its tissue area and 75.7% of its
+detected macro droplets; outside Evelyn the flagged tiles hold 0.06% of the
+tissue (Jaya 1.71%) and 0.06% of the droplets (Jaya 1,472 of 2.5 M; CCl4 112
+of 30,721, 0.36%, the one batch where the droplet count is small enough for
+that to register at all -- 0.001 pp).
+
+**The survey was a good estimator of the detector.** Per batch, the 60-tile
+mean and the all-tile mean agree to 0.14 pp or better on every batch but
+Celina (4.73 vs 5.12 on 8 slides); over the 259 slides the Spearman
+correlation of `survey_macro_pct` with the all-tile fat is 0.992. So the
+cohort table's numbers were right about what the detector sees on every
+batch; only Evelyn's column was wrong about what it is.
+
+**Slides flagging more than 5% of their tiles outside Evelyn: none.** The
+maximum is `R25-079_28_HE` (4.4%, §4-5). Per batch the most-flagged slide
+is at 0.23% (Celina), 0.43% (04-29), 0.54% (08-25), 0.27% (09-24), 0.52%
+(11-14), 0.85% (CCl4), 0.68% (Christina). The 216 newly run slides flag 731
+of 500,778 tiles (0.15%; 424 at p > 0.9); 87 of them flag nothing and 194
+flag five tiles or fewer. The four most-flagged new slides, from their
+montages (on Fir, `nonliver_montage.png`):
+
+- `R25-079_3_HE` (Jaya; 188 of 7,920, 2.4%, 178 at p > 0.9): slide-edge
+  tiles whose upper half is black scanner background over steatotic liver,
+  §4's `dark` class, every one at p = 1.00 and fat 0.0%. Borderline: blood in
+  a lumen, a coverslip-edge smear of erythrocytes, a lymphoid aggregate, a
+  blurred edge. The unflagged p < 0.1 tiles are steatotic liver at 1.8-11.5%
+  fat. Slide fat 3.23 -> 3.30.
+- `R26-041-19` (Christina; 22 of 3,219, 0.7%): a dense lymphoid mass and
+  frank blood at p 0.77-1.00; borderline, blood, a vessel wall and loose
+  connective tissue. Unflagged: liver at 1.3-4.3%. 3.44 -> 3.46.
+- `R26-122-33_HE_92` (CCl4; 8 of 1,283): two near-empty tiles, a fragment of
+  gut mucosa with crypts (p 0.89), a clot, and two sheets of inflammatory
+  cells. Unflagged: liver. 0.229 -> 0.229.
+- `R25-264-40` (MASH; 13 of 2,419): hilar adipose tissue and thick-walled
+  vessels and ducts at p 0.76-0.96. The adipocyte tiles read as 1.6-2.7%
+  "fat" to the detector, which is exactly the tile to drop. 8.18 -> 8.21.
+
+Everything these four catch is non-liver or unusable; nothing they leave at
+p < 0.1 is. They move their slides by at most +0.07 pp.
+
+**Runtime.** 217 tasks at `%40`, submitted 23:21:20, last task ended
+23:29:20: **8 minutes wall**. 216 `COMPLETED`, elapsed 14 s to 3 min 1 s per
+task (median 52 s; the slide itself 10-175 s: CCl4 and 04-29 slides 10-66 s,
+Jaya and Christina 36-175 s), 45 tiles/s per task (26-72), 0 per-tile
+errors, candidate tile
+count equal to the survey's `cand_tiles` on all 259 slides. 28.2 core-hours
+for the 217 (`sacct`), 32.9 core-hours for all 259 (slide-seconds x 8).
+Peak RSS 3.05 GB on the largest slides (1.5-1.8 GB in the 43-slide run); the
+16 GB / 1 h request stands. One `FAILED`: task 156, `R26-122-14_HE`,
+`OpenSlideUnsupportedFormatError: Unsupported or missing image file` at 3 s,
+the same slide the survey could not open -- a bad file, not a transient, so
+not resubmitted; `cohort_corrected.csv` carries it with `run = False`. The
+per-tile `nonliver_tiles.csv` (3-11 MB per slide, ~1.5 GB in all) and the
+montages stay on Fir under `$MASHPATH_OUT/nonliver_slides/<slide>/`; only
+the 259 `nonliver_summary.json` are in `outputs/hitl/nonliver/wholeslide/`.
+
+```
+# Fir: nonliver_slides_rest.txt = the survey's slides (group/slide -> the
+# .svs under $MASHPATH_SLIDES/<group>/) minus those with a nonliver_summary.json
+sbatch --array=1-217%40 cluster/nonliver_slides.sbatch /scratch/$USER/nonliver_slides_rest.txt   # job 66734458
+# laptop: rsync the summaries only, then
+.venv/bin/python -m mashpath.hitl.nonliver_slides aggregate --src outputs/hitl/nonliver/wholeslide --name wholeslide_all
+.venv/bin/python -m mashpath.hitl.nonliver_slides cohort --slides outputs/hitl/nonliver/slides_wholeslide_all.csv \
+    --survey outputs/zonation/survey_9batches_vessel_zoned.csv        # cohort_corrected.csv, cohort_corrected_batches.csv
+.venv/bin/python figures/make_nonliver_cohort_figure.py              # figures/nonliver_cohort.{png,pdf}
+```
+
+**Caveat: blood and debris recall.** §6 and the corrector doc's §10.6 still
+hold: the filter was built on model-reviewer tile calls, and its recall on
+blood, clot and debris was weak on the export. The montages above show those
+classes arriving at p 0.5-0.9, i.e. at the threshold, so tiles of the same
+kinds sit below it unflagged, and **the 0.08% outside Evelyn and Jaya is a
+floor on how much non-liver those batches carry, not an estimate of it.**
+What the run does establish is the direction and the size of what is
+missed: a blood or debris tile holds no droplets, so leaving it in
+under-counts fat (it inflates the tissue denominator), and catching it would
+move a slide up, as the Jaya slides moved, by an amount bounded by the
+tissue those tiles cover -- for the seven batches outside Evelyn and Jaya
+that is a fraction of a percent of the tissue and a few thousandths of a
+percentage point of fat. The cohort table is not waiting on a better blood
+filter. It was waiting on Evelyn, and that row is now 0.20%, with the two
+slides of §6 caveat 3 (R25-223-12 at 1.00%, R25-223-17 at 0.70%) still the
+first for a pathologist to open.

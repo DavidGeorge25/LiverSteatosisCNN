@@ -6,6 +6,8 @@ not the 150-per-slide training export.
     python -m mashpath.hitl.nonliver_slides slide --slide S.svs --config survey.config.yaml \\
                                                   --model model_image.json --out OUT --workers 8
     python -m mashpath.hitl.nonliver_slides aggregate --src OUT   # slides_wholeslide.csv, batches_wholeslide.csv
+    python -m mashpath.hitl.nonliver_slides cohort --slides slides_wholeslide_all.csv \\
+                                                   --survey survey_9batches_vessel_zoned.csv   # cohort_corrected{,_batches}.csv
 
 Work dir: ``outputs/hitl/nonliver/`` (the filter's); per-slide results under
 ``<out>/<slide>/`` (on Fir: ``$MASHPATH_OUT/nonliver_slides/<slide>/``).
@@ -691,6 +693,78 @@ def aggregate(src: str | Path, exported: str | Path | None = None, scores: str |
 
 
 # ---------------------------------------------------------------------------
+# the corrected cohort table
+# ---------------------------------------------------------------------------
+
+# What the cohort table (STEATOSIS_NINE_BATCHES.md §2) knows about each
+# accession beyond the batch: a diet or treatment, where the lab recorded one.
+# Everything else has no diet or cohort metadata, and says so.
+ACCESSION_LABEL = {"R25-264": "MASH", "R26-122": "CCl4"}
+
+
+def slide_cohort(slide: str) -> tuple[str, str]:
+    """(accession, cohort) from a slide name: `R25-079_10_HE` -> `R25-079`;
+    `R22--063-10_HE` (the 2025-09-24 batch's double dash) -> `R22-063`;
+    R22-354's filenames carry the diet (`R22-354_7_WT-NASH1` -> `R22-354 NASH`,
+    `R22-354_3_WT-CHOW3` -> `R22-354 chow`)."""
+    m = pd.Series([slide]).str.extract(r"^(R\d{2})-+(\d{3})")
+    acc = f"{m.iat[0, 0]}-{m.iat[0, 1]}" if pd.notna(m.iat[0, 0]) else slide.split("_")[0]
+    up = slide.upper()
+    if "NASH" in up:
+        diet = "NASH"
+    elif "CHOW" in up:
+        diet = "chow"
+    else:
+        diet = ACCESSION_LABEL.get(acc, "")
+    return acc, f"{acc} {diet}".strip()
+
+
+def cohort_table(slides: pd.DataFrame, survey: pd.DataFrame, min_change_pp: float = 0.1
+                 ) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The cohort table with and without the flagged tiles. `slides` is
+    `aggregate`'s per-slide table (every slide run); `survey` the nine-batch
+    survey CSV (`group`, `slide`, `macro_pct`), which defines the cohort:
+    every survey slide is a row, run or not. Returns one row per slide
+    (batch, cohort, tiles, flagged fraction, fat all / kept in percent, delta
+    in pp, whether |delta| > `min_change_pp`) and one per batch x cohort
+    (slides in the survey and run, tiles, pooled and mean-of-slides flagged
+    fraction, mean and median fat before and after, slides moved)."""
+    sv = survey.rename(columns={"group": "batch", "macro_pct": "survey_macro_pct"})[
+        ["batch", "slide", "survey_macro_pct"]].copy()
+    acc = sv["slide"].map(slide_cohort)
+    sv["accession"] = [a for a, _ in acc]
+    sv["cohort"] = [c for _, c in acc]
+    cols = ["slide", "n_tiles", "n_flagged", "flagged_fraction", "fat_all", "fat_kept", "delta_pp",
+            "n_p_gt_0_9", "seconds"]
+    per = sv.merge(slides[[c for c in cols if c in slides]], on="slide", how="left")
+    per["run"] = per["n_tiles"].notna()
+    per["fat_all_pct"] = 100 * per["fat_all"]
+    per["fat_kept_pct"] = 100 * per["fat_kept"]
+    per["changed_gt_0_1pp"] = per["delta_pp"].abs() > min_change_pp
+    per = per.sort_values(["batch", "cohort", "slide"]).reset_index(drop=True)
+    per = per[["slide", "batch", "accession", "cohort", "run", "n_tiles", "n_flagged", "flagged_fraction",
+               "fat_all", "fat_kept", "fat_all_pct", "fat_kept_pct", "delta_pp", "changed_gt_0_1pp",
+               "survey_macro_pct", "n_p_gt_0_9", "seconds"]]
+    rows = []
+    for (batch, cohort), d in per.groupby(["batch", "cohort"], sort=True):
+        r = d[d["run"]]
+        row = {"batch": batch, "cohort": cohort, "n_survey_slides": int(len(d)), "n_slides": int(len(r)),
+               "n_tiles": int(r["n_tiles"].sum()), "n_flagged": int(r["n_flagged"].sum()),
+               "flagged_fraction": float(r["n_flagged"].sum() / max(1, r["n_tiles"].sum())),
+               "flagged_fraction_mean": float(r["flagged_fraction"].mean()) if len(r) else float("nan"),
+               "flagged_fraction_max": float(r["flagged_fraction"].max()) if len(r) else float("nan"),
+               "fat_all_mean": float(r["fat_all_pct"].mean()), "fat_all_median": float(r["fat_all_pct"].median()),
+               "fat_kept_mean": float(r["fat_kept_pct"].mean()), "fat_kept_median": float(r["fat_kept_pct"].median()),
+               "delta_pp_mean": float(r["delta_pp"].mean()), "delta_pp_min": float(r["delta_pp"].min()),
+               "delta_pp_max": float(r["delta_pp"].max()),
+               "n_changed_gt_0_1pp": int(r["changed_gt_0_1pp"].sum()),
+               "survey_macro_mean": float(d["survey_macro_pct"].mean()),
+               "seconds_mean": float(r["seconds"].mean()) if len(r) else float("nan")}
+        rows.append(row)
+    return per, pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 
@@ -730,6 +804,13 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--exported", default=None, help="default <out>/slides.csv")
     q.add_argument("--scores", default=None, help="default <out>/scores.csv")
     q.add_argument("--name", default="wholeslide")
+
+    q = sub.add_parser("cohort", help="the cohort table with and without the flagged tiles")
+    q.add_argument("--slides", required=True, help="aggregate's per-slide table (slides_<name>.csv)")
+    q.add_argument("--survey", required=True, help="the nine-batch survey CSV: defines the cohort")
+    q.add_argument("--out", default=str(OUT))
+    q.add_argument("--name", default="cohort_corrected")
+    q.add_argument("--min-change-pp", type=float, default=0.1)
 
     a = p.parse_args(argv)
 
@@ -854,6 +935,20 @@ def main(argv: list[str] | None = None) -> int:
         print()
         print(batches.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
         print(f"wrote {out}/slides_{a.name}.csv, batches_{a.name}.csv")
+        return 0
+
+    if a.cmd == "cohort":
+        out = Path(a.out)
+        per, by = cohort_table(pd.read_csv(a.slides), pd.read_csv(a.survey), a.min_change_pp)
+        per.to_csv(out / f"{a.name}.csv", index=False)
+        by.to_csv(out / f"{a.name}_batches.csv", index=False)
+        print(by.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
+        run = per[per["run"]]
+        not_run = sorted(per.loc[~per["run"], "slide"])
+        print(f"\n{len(per)} survey slides, {len(run)} run, {int(run['changed_gt_0_1pp'].sum())} change by "
+              f"> {a.min_change_pp} pp; {len(not_run)} not run"
+              + (f": {not_run[:20]}{' ...' if len(not_run) > 20 else ''}" if not_run else ""))
+        print(f"wrote {out}/{a.name}.csv, {a.name}_batches.csv")
         return 0
     return 1
 
