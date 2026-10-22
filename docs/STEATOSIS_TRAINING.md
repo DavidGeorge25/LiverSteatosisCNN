@@ -614,3 +614,65 @@ by the students' uncertainty did not add to it. The pathologist round
 (`outputs/hitl/rounds/r1_path`) should therefore be graded the same way
 before anyone trusts a second round of it, and the per-pixel-weighted
 recipes should not be used on corrector labels.
+
+### 8d. Round 5 (2026-10-22): the ablation -- the round-1 gain does not survive any change
+
+Three arms, legacy recipe, 8 folds each, graded on the same 400 tiles
+(jobs 66739802, 66739803, 66744561; scores 66744556, 66744615; tile table
+`outputs/hitl/student_eval/student_tiles_r5.csv`):
+
+| arm | labels | training tiles | Dice vs consensus | Δ vs legacy_v5 [95% CI] | Δ vs legacy_v4 [95% CI] | fat bias (pp) | `dice_vs_teacher` mean / worst | CCl4 floor (worst slide, %) |
+| --- | --- | ---: | ---: | --- | --- | ---: | --- | ---: |
+| legacy_v4 (§8) | v4 | 37,166 | 0.695 | −0.029 [−0.051, −0.006] | — | +0.32 | 0.832 / 0.663 | 0.286 |
+| legacy_v5 (§8) | v5 (round-1 corrector) | 37,166 | **0.724** | — | +0.029 [+0.006, +0.051] | +0.73 | 0.786 / 0.510 | 0.260 |
+| **legacy_v5 nolung** (exclusion alone) | v5 | 36,182 | 0.683 | **−0.040 [−0.071, −0.011]** | −0.011 [−0.040, +0.019] | +0.89 | 0.791 / 0.518 | 0.377 |
+| **legacy_v6b** (corrector alone) | v6 (rounds 1+2) | 37,018 | 0.687 | **−0.036 [−0.062, −0.012]** | −0.007 [−0.031, +0.018] | +0.84 | 0.768 / 0.472 | 0.500 |
+| legacy_v6 (§8c, both) | v6 | 36,179 | 0.694 | −0.030 [−0.052, −0.008] | −0.001 [−0.021, +0.020] | +0.53 | 0.774 / 0.488 | 0.410 |
+| legacy_v6, seed 1 | v6 | 36,179 | 0.668 | −0.040 [−0.071, −0.014] (vs v5 seed 1) | −0.027 [−0.047, −0.008] | +0.85 | 0.770 / 0.377 | 0.448 |
+
+Seed-pooled: v6 − v5 = −0.035 [−0.055, −0.016]; v6 − v4 = −0.013 [−0.032,
++0.005]; v5 − v4 = +0.022 [−0.003, +0.046].
+
+**What this says.**
+
+1. **Dropping the non-liver tiles from training costs 0.04**, with the CI
+   clear of zero, and the loss is on the ordinary reference tiles (−0.035
+   on the 374 the filter does not flag), not only on the 26 lung ones
+   (−0.11). Under v5 those 984 tiles carried an empty label with every
+   alveolus flipped out at 0.995 precision: the student's richest supply of
+   "a white hole is not a droplet". Without them the student calls more fat
+   (+0.89 pp vs +0.73) and the CCl4 floor worsens (0.377 vs 0.260%). **The
+   filter is for measurement, not for the training set.** Non-liver tiles
+   stay in training as fat-free negatives and come out of the slide fat
+   fraction (`STEATOSIS_NONLIVER_SLIDES.md`).
+2. **The round-2 corrector's labels, with the tiles kept, are also 0.036
+   worse than v5's**, although they grade better than v5's on the reference
+   (§11 of the corrector doc). The refit changed 23,430 unreviewed tiles and
+   added 1,047 uncertainty-selected reviewed tiles; the student trained on
+   it over-predicts more (+0.84 pp), its CCl4 floor is the worst of any
+   legacy run (0.500%), and its agreement with its own labels is the lowest
+   (0.768). Labels that are more precise on the 400 contested reference
+   tiles are not labels a 1.9M-parameter student at 256 px learns a better
+   fat detector from; the two gradings have parted company, and the
+   student's is the one the project reports.
+3. **The round-1 gain is real but fragile.** v5 beats v4 under both seeds;
+   every variant of v5 -- a second seed of the loop's next step, the
+   corrector refit, the tile exclusion, both -- lands at or below v4. The
+   seed spread of the v6 students (0.694 / 0.668) is itself larger than the
+   v5 gain. So the honest statement of what one model-reviewed round buys a
+   student is **+0.02 Dice toward the reviewers' consensus, once, and
+   nothing yet compounds on it**. Label quality against the consensus went
+   0.73 → 0.87 → 0.87 across the same three label sets while the students
+   went 0.70 → 0.72 → 0.69: at this grade the student, not the label, is
+   the bottleneck, and the next lever is the student (capacity, resolution,
+   more epochs, or a loss that rewards the contested objects the reviewers
+   fixed), not a third round of reviews.
+
+**Decisions.** Train on every tile, with non-liver tiles kept as fat-free
+negatives; use `flagged.txt` only in `nonliver_slides` and the cohort
+table. Keep `dataset_v5` + the legacy recipe as the shipped student until
+something beats 0.724 under two seeds. Grade every future round at the
+student level, under two seeds, before adopting its labels. The
+pathologist round (`r1_path`) is still worth running: its value is the
+expert reference set and the audit of the model reviewers, which this
+grade cannot provide.
