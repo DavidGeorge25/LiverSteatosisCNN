@@ -85,7 +85,15 @@ class SelectConfig:
     max_per_slide: int = 2
     reviewers: int = 1
     overlap: float = 0.10                 # fraction of active tiles double-read
-    reference_repeat: int = 0             # 0 = all reference tiles not yet read
+    # Reference tiles ALREADY read by this reviewer in an earlier round that
+    # are shown again this round, blind, for intra-reviewer reliability
+    # (role `reference_repeat`). 0 = none.
+    reference_repeat: int = 0
+    # Cap on NEW reference tiles per round (role `reference`), spread across
+    # batches. 0 = every reference tile not yet read. With one pathologist and
+    # an hour a round, 20 in round 1 and the rest over later rounds keeps the
+    # held-back set growing without spending the whole first hour on it.
+    reference_n: int = 0
     w_uncertainty: float = 0.40
     w_disagreement: float = 0.35
     w_contested: float = 0.25
@@ -440,16 +448,36 @@ def select_round(scored: pd.DataFrame, cfg: SelectConfig,
     if reference is not None and len(reference):
         ref = reference.copy()
         todo = ref[~ref["tile_id"].isin(already_read_reference)]
-        if cfg.reference_repeat and len(todo) == 0:
-            todo = ref.sample(min(cfg.reference_repeat, len(ref)),
-                              random_state=cfg.seed)
-            todo = todo.assign(role="reference_repeat")
-        else:
-            todo = todo.assign(role="reference")
+        if cfg.reference_n and len(todo) > cfg.reference_n:
+            todo = _spread(todo, cfg.reference_n, cfg.seed)
+        parts = [todo.assign(role="reference")]
+        done = ref[ref["tile_id"].isin(already_read_reference)]
+        if cfg.reference_repeat and len(done):
+            # Blind repeats: the app keys its records by round, so a tile read
+            # in r1 arrives in r2 with no edits pre-filled. ingest.py compares
+            # the two reads (`repeat_consistency`).
+            parts.append(done.sample(min(cfg.reference_repeat, len(done)),
+                                     random_state=cfg.seed).assign(role="reference_repeat"))
+        todo = pd.concat(parts, ignore_index=True)
         keep = [c for c in sel.columns if c in todo.columns]
         sel = pd.concat([sel, todo[keep + (["role"] if "role" not in keep else [])]],
                         ignore_index=True)
     return assign_reviewers(sel, cfg)
+
+
+def _spread(df: pd.DataFrame, n: int, seed: int) -> pd.DataFrame:
+    """`n` rows of `df`, round-robin over `batch` after a seeded shuffle, so a
+    capped reference round still touches every staining batch (and, within a
+    batch, every fat bin the shuffle happens to reach)."""
+    rng = np.random.default_rng(seed)
+    df = df.sample(frac=1.0, random_state=int(rng.integers(1 << 31)))
+    groups = {b: list(g.index) for b, g in df.groupby("batch")}
+    out: list = []
+    while len(out) < n and any(groups.values()):
+        for b in sorted(groups):
+            if groups[b] and len(out) < n:
+                out.append(groups[b].pop(0))
+    return df.loc[out]
 
 
 def assign_reviewers(sel: pd.DataFrame, cfg: SelectConfig) -> pd.DataFrame:
@@ -606,7 +634,12 @@ def main(argv: list[str] | None = None) -> int:
                    default=SelectConfig.negative_fraction)
     s.add_argument("--random-fraction", type=float,
                    default=SelectConfig.random_fraction)
-    s.add_argument("--reference-repeat", type=int, default=8)
+    s.add_argument("--reference-repeat", type=int, default=8,
+                   help="already-read reference tiles shown again, blind, for "
+                        "intra-reviewer reliability (role reference_repeat)")
+    s.add_argument("--reference-n", type=int, default=SelectConfig.reference_n,
+                   help="cap on NEW reference tiles this round, spread over "
+                        "batches; 0 = all not yet read")
     s.add_argument("--no-tta", action="store_true")
     s.add_argument("--mc", type=int, default=0)
     s.add_argument("--shortlist-factor", type=int,
@@ -642,8 +675,9 @@ def main(argv: list[str] | None = None) -> int:
                        overlap=a.overlap, max_per_slide=a.max_per_slide,
                        negative_fraction=a.negative_fraction,
                        random_fraction=a.random_fraction,
-                       reference_repeat=a.reference_repeat, tta=not a.no_tta,
-                       mc=a.mc, shortlist_factor=a.shortlist_factor, seed=a.seed)
+                       reference_repeat=a.reference_repeat, reference_n=a.reference_n,
+                       tta=not a.no_tta, mc=a.mc, shortlist_factor=a.shortlist_factor,
+                       seed=a.seed)
     rounds = Path(a.rounds_dir)
     out = rounds / a.round
     ref = load_reference(a.reference)

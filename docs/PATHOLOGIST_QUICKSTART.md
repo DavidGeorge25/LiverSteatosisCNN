@@ -1,15 +1,16 @@
 # Correcting fat labels: a one-page guide
 
 Thank you for doing this. It takes two minutes to read, and nothing technical
-is needed.
+is needed. The page itself starts with a three-minute practice that shows you
+everything below on fields that do not count.
 
 ## What you are looking at
 
 A program has outlined every white object in each field of mouse liver
-(H&E, 512 × 512 pixels at full scan resolution, about 250 µm across) and
-decided which ones are **fat droplets**. A model learns from those decisions.
-Where the program is wrong, the model learns its mistakes, and **your
-corrections are how they get fixed.**
+(H&E, about 250 µm across, full scan resolution) and decided which ones are
+**fat droplets**. A model learns from those decisions. Where the program is
+wrong, the model learns its mistakes, and **your corrections are how they get
+fixed.**
 
 - **Filled yellow**: the program called it a fat droplet.
 - **Dashed blue**: it looked at the object and said no.
@@ -51,42 +52,41 @@ field too crowded to correct. **N** writes a note.
 - **Not fat:** vessel lumens, sinusoids, portal spaces (often with
   erythrocytes or endothelium), cytoplasmic clearing (glycogen, hydropic
   change, ballooning), tears, folds and bubbles.
+- **Not liver:** lung, adipose tissue, lymph node on the same glass. Press
+  **Q** and choose *nonliver* for the whole field.
 
 **Please use "unsure" (7) freely.** An honest "cannot tell" is information.
 A forced guess is noise.
 
 ## Practical notes
 
-- The link you were sent carries your **reviewer number**; the start page
-  shows it pre-selected. If it ever asks for one, use the number in the email.
-  Type your initials (the same ones every time) and press Start.
+- Open the link you were sent, type your initials (the same ones every time)
+  and press **Start with a 3-minute practice**. The practice is four fields
+  that walk you through the four things you will do. Nothing from it is saved.
 - **Your progress saves itself** every time you move to the next field. You
-  can stop whenever you like. To continue, open the same link and type the
-  same initials: it resumes at the first field you have not done.
+  can stop whenever you like, in the middle of a field if you need to. To
+  continue, open the same link and type the same initials: it resumes at the
+  first field you have not done.
 - If the page says **"saved in browser"** rather than "saved ✓", nobody is
   collecting your work automatically. Press **Download my results** at the
-  end (and now and then), and email the file back (two files if you did the
-  A/B comparisons: `...jsonl` and `...prefs.jsonl`).
-- Some fields appear for every reviewer, and a few reappear in later rounds.
-  That is deliberate: it measures how reproducible the task is. It is not a
-  test of you. Just answer each field as you find it.
-- There is an optional **A/B** mode: two labels for the same field, side by
-  side. Press **1** if A is better, **2** if B is better, **3** if they are
-  equally good, **4** if both are wrong. About 5 seconds each.
-- Expect about **one minute per field** on average. Empty fields are faster.
-  A session is about 80–110 fields, roughly 1.5–2 hours. The page shows your
-  pace and the time remaining.
+  end (and now and then), and email the file back.
+- About **50 fields**, about **one minute each** on average; empty fields take
+  ten seconds. Under an hour in total. The page shows your pace and the time
+  remaining.
+- Some fields will come back in a later round. That is deliberate: it
+  measures how reproducible the task is. It is not a test of you. Just answer
+  each field as you find it.
 - Press **?** at any time for the full shortcut list.
 
 ## What happens to your answers
 
 Your corrections replace the program's labels on the fields you reviewed and
-fine-tune the model. Where reviewers disagree, the model is told those pixels
-are uncertain rather than being forced to pick a side. A set of fields seen
-by every reviewer becomes the reference that the model's accuracy is measured
-against. That is the first real accuracy measurement this project will have.
-Nothing is used to assess any reviewer, and no result attributes a call to a
-named person.
+retrain the model. A set of your fields is held back from training and
+becomes the reference the model's accuracy is measured against, round after
+round. That is the first real accuracy measurement this project will have,
+and it is what tells us when the model is good enough to stop asking you.
+Nothing is used to assess you, and no result attributes a call to a named
+person.
 
 If anything looks wrong (images, outlines or the tool itself), stop and email
 David George, davidg1091620@gmail.com. A problem found in the first ten

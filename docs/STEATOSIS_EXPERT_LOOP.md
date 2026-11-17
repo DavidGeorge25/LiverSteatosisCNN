@@ -568,3 +568,24 @@ python -m mashpath.train.compare_runs base=$MASHPATH_OUT/unet/lobo_v4_certainty 
 
 The next round's `select.py --runs` points at the fine-tuned folds, so its
 uncertainty is the new model's.
+
+### 10c. One pathologist (2026-11-17)
+
+The lab has one pathologist and about an hour of her time per round. The
+study design for that case is pre-registered in
+`docs/PATHOLOGIST_LOOP_PROTOCOL.md`; what changed in the machinery:
+
+| change | where |
+| --- | --- |
+| a round carries a capped number of NEW reference tiles (`--reference-n`, spread over batches) and blind repeats of already-read ones (`--reference-repeat`, role `reference_repeat`) in the same round | `select.py` |
+| the reference consensus is built from one reader (`--min-readers` default 1); her repeat reads are compared across rounds as intra-reviewer reliability (`repeat_consistency`, `repeats.csv`) | `ingest.py` |
+| four guided practice fields before the round, scored by the app's own step checks, never saved (`serve build --practice`) | `serve.py`, `app/` |
+| Enter closes a painted shape AND leaves paint mode (found in rehearsal: the second Enter was being swallowed) | `app.js` |
+| the accuracy ledger: teacher and every student run against her held-back fields, out of batch, min-area convention, slide-bootstrap CIs, her hours and repeat Dice beside them, one figure over rounds | `ledger.py` |
+| round r1_path reselected for one reviewer: 20 held-back + 30 to fix, no A/B pairs; the 3-slot package archived | `outputs/hitl/rounds/r1_path/RUNBOOK.md` |
+
+Tests: `tests/test_hitl_single_reader.py`; headless rehearsal
+`outputs/hitl/rehearse_single.mjs` (23 checks). The downstream chain was
+dry-run on the real round with a simulated reviewer in a scratch directory:
+ingest → 20 reference masks → ledger → refined set → fine-tune smoke, all
+clean. The fold checkpoints needed to grade the students live on Fir.

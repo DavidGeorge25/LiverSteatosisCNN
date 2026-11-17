@@ -13,19 +13,20 @@
 <div id="start" class="screen">
   <div class="card">
     <h1>Steatosis label review</h1>
-    <p class="lede">You will see one 512&times;512 px field at a time (about 250&nbsp;&micro;m across, full scan
-      resolution). Every white object the detector considered is outlined. <b>Filled yellow</b> =
-      the detector called it a fat droplet. <b>Dashed</b> outlines = it looked and said no (blue), vessel (red), too small / micro (cyan).
-      Click anything it got wrong.</p>
+    <p class="lede">One field of liver at a time, about 250&nbsp;&micro;m across. A program has already outlined
+      what it thinks is fat: <b>filled yellow</b>. <b>Dashed blue</b> = it looked and said no.</p>
+    <p class="lede"><b>Your job:</b> fix what is wrong, then press <kbd>Enter</kbd>. If nothing is wrong, just press <kbd>Enter</kbd>.</p>
     <label>Your initials <input id="initials" maxlength="6" autocomplete="off" placeholder="e.g. JS"></label>
     <label id="slotRow">Reviewer number (from the coordinator)
       <select id="slot"></select></label>
     <p id="roundInfo" class="muted"></p>
     <p id="resumeInfo" class="muted"></p>
     <div class="row">
+      <button id="goPractice" class="primary" style="display:none">Start with a 3-minute practice</button>
       <button id="go" class="primary">Start</button>
       <button id="goPrefs" class="ghost" style="display:none">Compare masks (A/B)</button>
     </div>
+    <p id="practiceNote" class="muted small" style="display:none">The practice shows you the four things you will do, on fields that do not count. Nothing from it is saved.</p>
     <details><summary>Keyboard shortcuts</summary><div class="keys" id="keysStart"></div></details>
     <p id="storeWarn" class="warn" style="display:none"></p>
   </div>
@@ -44,6 +45,16 @@
       <canvas id="cv"></canvas>
       <div id="tip"></div>
       <div id="modeBadge"></div>
+      <div id="coach" style="display:none">
+        <div class="coach-head"><b id="coachTitle">Practice</b> <span id="coachStep" class="muted"></span></div>
+        <div id="coachText"></div>
+        <div id="coachStatus" class="muted"></div>
+        <div class="row">
+          <button id="coachSkipStep" class="ghost small">Skip this step</button>
+          <button id="coachSkipAll" class="ghost small">Skip the practice</button>
+          <button id="coachClose" class="ghost small" style="display:none">Got it</button>
+        </div>
+      </div>
       <div class="zoomctl">
         <button data-z="fit" title="Fit (0)">Fit</button>
         <button data-z="1" title="Native pixels (Z)">1:1</button>

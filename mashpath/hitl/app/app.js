@@ -16,7 +16,10 @@
  */
 'use strict';
 const D = window.HITL;
-const APP_VERSION = 'hitl-app/1';
+// Guided practice fields (serve.py build --practice): shown before the real
+// round, scored by the same code, never saved anywhere.
+D.practice = D.practice || [];
+const APP_VERSION = 'hitl-app/2';
 const CLASSES = ['fat_macro', 'fat_micro', 'vessel', 'clearing', 'artifact', 'nonliver', 'unsure'];
 const CYCLE = ['fat_macro', 'vessel', 'clearing', 'artifact', 'unsure', 'fat_micro', 'nonliver'];
 const LABELS = {fat_macro: 'Fat droplet (macro)', fat_micro: 'Microvesicular', vessel: 'Vessel / sinusoid',
@@ -54,12 +57,13 @@ const S = {
   view: {s: 1, ox: 0, oy: 0}, overlay: 'all', dirty: false, peek: false, hover: null, hoverRegion: -1,
   mode: null, draft: [], lasso: false, drag: null, lastInput: Date.now(),
   ppos: 0, pconf: 2,
+  practice: false, prec: {}, pstep: 0, skipped: new Set(), peeked: false, tipShown: false,
 };
-const tileByKey = Object.fromEntries(D.tiles.map((t) => [t.key, t]));
+const tileByKey = Object.fromEntries([...D.tiles, ...D.practice].map((t) => [t.key, t]));
 const storeKey = () => `hitl:${D.round}:${S.reviewer}`;
 
 function persist() {
-  if (!storageOK) return;
+  if (!storageOK || S.practice) return;
   try {
     localStorage.setItem(storeKey(), JSON.stringify({records: S.records, prefs: S.prefs, pos: S.pos, slot: S.slot}));
     localStorage.setItem(`hitl:${D.round}:last`, JSON.stringify({initials: $('initials').value, slot: S.slot}));
@@ -116,7 +120,16 @@ function initStart() {
     const w = $('storeWarn'); w.style.display = '';
     w.textContent = 'This browser will not remember your progress. Use "Download my results" before closing the tab.';
   }
-  $('initials').addEventListener('keydown', (e) => { if (e.key === 'Enter') begin('main'); });
+  let practiced = false;
+  try { practiced = !!localStorage.getItem(`hitl:${D.round}:practiced`); } catch (e) {}
+  if (D.practice.length) {
+    $('goPractice').style.display = ''; $('practiceNote').style.display = '';
+    $('go').textContent = practiced ? 'Continue the real fields' : 'Skip the practice';
+    if (!practiced) $('go').className = 'ghost';
+    $('goPractice').onclick = () => begin('practice');
+  }
+  const dflt = D.practice.length && !practiced ? 'practice' : 'main';
+  $('initials').addEventListener('keydown', (e) => { if (e.key === 'Enter') begin(dflt); });
   $('go').onclick = () => begin('main');
   $('goPrefs').onclick = () => begin('prefs');
   $('initials').focus();
@@ -127,7 +140,8 @@ async function begin(where) {
   if (!ini) { $('initials').focus(); return; }
   S.reviewer = `path:${ini}`;
   S.slot = parseInt($('slot').value || '1', 10);
-  S.order = (D.order[String(S.slot)] || D.tiles.map((t) => t.key));
+  S.practice = where === 'practice';
+  S.order = S.practice ? D.practice.map((p) => p.key) : (D.order[String(S.slot)] || D.tiles.map((t) => t.key));
   const loc = restoreLocal();
   if (loc) { merge(S.records, Object.values(loc.records || {}), 'tile_id'); merge(S.prefs, Object.values(loc.prefs || {}), 'pair_id'); }
   S.server = await detectServer();
@@ -143,13 +157,93 @@ async function begin(where) {
     } catch (e) { console.warn(e); }
   }
   persist();
-  $('whoami').textContent = `${S.reviewer} · reviewer ${S.slot} · ` +
+  $('whoami').textContent = S.practice ? 'PRACTICE — nothing you do here is saved' :
+    `${S.reviewer} · reviewer ${S.slot} · ` +
     (S.server ? 'saving to the study server and this browser' : 'saving in this browser — download your results to send them');
   $('start').style.display = 'none';
   if (where === 'prefs') return showPrefs();
   $('main').style.display = '';
-  const firstTodo = S.order.findIndex((k) => !S.records[tileByKey[k].tile_id]);
+  const firstTodo = S.practice ? 0 : S.order.findIndex((k) => !S.records[tileByKey[k].tile_id]);
   await goto(firstTodo >= 0 ? firstTodo : 0);
+}
+
+// ---------------------------------------------------------------- practice / coach
+// A practice field carries `steps`; each is satisfied by the reviewer's own
+// edits (S.ed), checked by `stepDone`, so the coach box advances as they work.
+//   {type:'verdict', object_id, verdict | verdicts:[..], text}
+//   {type:'region', op:'add'|'remove', at:[x,y], radius, text}
+//   {type:'call', key, value, text}   {type:'peek', text}   {type:'enter', text}
+function curSteps() { return (S.practice && S.tile && S.tile.steps) || []; }
+function centroid(poly) { return [poly.reduce((a, p) => a + p[0], 0) / poly.length, poly.reduce((a, p) => a + p[1], 0) / poly.length]; }
+function stepDone(st) {
+  if (!st || !S.ed) return false;
+  if (st.type === 'verdict') { const v = S.ed.verdicts[st.object_id]; return !!v && (st.verdicts || [st.verdict]).includes(v.verdict); }
+  if (st.type === 'region') return S.ed.regions.some((r) => r.op === (st.op || 'add') &&
+    (!st.at || Math.hypot(...[0, 1].map((i) => centroid(r.polygon)[i] - st.at[i])) <= (st.radius || 60)));
+  if (st.type === 'call') return S.ed.calls[st.key] === st.value;
+  if (st.type === 'peek') return S.peeked;
+  return st.type === 'enter';
+}
+function advance() {
+  const st = curSteps();
+  let i = 0;
+  while (i < st.length && st[i].type !== 'enter' && (S.skipped.has(i) || stepDone(st[i]))) i++;
+  if (i !== S.pstep) { S.pstep = i; draw(); }
+  coach();
+}
+function stepsDone() { return curSteps().slice(S.pstep).every((s, j) => s.type === 'enter' || S.skipped.has(S.pstep + j)); }
+function coach() {
+  const box = $('coach');
+  if (!S.practice) {
+    // One reminder on the first real field of a session, then out of the way.
+    const show = S.pos === 0 && !S.tipShown && !S.records[S.tile && S.tile.tile_id];
+    box.style.display = show ? '' : 'none';
+    if (!show) return;
+    box.className = '';
+    $('coachTitle').textContent = 'Reminder'; $('coachStep').textContent = '';
+    $('coachText').innerHTML = 'Hover an outline and press <kbd>1</kbd>–<kbd>7</kbd>, or click it. <kbd>A</kbd> draws a missed droplet. ' +
+      'Hold <kbd>Space</kbd> to see the bare tissue. <kbd>Enter</kbd> saves and moves on. <kbd>?</kbd> shows every key.';
+    $('coachStatus').textContent = ''; $('coachStatus').className = 'muted';
+    $('coachSkipStep').style.display = 'none'; $('coachSkipAll').style.display = 'none'; $('coachClose').style.display = '';
+    return;
+  }
+  const st = curSteps();
+  const done = stepsDone();
+  box.style.display = ''; box.className = done ? 'done' : '';
+  $('coachTitle').textContent = `Practice ${S.pos + 1} of ${S.order.length}`;
+  $('coachStep').textContent = st.length ? `step ${Math.min(S.pstep + 1, st.length)} of ${st.length}` : '';
+  const cur = st[Math.min(S.pstep, st.length - 1)];
+  $('coachText').innerHTML = cur ? cur.text : 'Press <kbd>Enter</kbd>.';
+  $('coachStatus').className = done ? 'ok' : 'muted';
+  $('coachStatus').innerHTML = done ? 'Done. Press <kbd>Enter</kbd> to go on.' : (S.nudge ? 'Not yet — do the step above first, or skip it.' : '');
+  $('coachSkipStep').style.display = done ? 'none' : ''; $('coachSkipAll').style.display = ''; $('coachClose').style.display = 'none';
+}
+function coachNudge() { S.nudge = true; coach(); setTimeout(() => { S.nudge = false; coach(); }, 2500); }
+async function finishPractice() {
+  try { localStorage.setItem(`hitl:${D.round}:practiced`, '1'); } catch (e) {}
+  S.practice = false; S.prec = {}; S.tile = null; S.skipped = new Set();
+  $('coach').style.display = 'none';
+  $('go').textContent = 'Continue the real fields'; $('go').className = 'primary';
+  await begin('main');
+}
+function drawCoachMarks() {
+  if (!S.practice) return;
+  const st = curSteps()[S.pstep];
+  if (!st || stepsDone()) return;
+  const lw = 1 / S.view.s;
+  ctx.setLineDash([6 * lw, 4 * lw]); ctx.lineWidth = 3 * lw; ctx.strokeStyle = '#ffffff';
+  if (st.type === 'verdict') {
+    const c = S.bundle.candidates.find((x) => x.id === st.object_id);
+    if (c) { const [x0, y0, x1, y1] = c.bbox, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = Math.max(x1 - x0, y1 - y0) / 2 + 10;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.stroke();
+      ctx.strokeStyle = '#ff2fd0'; ctx.setLineDash([]); ctx.lineWidth = 1.5 * lw; ctx.beginPath(); ctx.arc(cx, cy, r + 3 * lw, 0, 2 * Math.PI); ctx.stroke(); }
+  } else if (st.type === 'region' && st.at) {
+    const r = st.radius || 60;
+    ctx.beginPath(); ctx.arc(st.at[0], st.at[1], r, 0, 2 * Math.PI); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle = '#ff2fd0'; ctx.lineWidth = 1.5 * lw;
+    ctx.beginPath(); ctx.moveTo(st.at[0] - r - 8, st.at[1]); ctx.lineTo(st.at[0] - r + 8, st.at[1]); ctx.stroke();
+  }
+  ctx.setLineDash([]);
 }
 
 // ---------------------------------------------------------------- loading
@@ -228,9 +322,11 @@ async function goto(i) {
   S.pos = i; persist();
   const t = tileByKey[S.order[i]];
   S.tile = t; S.mode = null; S.draft = []; S.undo = []; S.hover = null; S.hoverRegion = -1; S.dirty = false;
-  S.ed = freshEdits(S.records[t.tile_id]);
-  $('tileTitle').textContent = `Field ${i + 1} of ${S.order.length}`;
-  if (S.justSaved) { setSave(S.justSaved, S.justSaved === 'ok' ? 'previous field saved \u2713' : 'previous field saved in browser'); S.justSaved = null; }
+  S.pstep = 0; S.skipped = new Set(); S.peeked = false; S.nudge = false;
+  S.ed = freshEdits(S.practice ? S.prec[t.tile_id] : S.records[t.tile_id]);
+  $('tileTitle').textContent = S.practice ? `Practice ${i + 1} of ${S.order.length}` : `Field ${i + 1} of ${S.order.length}`;
+  if (S.practice) setSave('practice');
+  else if (S.justSaved) { setSave(S.justSaved, S.justSaved === 'ok' ? 'previous field saved \u2713' : 'previous field saved in browser'); S.justSaved = null; }
   else setSave(S.records[t.tile_id] ? 'done' : 'todo');
   try {
     [S.img, S.bundle] = await Promise.all([cachedImage(t.image), getBundle(t)]);
@@ -263,6 +359,7 @@ function record() {
 async function save() {
   if (S.mode && S.draft.length >= 3) closeDraft();
   const rec = record();
+  if (S.practice) { S.prec[rec.tile_id] = rec; setSave('practice'); return true; }   // never stored, never sent
   S.records[rec.tile_id] = rec; S.ed.iterations = rec.iterations;
   persist();
   if (!S.server) { setSave('local'); return true; }
@@ -272,7 +369,16 @@ async function save() {
 // Leaving a field any way but "Save & next" saves it only if something was
 // changed: browsing back through the round must not mark fields as reviewed.
 async function leave() { if (S.dirty) await save(); }
-async function next() { const ok = await save(); S.justSaved = ok ? (S.server ? 'ok' : 'local') : null; progress(); if (S.pos < S.order.length - 1) await goto(S.pos + 1); else done(); }
+async function next() {
+  if (S.practice) {
+    if (!stepsDone()) { coachNudge(); return; }
+    await save(); progress();
+    if (S.pos < S.order.length - 1) await goto(S.pos + 1); else await finishPractice();
+    return;
+  }
+  const ok = await save(); S.justSaved = ok ? (S.server ? 'ok' : 'local') : null; progress();
+  if (S.pos < S.order.length - 1) await goto(S.pos + 1); else done();
+}
 function done() {
   setSave(S.server ? 'ok' : 'local', S.server ? 'all fields saved' : 'all done — please download your results');
   if (!S.server) setTimeout(() => { if (confirm('That was the last field. Download your results file now?')) exportJSONL(); }, 50);
@@ -289,9 +395,16 @@ function setSave(kind, msg) {
   else if (kind === 'local') { p.classList.add('local'); p.textContent = msg || 'saved in browser'; }
   else if (kind === 'err') { p.classList.add('err'); p.textContent = 'NOT saved to server — kept in browser'; p.title = msg || ''; }
   else if (kind === 'done') { p.classList.add('ok'); p.textContent = 'done earlier ✓'; }
+  else if (kind === 'practice') { p.classList.add('local'); p.textContent = 'practice — not saved'; }
   else p.textContent = 'not saved yet';
 }
 function progress() {
+  if (S.practice) {
+    const d = S.order.filter((k) => S.prec[tileByKey[k].tile_id]).length;
+    $('bar').style.width = `${(100 * d) / S.order.length}%`;
+    $('progText').textContent = `${d} / ${S.order.length} practice fields`;
+    return;
+  }
   const done = S.order.filter((k) => S.records[tileByKey[k].tile_id]).length;
   $('bar').style.width = `${(100 * done) / S.order.length}%`;
   const secs = Object.values(S.records).map((r) => r.seconds).filter((x) => x > 0).sort((a, b) => a - b);
@@ -412,6 +525,7 @@ function draw() {
   ctx.imageSmoothingEnabled = v.s < 2;
   ctx.drawImage(S.img, 0, 0);
   $('zoomText').textContent = `${v.s.toFixed(v.s < 1 ? 2 : 1)}×`;
+  drawCoachMarks();
   const show = S.overlay !== 'off' && !S.peek;
   $('modeBadge').className = S.peek || S.overlay !== 'all' ? 'peek' : (S.mode || '');
   $('modeBadge').textContent = S.peek ? 'overlay hidden' : S.overlay === 'off' ? 'overlay off (O)' : S.overlay === 'fat' ? 'fat only (O)' : S.mode === 'add' ? 'ADD fat — paint' : S.mode === 'remove' ? 'REMOVE fat — paint' : '';
@@ -493,8 +607,9 @@ function syncPanel() {
   $('addBtn').classList.toggle('on', S.mode === 'add');
   $('remBtn').classList.toggle('on', S.mode === 'remove'); $('remBtn').classList.add('rem');
   $('regionList').innerHTML = S.ed.regions.map((r, i) => `<div>${i + 1}. ${r.op} ${r.cls} · ${r.polygon.length} pts</div>`).join('');
-  const rec = S.records[S.tile.tile_id];
+  const rec = S.practice ? null : S.records[S.tile.tile_id];
   $('tileFlags').textContent = rec ? '· done' : '';
+  if (S.practice) advance(); else coach();
 }
 function cycleCall(key) {
   snapshot();
@@ -577,7 +692,7 @@ window.addEventListener('mouseup', (e) => {
   const c = hitTest(p.x, p.y);
   if (c) { if (e.shiftKey) setVerdict(c, null); else cycle(c); }
 });
-cv.addEventListener('dblclick', () => { if (S.mode) closeDraft(); });
+cv.addEventListener('dblclick', () => { if (S.mode) stopMode(); });
 
 document.addEventListener('keydown', async (e) => {
   if ($('main').style.display === 'none') return;
@@ -590,7 +705,10 @@ document.addEventListener('keydown', async (e) => {
   if (e.metaKey || e.ctrlKey) return;
   if (e.key === ' ') { e.preventDefault(); if (!S.peek) { S.peek = true; draw(); } return; }
   if (S.mode) {
-    if (e.key === 'Enter') { e.preventDefault(); closeDraft(); return; }
+    // Enter closes the shape AND leaves paint mode, so the next Enter saves
+    // the field: one A, one shape, one Enter to close, one Enter to move on.
+    // (Found in rehearsal: staying in paint mode swallowed the second Enter.)
+    if (e.key === 'Enter') { e.preventDefault(); stopMode(); return; }
     if (e.key === 'Escape') { stopMode(); return; }
     if (e.key === 'Backspace') { e.preventDefault(); S.draft.pop(); draw(); return; }
   }
@@ -614,7 +732,10 @@ document.addEventListener('keydown', async (e) => {
   if (CALL_KEYS[k]) { cycleCall(CALL_KEYS[k]); return; }
   if (e.key === 'Escape') { S.hover = null; draw(); }
 });
-document.addEventListener('keyup', (e) => { if (e.key === ' ' && S.peek) { S.peek = false; draw(); drawPairs(); } });
+document.addEventListener('keyup', (e) => { if (e.key === ' ' && S.peek) { S.peek = false; S.peeked = true; draw(); drawPairs(); if (S.practice) advance(); } });
+$('coachSkipStep').onclick = () => { S.skipped.add(S.pstep); advance(); };
+$('coachSkipAll').onclick = () => finishPractice();
+$('coachClose').onclick = () => { S.tipShown = true; $('coach').style.display = 'none'; };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.ed) persist(); });
 setInterval(() => {
   if (document.visibilityState !== 'visible' || Date.now() - S.lastInput > 60000) return;

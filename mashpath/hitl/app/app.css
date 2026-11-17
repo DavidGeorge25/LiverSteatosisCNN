@@ -50,6 +50,18 @@ header .title { white-space: nowrap; }
 #modeBadge.add { display: block; background: #2f6f3a; }
 #modeBadge.remove { display: block; background: #7a2b2b; }
 #modeBadge.peek { display: block; background: #333; }
+#coach { position: absolute; top: 10px; left: 10px; max-width: 420px; z-index: 3;
+  background: rgba(20, 22, 26, .94); border: 2px solid var(--accent); border-radius: 10px;
+  padding: 10px 14px; font-size: 15px; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+#coach .coach-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+#coach #coachText { font-size: 16px; }
+#coach #coachText kbd { font-size: 14px; padding: 1px 7px; background: #fff; color: #111; border-color: #fff; }
+#coach #coachStatus { margin-top: 6px; }
+#coach #coachStatus.ok { color: var(--ok); }
+#coach .row { margin: 8px 0 0; }
+#coach button.small { font-size: 12px; padding: 3px 8px; }
+#coach.done { border-color: var(--ok); }
+#modeBadge { top: auto; bottom: 48px; }
 .zoomctl { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 4px; align-items: center;
   background: rgba(0,0,0,.5); padding: 4px; border-radius: 6px; }
 aside { width: 340px; overflow-y: auto; border-left: 1px solid var(--line); background: var(--panel);

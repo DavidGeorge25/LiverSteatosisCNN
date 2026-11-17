@@ -129,7 +129,14 @@ def build_package(round_name: str, root: str | Path, rounds_dir: str | Path = RO
                   pair_first: str = "teacher", pair_second: str = "ensemble",
                   web: bool = False, inline_bundles: bool = False,
                   bundle_cache: str | Path | None = None, teacher: str | None = None,
-                  seed: int = 0, verbose: bool = True) -> Path:
+                  seed: int = 0, verbose: bool = True,
+                  practice: str | Path | None = None) -> Path:
+    """`practice`: a JSON list of guided practice fields, each
+    `{"tile_id": ..., "steps": [...]}` (step shapes in app.js, `stepDone`).
+    They are packaged like round tiles under keys p0001.., shown by the app
+    before the real round, and never saved: the server rejects records for
+    tiles outside the round, and the app never sends them. A practice tile
+    must not be in the round."""
     from .candidates import write_bundle
     from .select import teacher_of
 
@@ -173,6 +180,27 @@ def build_package(round_name: str, root: str | Path, rounds_dir: str | Path = RO
     order = {str(int(s)): [key_of[t] for t in g.sort_values("order")["tile_id"]]
              for s, g in man.groupby("slot")}
 
+    practice_list = []
+    if practice:
+        for j, p in enumerate(json.loads(Path(practice).read_text())):
+            tid = p["tile_id"]
+            if tid in key_of:
+                raise ValueError(f"practice tile {tid} is also in the round")
+            key = f"p{j + 1:04d}"
+            shutil.copy2(root / "images" / f"{tid}.png", out / "tiles" / f"{key}.png")
+            b = json.loads(Path(write_bundle(tid, cache, root, teacher=teacher)).read_text())
+            b.pop("slide", None); b.pop("batch", None)
+            if inline_bundles:
+                bundles[key] = b
+            else:
+                (out / "bundles" / f"{key}.js").write_text(
+                    f"HITL_BUNDLE({json.dumps(key)},{json.dumps(b, separators=(',', ':'))});\n")
+            h, w = b.get("shape", [512, 512])
+            practice_list.append({"key": key, "tile_id": tid, "image": f"tiles/{key}.png",
+                                  "bundle": f"bundles/{key}.js", "w": w, "h": h,
+                                  "mpp": b.get("mpp"), "n_cand": len(b.get("candidates", [])),
+                                  "steps": p["steps"]})
+
     pair_list = []
     if pairs:
         rng = np.random.default_rng(seed)
@@ -206,7 +234,7 @@ def build_package(round_name: str, root: str | Path, rounds_dir: str | Path = RO
             "slots": sorted(int(s) for s in order),
             "object_classes": list(schema.OBJECT_CLASSES),
             "tile_calls": {k: list(v) for k, v in schema.TILE_CALLS.items()},
-            "tiles": tiles, "order": order, "pairs": pair_list}
+            "tiles": tiles, "order": order, "pairs": pair_list, "practice": practice_list}
     blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     js = f"window.HITL = {blob};\n"
     if inline_bundles:
@@ -229,7 +257,7 @@ def build_package(round_name: str, root: str | Path, rounds_dir: str | Path = RO
         shutil.copy2(qs, out / "QUICKSTART.md")
     (out / "package.json").write_text(json.dumps({
         "round": round_name, "dataset": str(root), "teacher": teacher,
-        "tiles": len(tiles), "pairs": len(pair_list),
+        "tiles": len(tiles), "pairs": len(pair_list), "practice": len(practice_list),
         "pair_first": pair_first, "pair_second": pair_second,
         "slots": data["slots"], "web": web, "inline_bundles": inline_bundles,
         "created": data["created"]}, indent=2))
@@ -391,6 +419,9 @@ def main(argv: list[str] | None = None) -> int:
                    help="fold every bundle into data.js (fewer files to host)")
     b.add_argument("--teacher", default=None)
     b.add_argument("--seed", type=int, default=0)
+    b.add_argument("--practice", default=None,
+                   help="JSON list of guided practice fields shown before the round "
+                        "(see build_package); never saved")
 
     s = sub.add_parser("serve", help="serve a package and collect corrections")
     s.add_argument("--round", required=True)
@@ -405,7 +436,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "build":
         build_package(a.round, a.root, a.rounds_dir, a.out, a.pairs, a.pair_first,
                       a.pair_second, a.web, a.inline_bundles, teacher=a.teacher,
-                      seed=a.seed)
+                      seed=a.seed, practice=a.practice)
         return 0
     srv = make_server(a.round, a.rounds_dir, a.prefs_dir, a.package, a.host, a.port)
     url = f"http://{'localhost' if a.host in ('127.0.0.1', '0.0.0.0') else a.host}:{a.port}/"

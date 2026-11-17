@@ -211,6 +211,59 @@ def build_reference_masks(records: list[schema.Correction], reference_ids: set[s
     return prov
 
 
+def repeat_consistency(latest: list[schema.Correction], rounds_dir: Path, round_name: str,
+                       manifest: pd.DataFrame | None, root: Path) -> pd.DataFrame:
+    """Intra-reviewer reliability: the same reviewer on the same tile, this
+    round against their EARLIEST read of it in an earlier round.
+
+    `select.py --reference-repeat` puts already-read reference tiles back into
+    a round under role `reference_repeat`. The app keys its records by round,
+    so the repeat is read blind, and `schema.latest`/`apply.collapse` would
+    otherwise let the new read silently replace the old one. Here the earlier
+    read is re-labelled `<reviewer>@earlier` and the pair is pushed through the
+    same agreement statistics two different reviewers get: pixel Dice between
+    the two labels, kappa on the objects either read touched.
+
+    With ONE pathologist this is the only reliability number the study has,
+    and it is the ceiling on any model-vs-expert claim: a model cannot be
+    shown to match her more closely than she matches herself.
+    """
+    from dataclasses import replace
+    if manifest is None or "role" not in manifest:
+        return pd.DataFrame()
+    rep = set(manifest.loc[manifest["role"].astype(str) == "reference_repeat", "tile_id"])
+    if not rep:
+        return pd.DataFrame()
+    first: dict[tuple[str, str], schema.Correction] = {}
+    for c in sorted(schema.read(rounds_dir), key=lambda c: c.created):
+        if c.round != round_name and c.tile_id in rep:
+            first.setdefault((c.tile_id, c.reviewer_id), c)
+    pairs: list[schema.Correction] = []
+    for c in latest:
+        e = first.get((c.tile_id, c.reviewer_id))
+        if c.tile_id in rep and e is not None:
+            pairs += [replace(e, reviewer_id=e.reviewer_id + "@earlier"), c]
+    if not pairs:
+        return pd.DataFrame()
+    res = agreement.run(pairs, root)
+    if not res.get("tiles"):
+        return pd.DataFrame()
+    px = res["pixels"]
+    ob = res["objects"]
+    rows = []
+    for rid in sorted({c.reviewer_id for c in pairs if not c.reviewer_id.endswith("@earlier")}):
+        a, b = rid + "@earlier", rid
+        p = px[((px.a == a) & (px.b == b)) | ((px.a == b) & (px.b == a))]
+        o = ob[((ob.a == a) & (ob.b == b)) | ((ob.a == b) & (ob.b == a))]
+        rows.append({"reviewer": rid, "tiles": int(len(p)),
+                     "dice_mean": float(p["dice"].mean()) if len(p) else float("nan"),
+                     "dice_min": float(p["dice"].min()) if len(p) else float("nan"),
+                     "kappa_fat_disputed": float(o["kappa_fat_disputed"].iloc[0]) if len(o) else float("nan"),
+                     "pct_agree_disputed": float(o["pct_agree_disputed"].iloc[0]) if len(o) else float("nan"),
+                     "disputed_objects": int(o["disputed"].iloc[0]) if len(o) else 0})
+    return pd.DataFrame(rows)
+
+
 def preference_summary(prefs: list[Preference]) -> dict:
     if not prefs:
         return {"n": 0}
@@ -243,7 +296,12 @@ def main(argv: list[str] | None = None) -> int:
                    help="default outputs/hitl/reference/<round>")
     p.add_argument("--reference-kinds", default="pathologist",
                    help="comma list of reviewer kinds the reference may use")
-    p.add_argument("--min-readers", type=int, default=2)
+    p.add_argument("--min-readers", type=int, default=1,
+                   help="pathologist reads a reference tile needs before its "
+                        "consensus mask is written. 1 = a single pathologist's "
+                        "correction IS the reference (the study's design with one "
+                        "reader; her repeat reads bound its reliability). Raise to "
+                        "2 when two or more pathologists read the same tiles.")
     p.add_argument("--skip-agreement", action="store_true")
     a = p.parse_args(argv)
 
@@ -313,6 +371,25 @@ def main(argv: list[str] | None = None) -> int:
                 "pixel_dice_mean": float(res["pixels"]["dice"].mean()) if len(res["pixels"]) else None,
                 "vs_consensus": res["vs_consensus"].to_dict("records")}
             L.append(f"Consensus records: {len(cons)} -> `{out / 'consensus.jsonl'}`\n")
+
+    if latest:
+        rc = repeat_consistency(latest, rounds, a.round, manifest, root)
+        if len(rc):
+            rc.to_csv(out / "repeats.csv", index=False)
+            summary["repeats"] = rc.to_dict("records")
+            L += ["## Repeat reads: same reviewer, same tile, earlier round vs this round", "",
+                  "| reviewer | tiles | mean Dice | worst tile | kappa fat (disputed) | % agree (disputed) | disputed objects |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+            for _, r in rc.iterrows():
+                L.append(f"| {r.reviewer} | {r.tiles} | {r.dice_mean:.3f} | {r.dice_min:.3f} | "
+                         f"{r.kappa_fat_disputed:.3f} | {r.pct_agree_disputed:.2f} | {r.disputed_objects} |")
+            L += ["", "Intra-reviewer reliability. With one pathologist it is the ceiling on "
+                  "any model-vs-expert Dice: a model cannot be shown closer to her than she "
+                  "is to herself. Below 0.8 Dice, re-run the calibration walk-through before "
+                  "using this round's corrections.", ""]
+        elif manifest is not None and (manifest["role"].astype(str) == "reference_repeat").any():
+            L += ["## Repeat reads", "", "This round carries repeat reference tiles but no "
+                  "earlier read by the same reviewer was found to compare with.", ""]
 
     ref = pd.DataFrame({"tile_id": read_id_list(a.reference)}) \
         if Path(a.reference).exists() else None
