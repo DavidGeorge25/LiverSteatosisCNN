@@ -26,10 +26,11 @@ that take?
   teacher's (v4) candidate outlines. She corrects object classes, paints what
   no outline covers, and makes field-level calls. The record is
   `mashpath.hitl.schema.Correction`, append-only JSONL, one file per round.
-- **Round size.** About 50 fields, about one minute each, under an hour.
-  Round 1: 20 held-back + 30 to fix. Later rounds: 5 blind repeats + up to
-  10 new held-back + the rest to fix, chosen by `select.py` with
-  `--reference-n` and `--reference-repeat`.
+- **Round size.** About 70 fields, about one minute each, roughly 70
+  minutes (she offered more than the hour first planned). Round 1: 24
+  held-back + 46 to fix. Later rounds: 5 blind repeats + up to 12 new
+  held-back + the rest to fix, chosen by `select.py` with `--reference-n`
+  and `--reference-repeat`.
 - **Held-back fields** (role `reference`). Drawn once from the frozen
   48-tile reference set (`outputs/hitl/reference_set.csv`, 6 per batch,
   stratified by teacher fat bin, one per slide, built 2026-10-22, never
@@ -86,10 +87,10 @@ secondary 1 to 3 hold.
 
 ## 4. Sample size and power
 
-With 20 held-back fields the paired tile-level SD of a Dice delta is plausibly
-0.08, giving SE ≈ 0.018: a 0.04 change is detectable, a 0.02 change is not.
-The held-back set grows by up to 10 fields a round, so by round 3 (40 fields)
-SE ≈ 0.013. Per-batch numbers (2 to 3 fields each) are descriptive only.
+With 24 held-back fields the paired tile-level SD of a Dice delta is plausibly
+0.08, giving SE ≈ 0.016: a 0.04 change is detectable, a 0.02 change is not.
+The held-back set grows by up to 12 fields a round, so by round 3 (48 fields,
+the whole frozen set) SE ≈ 0.012. Per-batch numbers (2 to 3 fields each) are descriptive only.
 Her repeat reads (5 per round) estimate reliability to about ±0.1 Dice after
 two rounds; that is enough to tell 0.7 from 0.9, which is the decision that
 matters.
