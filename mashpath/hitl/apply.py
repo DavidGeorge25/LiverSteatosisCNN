@@ -243,7 +243,9 @@ def refine(tile_id: str, corrections: list[schema.Correction],
 
     trust = float(np.mean([p["trust"] for p in per]))
     if n == 1:
-        w = np.full(t_label.shape, a.weight_single, np.float32)
+        single = (a.weight_single_pathologist if recs[0].reviewer_kind == "pathologist"
+                  else a.weight_single)
+        w = np.full(t_label.shape, single, np.float32)
     else:
         lift = np.clip(2 * agreement - 1, 0, 1)
         w = (a.weight_contested + (a.weight_agreed - a.weight_contested) * lift).astype(np.float32)

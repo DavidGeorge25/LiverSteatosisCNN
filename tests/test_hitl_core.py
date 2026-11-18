@@ -221,8 +221,14 @@ def test_unsure_keeps_the_teacher_and_lowers_the_weight():
     a = HitlConfig().apply
     full = tc.by_id()[k].mask(tc.shape)
     assert np.array_equal(mask.astype(bool), tc.label)
-    assert np.allclose(w[full], min(a.weight_single, a.weight_unsure))
-    assert np.allclose(w[~full], a.weight_single)
+    # `_rec` is a pathologist (path:AA): her single read carries the
+    # pathologist weight (1.0), not the model reviewer's 0.85.
+    single = a.weight_single_pathologist
+    assert np.allclose(w[full], min(single, a.weight_unsure))
+    assert np.allclose(w[~full], single)
+    m = _rec(who="model:x/y", objects=[(k, "unsure")], confidence=3)
+    _, wm, _ = apply.refine(tile.id, [m], DEFAULT_ROOT, tile=tile, teacher=tc)
+    assert np.allclose(wm[~full], a.weight_single), "a single model reviewer keeps the lower weight"
 
 
 def test_a_verdict_on_an_unknown_id_is_an_error():

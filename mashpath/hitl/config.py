@@ -109,6 +109,11 @@ class ApplyConfig:
     # because a single model reviewer's error rate is unknown until the
     # REFERENCE set's double reads measure it.
     weight_single: float = 0.85
+    # ...unless that one reviewer is a PATHOLOGIST. Her read is the expert
+    # label this whole loop exists to collect; weighting it below the
+    # teacher's own unanimous pixels would make the trainer trust the rules
+    # over the expert. Her confidence (1-3) still scales it.
+    weight_single_pathologist: float = 1.0
     # Pixels reviewers disagree on. Low, not zero: the majority is still the
     # best available guess, and a zero would silently drop the hardest
     # pixels -- exactly the ones the next round should look at.
