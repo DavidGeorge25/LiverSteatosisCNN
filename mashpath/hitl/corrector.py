@@ -198,6 +198,15 @@ class CorrectorConfig:
     # On the CALIBRATED probability; 0.5 is the accuracy-optimal cut for a
     # calibrated model.
     threshold: float = 0.5
+    # ---- scope ---------------------------------------------------------------
+    # Model the `micro` class too (10-40 um^2 objects the teacher never labels).
+    # Off for the model reviewers, who flipped it in under 1% of reads; on for
+    # a reader who does flip it (the first pathologist called about half of
+    # them macro fat), or every one of those verdicts is thrown away.
+    model_micro: bool = False
+
+    def modelled_classes(self) -> tuple[str, ...]:
+        return MODELLED_CLASSES + (("micro",) if self.model_micro else ())
 
     @classmethod
     def from_args(cls, sets: Sequence[str] | None) -> "CorrectorConfig":
@@ -239,7 +248,8 @@ def candidate_features(tile: Tile, tc: TileCandidates,
     h, w = tc.shape
     mpp = float(tile.mpp)
     um2 = tc.um2_per_px
-    cands = [c for c in tc.candidates if c.teacher_class in MODELLED_CLASSES]
+    modelled = cfg.modelled_classes()
+    cands = [c for c in tc.candidates if c.teacher_class in modelled]
     if not cands:
         return pd.DataFrame(columns=list(ID_COLS))
 
@@ -393,7 +403,7 @@ def candidate_features(tile: Tile, tc: TileCandidates,
             **tile_f,
         })
     df = pd.DataFrame(rows)
-    for k in MODELLED_CLASSES:
+    for k in modelled:
         df[f"tc_{k}"] = (df["teacher_class"] == k).astype(int)
     red = df["reason"].map(_reason)
     for r in REASONS + ("other",):

@@ -161,3 +161,23 @@ and the reason, and the affected numbers are labelled post hoc.
   fields were ranked on disagreement and ensemble contest only. If the
   checkpoints arrive before she starts, the round is reselected with TTA and
   this line is updated.
+- 2026-11-27 (round 1 analysis, after her reads were in). Three post hoc
+  choices, each labelled so in every table:
+  1. **Second seed.** Every arm is trained or fine-tuned under seeds 0 and 1
+     (base runs `r1_v4_legacy` / `r3s1_v4_legacy`, `r1_v5_legacy` /
+     `r3s1_v5_legacy`), following `STEATOSIS_TRAINING.md` §8d. The retrain arm
+     is `r7_path_s{0,1}` (`dataset_r7path` = `dataset_r1v4` with her 46 work
+     tiles substituted); the fine-tune arm is `ft7_path_s{0,1}`.
+  2. **The corrector arm is run in round 1**, not from round 2 as §6 planned:
+     her 46 work tiles carry 5,727 object verdicts (more than §6 assumed 100
+     tiles would). It is fitted on her work tiles only, never on the held-back
+     fields, with a new switch `model_micro=true`: she called about half of the
+     10–40 µm² `micro` candidates macro fat, a class the corrector skipped
+     because the model reviewers almost never flipped it. Out of fold
+     (slide-grouped): accuracy 0.691 against the teacher's 0.546. Dataset
+     `dataset_r7corr`, run `r7_corr_s{0,1}`. Exploratory.
+  3. **Its held-back score was looked at before the arm was launched**
+     (labels only, no model trained): Dice to her 0.435 vs the teacher's
+     0.398, fat 5.25% vs her 5.50% (teacher 4.11%), but 0.554 vs 0.629 on her
+     12 fat-bearing fields. The arm runs regardless of that look; it is
+     reported as exploratory and cannot meet the ship gate in this round.
