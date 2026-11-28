@@ -181,3 +181,10 @@ and the reason, and the affected numbers are labelled post hoc.
      0.398, fat 5.25% vs her 5.50% (teacher 4.11%), but 0.554 vs 0.629 on her
      12 fat-bearing fields. The arm runs regardless of that look; it is
      reported as exploratory and cannot meet the ship gate in this round.
+  4. **Corrector operating point set on the negative control.** At the
+     default 0.5 the relabel tripled the CCl₄ label floor (0.16% → 0.58%;
+     MASH batches +10–45%). The cut-off is the lowest in 0.05 steps at which
+     the estimated CCl₄ label fat stays at or under the teacher's 0.16%:
+     **0.80** for flip-ins (estimate 0.11%); flip-outs keep the calibrated 0.5
+     (a symmetric 0.80 also removed half of one batch's fat). Chosen on CCl₄
+     labels only, never on her held-back fields. Dataset `dataset_r7corr80`.

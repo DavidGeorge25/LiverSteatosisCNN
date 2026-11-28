@@ -702,7 +702,8 @@ def importance(cor: Corrector, rows: pd.DataFrame, n_repeats: int = 1,
 # applying it
 # ---------------------------------------------------------------------------
 
-def compose(tc: TileCandidates, p_by_id: dict[int, float], threshold: float
+def compose(tc: TileCandidates, p_by_id: dict[int, float], threshold: float,
+            threshold_out: float | None = None
             ) -> tuple[np.ndarray, np.ndarray, list[tuple[int, str, float]]]:
     """(label bool, confidence uint8, flips) for one tile under the corrector.
 
@@ -711,13 +712,14 @@ def compose(tc: TileCandidates, p_by_id: dict[int, float], threshold: float
     are rewritten, to round(255 p). Flip-outs are applied before flip-ins;
     candidates' full regions are disjoint, so the order cannot matter for
     the label, only for readability."""
+    t_out = threshold if threshold_out is None else threshold_out
     label = tc.label.copy()
     conf = (tc.confidence * 255).astype(np.uint8)
     ids = tc.by_id()
     flips = []
     for oid, p in sorted(p_by_id.items()):
         c = ids[oid]
-        if c.in_label and p < threshold:
+        if c.in_label and p < t_out:
             x0, y0, x1, y1 = c.bbox
             label[y0:y1, x0:x1] &= ~c.full_crop
             conf[y0:y1, x0:x1][c.full_crop] = np.uint8(round(255 * p))
@@ -770,10 +772,11 @@ def _link_or_write(path: Path, target: Path | None, arr: np.ndarray | None) -> N
 
 def _relabel_one(tid: str) -> dict:
     src, out, cor, thr = _W["src"], _W["out"], _W["cor"], _W["thr"]
+    thr, thr_out = thr if isinstance(thr, tuple) else (thr, None)
     tile, tc = tile_candidates(tid, src)
     lab_p, conf_p = out / "labels" / f"{tid}.png", out / "confidence" / f"{tid}.png"
     p = predict_tile(cor, tile, tc)
-    label, conf, flips = compose(tc, p, thr)
+    label, conf, flips = compose(tc, p, thr, thr_out)
     row = {"id": tid, "fat_fraction_v4": tc.fat_fraction(),
            "n_flipped_in": sum(f[1] == "in" for f in flips),
            "n_flipped_out": sum(f[1] == "out" for f in flips),
@@ -820,7 +823,8 @@ def relabel_dataset(model_path: str | Path, out_dir: str | Path,
                     workers: int = 4, threshold: float | None = None,
                     limit: int | None = None, force: bool = False,
                     resume: bool = False,
-                    reserved: bool = False, verbose: bool = True) -> dict:
+                    reserved: bool = False, verbose: bool = True,
+                    threshold_out: float | None = None) -> dict:
     """Write the corrected dataset. See the module docstring for the contract.
 
     `exclude`: id lists never to put in the manifest (REFERENCE by default).
@@ -831,6 +835,10 @@ def relabel_dataset(model_path: str | Path, out_dir: str | Path,
     src, out = Path(src), Path(out_dir)
     cor = Corrector.load(model_path)
     thr = cor.cfg.threshold if threshold is None else float(threshold)
+    # A separate flip-out cut-off: adding fat can be made stricter than
+    # removing it (a flip-in operating point set on the negative control).
+    if threshold_out is not None and float(threshold_out) != thr:
+        thr = (thr, float(threshold_out))
     man = pd.read_csv(src / "manifest.csv")
     has_reserved = bool(man["batch"].isin(RESERVED_BATCHES).any())
     if has_reserved and not reserved:
@@ -1039,6 +1047,8 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--reserved", action="store_true",
                    help="relabel R22-354 (outputs/dataset_v4_local_reserved) instead")
     q.add_argument("--threshold", type=float, default=None)
+    q.add_argument("--threshold-out", type=float, default=None,
+                   help="flip-out cut-off, if different from --threshold (flip-in)")
     q.add_argument("--limit", type=int, default=None)
     q.add_argument("--force", action="store_true")
     q.add_argument("--resume", action="store_true",
@@ -1113,7 +1123,8 @@ def main(argv: list[str] | None = None) -> int:
             dest = a.dest or str(V5_ROOT)
             excl = a.exclude if a.exclude is not None else [str(SETS / "reference.txt")]
             prov = relabel_dataset(model, dest, src, a.corrections, excl, a.workers,
-                                   a.threshold, a.limit, a.force, a.resume)
+                                   a.threshold, a.limit, a.force, a.resume,
+                                   threshold_out=a.threshold_out)
         print(json.dumps({k: v for k, v in prov.items() if k not in ("model_meta", "teacher_relabel")},
                          indent=2, default=str))
         return 0

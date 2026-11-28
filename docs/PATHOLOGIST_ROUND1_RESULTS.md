@@ -1,0 +1,88 @@
+# Pathologist round 1 (r1_path): results
+
+Analysis of the first expert round, run under `PATHOLOGIST_LOOP_PROTOCOL.md`.
+Post hoc choices are listed in that document's §10 and labelled here.
+
+## What she did
+
+One pathologist (`path:EA`), 70 fields: 24 held back as the answer key, 46 to
+correct. 3.2 h of active time (median 151 s a field, about 2.5× the planned
+pace), 6,309 object verdicts, about 90 a field. No painted regions; confidence
+left at the default 2 on every field, so it carries no information. Records:
+`outputs/hitl/rounds/r1_path/path_EA.jsonl`; ingest report
+`outputs/hitl/ingested/r1_path/report.md`.
+
+## How she differs from the rule-based teacher
+
+On her 46 work fields (`mashpath.hitl.candidates` joined to her verdicts):
+
+- **Total fat agrees on ordinary fields, objects do not.** Her fat area over
+  the teacher's: 1.02 on the 7 random fields, 1.53 on the 32 active ones
+  (chosen for disagreement), 0.90 on the 7 negative ones.
+- **54% of her fat area is objects the teacher rejected**: low-circularity
+  droplets 25% (contested 12.6%, rejected 11.9%), 10–40 µm² `micro` objects
+  9.9%, split-vote 4.3%, elongated 5.7%.
+- **She removed 35% of the teacher's fat area**: vessels and sinusoids (17%
+  of teacher fat), objects she called microvesicular (13%), clearing (4%).
+- **No size floor in her calls.** The fraction of objects she called macro fat
+  is 0.43–0.58 in every area bin from 10 to 150 µm², where the teacher's is 0
+  below 40 µm². So a size tweak to the teacher would not close the gap.
+
+## The models against her, before any of her corrections
+
+Dice to her 24 held-back fields, each field scored by the fold that held its
+batch out, predicted components under 150 px dropped (§8g convention):
+
+| model | Dice | fat-bearing | fat bias (pp) |
+| --- | ---: | ---: | ---: |
+| teacher | 0.398 | 0.534 | −1.40 |
+| v4 student, seeds 0 / 1 | 0.443 / 0.437 | 0.478 / 0.468 | −1.37 / −1.42 |
+| v5 student, seeds 0 / 1 | 0.446 / 0.447 | 0.481 / 0.482 | −0.99 / −1.04 |
+
+Against the model-reviewed consensus the same v5 student scored 0.72: the
+stand-in reviewers were far closer to the teacher than she is.
+
+## Primary endpoint (paired, same folds and seeds, 95% slide bootstrap)
+
+| arm | seed 0 | seed 1 | pooled | fields better / worse |
+| --- | --- | --- | --- | --- |
+| retrain, her 46 fields substituted (`r7_path`) vs v4 | +0.001 | +0.010 | +0.006 [−0.001, +0.016] | 7 / 5 |
+| fine-tune on her fields with replay (`ft7_path`) vs v5 | +0.051 | +0.018 | **+0.035 [+0.006, +0.080]** | 11 / 3 |
+
+Substituting 46 corrected tiles into 37,166 teacher-labelled ones does not
+move a retrained student. Fine-tuning does, and the pooled interval excludes 0.
+
+## Secondary endpoints for the fine-tune arm (the ship gate)
+
+| check | criterion | result |
+| --- | --- | --- |
+| chow vs NASH, R22-354 | AUC must not fall | AUC 1.000 in all 16 folds; Cohen's d rises in 14 of 16 folds (range 10.2–15.7 → 13.4–21.5) |
+| CCl₄ worst slide | ≤ 0.35% | **fails**: seed 0 0.371%, seed 1 1.242% (bases 0.258%, 0.373%) |
+| chow false fat (max mouse) | — | rises in 13 of 16 folds, to 2.8% on the 2025-11-14 fold |
+| forgetting (Dice vs teacher, replay tiles) | drop ≤ 0.05 | **fails** in 13 of 16 folds (up to −0.27) |
+
+**Not shipped.** The fine-tuned students move toward her reads on unseen
+batches but start calling fat on fat-free tissue. That is the direction her
+reads pull: she calls small and irregular white objects fat, and on fat-free
+liver the same objects are not. The forgetting criterion partly measures the
+intended change (she disagrees with the teacher on 45% of disputed objects),
+so it is a poor gate once the reader is an expert; the CCl₄ and chow checks
+are the ones that matter.
+
+## Exploratory arm: the corrector fitted on her verdicts
+
+`corrector fit --set model_micro=true` on her 46 work fields (5,727 object
+verdicts, slide-grouped CV): accuracy 0.691 against the teacher's 0.546. At
+its default cut-off the relabel tripled the CCl₄ label floor, so flip-ins use
+0.80 and flip-outs 0.50, set on CCl₄ alone (`dataset_r7corr80`: CCl₄ 0.10% vs
+teacher 0.16%; MASH batches +5 to +21%; the lung batch 1.58% → 0.09%).
+Students `r7_corr_s{0,1}`: pending.
+
+## What round 2 should change
+
+1. Send more fat-free fields (CCl₄, chow) so her "not fat" calls on empty
+   tissue reach the training set; the negative quota was 7 of 46.
+2. Ask her, in the brief, where she draws macro vs microvesicular for
+   isolated 10–40 µm² objects: she split them about evenly between the two.
+3. Keep fine-tuning, but with the CCl₄ floor as an early-stopping check.
+4. Repeat fields (5) give her repeat-read Dice: the ceiling these numbers lack.
