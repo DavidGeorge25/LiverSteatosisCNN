@@ -1,0 +1,13 @@
+**Supplementary Figure S1. A tile-level non-liver filter finds lung on every slide of one staining batch and changes no other batch.**
+
+**(A)** Macrovesicular fat fraction of every slide (259 slides, 9 staining batches; one truncated CCl₄ file unreadable) measured over all tissue tiles (blue) and over the tiles the filter keeps (orange); lines join the two values for a slide, bars are batch means. Above each batch: share of tiles flagged and the batch mean before → after. In the 2025-07-09 batch (R25-223, n = 23) the filter flags 26.1% of tiles and every slide's fat falls, batch mean 1.16% → 0.20%. Across the other eight batches 0.58% of tiles are flagged (scanner background, blood, duct epithelium, lymphoid tissue) and no slide changes by more than 0.23 percentage points. Fat by the rule-based detector (`configs/tuned.yaml`) on every tissue tile. Square-root scale.
+
+**(B)** One 2025-07-09 slide (R25-223-9) tile by tile (512 px tiles, 254 µm). Left, detector macro fat per tile; right, tiles flagged as non-liver (380 of 2,331). The two separate lobes carrying most of the slide's apparent fat are lung, sectioned on the same glass as the liver. Removing the flagged tiles takes the slide from 0.61% to 0.10% fat. Scale bar, 2 mm.
+
+**(C)** Tiles from the same slide: three flagged as lung (orange frame; alveolar spaces with thin septa, which a white-space detector reads as droplets) and one kept as liver. p, the filter's probability of non-liver. Scale bar, 50 µm.
+
+The filter is a logistic regression on 60 image-only tile features (white-space morphology, thickness of tissue strands, nuclear density and size, LBP and GLCM texture; no stain, batch or slide identity), trained on the model reviewers' tile calls from 1,593 reviewed tiles and applied at a fixed threshold (p ≥ 0.658). Its labels are **model-reviewed, not pathologist calls**; a flagged tile outside the 2025-07-09 batch is a candidate for review, not a diagnosis. The filter is used for measurement only: removing flagged tiles from training lowered student agreement with the reviewers (`docs/STEATOSIS_TRAINING.md` §8d), because the lung tiles had served as hard negatives.
+
+*Short version:* A non-liver filter finds lung beside the liver on the 2025-07-09 slides (A, B, C); that batch's fat falls from 1.16% to 0.20%, and no other batch moves by more than 0.23 points.
+
+Sources: `outputs/hitl/nonliver/cohort_corrected.csv`; `outputs/hitl/nonliver/wholeslide/R25-223-9_HE/` (`nonliver_tiles.csv`, `nonliver_summary.json`); tile images from `outputs/dataset_v5_corrected/images`; `docs/STEATOSIS_CORRECTOR.md` §10, `docs/STEATOSIS_NONLIVER_SLIDES.md`. Script: `figures/paper/make_figS1_nonliver.py`.

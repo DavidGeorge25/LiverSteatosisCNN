@@ -1,0 +1,17 @@
+**Figure 8. Large-droplet and small-droplet macrosteatosis are both panlobular in these mice, and about three quarters of macro fat area is large-droplet.**
+
+Each macrovesicular droplet the rule-based detector accepts is assigned a subtype by its equivalent diameter. Large-droplet (Ld-MaS) means ≥ 12 µm across, half of a 23.5 µm mouse hepatocyte. This cut agrees with the onset of nuclear displacement measured on this cohort, 11.8 µm (95% CI 8.8–13.5). Small-droplet (Sd-MaS) means 7.1–12 µm. Droplets under 7 µm (40 µm²) are not counted, and microvesicular steatosis is not measured. Survey: 150 seeded tissue tiles per slide, detector `tuned + vessel + zonation`. Analysis set: slides with ≥ 1% macro fat and a zone map, excluding the 2025-07-09 run (lung tissue beside the liver). That leaves 151 slides in 7 staining runs.
+
+**(A)** Native-resolution fields (128 µm across; scale bar 20 µm), H&E above and detected macro droplets below (blue Ld-MaS, orange Sd-MaS). Left: Ld-dominant MASH liver (R25-264-14). Centre: an Sd-rich field (R26-041-22), with many discrete vacuoles under half a cell and nuclei in place. Right: fat-free CCl₄ liver with glycogen-type perinuclear clearing, where the detector finds nothing.
+
+**(B)** Fat density in ten bins along the porto-central axis (0 = portal vessel wall, 9 = central vein wall), relative to each slide's own mean. Lines show the median over 151 slides; bands show the interquartile range. Top: the real zone map. Bottom: the same map rotated 180° against the tissue, a null that keeps the tissue and the fat but breaks their relation to the vessels. Across the lobule core (bins 2–7) both subtypes are flat to within about ±10% and lie close to the null. The drop in the wall bins (0, 1, 8, 9) is expected from droplet geometry and from the detector's lumen rules, so it is not interpreted.
+
+**(C)** Ld-MaS share of macro fat area per slide, by staining run (bar, run median; grey line, median over all 151 slides, 77%; 10th–90th percentile 63–86%). Run medians lie between 74% and 84%.
+
+**(D)** Core ratio per slide (mean density in central-core bins 5–7 over portal-core bins 2–4; log scale; bars, run medians). Cohort medians: Ld 0.97 (IQR 0.86–1.06; Wilcoxon p = 0.002 vs 1) and Sd 1.02 (0.95–1.09; p = 0.10); on the rotated null map 1.00 and 1.02. Ld sits about 7% lower than Sd in the central core relative to the portal core (median log ratio −0.07, p = 7 × 10⁻⁵; null +0.01, p = 0.58). This tilt is opposite to the classic "Ld pericentral, Sd periportal" pattern. It is not readable on a single slide: split halves of each slide's tiles agree at r = 0.03. The 2025-03-28 run contributes only its four NASH-diet slides, because chow slides fall below the 1% inclusion threshold.
+
+The conclusions are unchanged at every Ld/Sd cut from 8 to 20 µm. The Ld share itself depends on the cut (96% at 8 µm, 38% at 20 µm), so it is a descriptive number tied to the 12 µm definition. Measurements are from the rule-based detector, not from pathologist-labelled droplets.
+
+*Sources: `outputs/subtypes/subtype_9batches_base.{csv,npz}`, `per_slide_base.csv`, `tables_base.json` (from `outputs/subtypes/analyze.py`); example tiles `outputs/dataset_v4_local/images`, re-detected. Details: `docs/STEATOSIS_SUBTYPES.md` §3–4. Script: `figures/paper/make_fig8_subtypes_zonation.py`.*
+
+**Deck caption:** Large and small fat droplets are spread evenly across the liver lobule. About three quarters of fat is large-droplet.

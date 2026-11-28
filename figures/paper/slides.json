@@ -1,0 +1,91 @@
+{
+ "title": "Automated fat measurement in mouse liver H&E: figures so far",
+ "subtitle": "Draft figures for the paper, updated 28 November 2026, with the first pathologist round.",
+ "slides": [
+  {
+   "label": "Fig. 1",
+   "image": "fig1_overview",
+   "caption": "The pipeline: image-analysis rules label fat with no hand annotation, a U-Net learns from those labels, and a pathologist corrects them in a loop."
+  },
+  {
+   "label": "Fig. 2",
+   "image": "fig2_pseudolabels",
+   "caption": "The rule-based teacher outlines fat droplets with no hand labels and ignores vessels and pale cytoplasm."
+  },
+  {
+   "label": "Fig. 3",
+   "image": "fig3_validation",
+   "caption": "With no hand labels, fatty and fat-free liver separate on all 259 slides from nine staining runs, and chow vs NASH diet separate completely."
+  },
+  {
+   "label": "Fig. 4",
+   "image": "fig4_students",
+   "caption": "The trained U-Net works on staining runs it never saw: it invents no fat, and chow vs NASH still separate perfectly in all 8 folds."
+  },
+  {
+   "label": "Fig. 5",
+   "image": "fig5_wholeslide",
+   "caption": "The model measures every tissue tile, so each slide gets a full census rather than a sample: chow reads near zero, NASH and MASH read high."
+  },
+  {
+   "label": "Fig. 6",
+   "image": "fig6_review_loop",
+   "caption": "Reviewers fix the outlines in a browser app; a corrector model then applies their decisions to every tile no one reviewed."
+  },
+  {
+   "label": "Fig. 7",
+   "image": "fig7_rehearsal",
+   "caption": "Rehearsal with AI stand-in reviewers: the labels improved a lot, retrained models barely moved, and a simple speck filter helped most."
+  },
+  {
+   "label": "Fig. 8",
+   "image": "fig8_subtypes_zonation",
+   "caption": "Large and small fat droplets are spread evenly across the liver lobule; about three quarters of fat area is large-droplet."
+  },
+  {
+   "label": "Fig. 9",
+   "image": "fig9_liverquant",
+   "caption": "A published detector from another group (Liver-Quant) agrees with ours on fatty liver but reads vessels as fat."
+  },
+  {
+   "label": "Fig. 10",
+   "image": "fig10_pathologist",
+   "caption": "Elham disagrees with the rules object by object. Learning from her corrections moves the AI toward her while keeping fat-free tissue clean."
+  },
+  {
+   "label": "Fig. S1",
+   "image": "figS1_nonliver",
+   "caption": "A non-liver filter found lung on the 2025-07-09 slides; that run's fat drops from 1.16% to 0.20%, and no other run changes."
+  },
+  {
+   "label": "Fig. S2",
+   "image": "figS2_teacher_versions",
+   "caption": "Each improvement to the labelling rules carried through to the trained models; splitting touching droplets helped most."
+  },
+  {
+   "label": "Fig. S3",
+   "image": "figS3_student_errors",
+   "caption": "The model's remaining mistakes are vessels, specks and lung read as fat, not missed droplets."
+  },
+  {
+   "label": "Planned",
+   "caption": "Round 2 with Elham: 70 fields, twice as much fat-free tissue, and 5 blind repeats to measure her own consistency."
+  },
+  {
+   "label": "Planned",
+   "caption": "Confirm the corrector approach on round 2's new answer-key fields; ship it only if it holds the fat-free safety check again."
+  },
+  {
+   "label": "Planned",
+   "caption": "Settle one definition of macro fat (her calls vs the 40 µm² size floor) and re-run every figure under it."
+  },
+  {
+   "label": "Planned",
+   "caption": "Train one final model on all batches and measure every tissue tile of all 259 slides with it."
+  },
+  {
+   "label": "Planned",
+   "caption": "Widen the Liver-Quant comparison beyond 3 + 3 slides."
+  }
+ ]
+}
