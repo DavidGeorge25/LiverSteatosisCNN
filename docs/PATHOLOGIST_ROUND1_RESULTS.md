@@ -111,3 +111,28 @@ cut-off or minimum area), the same way the teacher was tuned.
    isolated 10–40 µm² objects: she split them about evenly between the two.
 3. Keep fine-tuning, but with the CCl₄ floor as an early-stopping check.
 4. Repeat fields (5) give her repeat-read Dice: the ceiling these numbers lack.
+
+## Every arm under one measurement rule (2026-11-28)
+
+The fold summaries written on Fir measure the CCl₄ and chow checks on raw
+output; the primary endpoint drops predicted components under 150 px (§8g).
+`mashpath.hitl.floorcal` re-measured all ten runs under the primary
+endpoint's rule (`outputs/hitl/floorcal_fir/report_all.json`):
+
+| arm | seed | Dice to her | worst CCl₄ (gate 0.35%) | highest chow | lowest NASH |
+| --- | --- | ---: | ---: | ---: | ---: |
+| v4 students | 0 / 1 | 0.443 / 0.437 | 0.25 / 0.24 | 0.14 / 0.18 | 9.7 / 9.8 |
+| v5 students | 0 / 1 | 0.446 / 0.447 | 0.21 / 0.32 | 0.16 / 0.25 | 11.0 / 8.8 |
+| retrain | 0 / 1 | 0.445 / 0.447 | 0.23 / 0.21 | 0.14 / 0.16 | 9.7 / 9.8 |
+| fine-tune | 0 / 1 | 0.497 / 0.465 | 0.26 / **0.70** | 1.18 / 0.70 | 10.1 / 11.4 |
+| **corrector** | 0 / 1 | **0.481 / 0.459** | **0.31 / 0.30** | 0.39 / 0.48 | 11.4 / 11.8 |
+
+AUC 1.000 for chow vs NASH in every fold of every run.
+
+**The corrector arm meets the primary endpoint in each seed and the CCl₄ gate
+in both seeds under the same rule.** It fails the forgetting criterion as
+written (Dice to the teacher falls, by design: its labels are no longer the
+teacher's), which was set for the fine-tune route. It is exploratory (fitted
+in round 1, cut-off set after a look at CCl₄), so the protocol's answer is
+to confirm it in round 2, not to ship it from round 1. The chow maximum
+rising from ~0.15% to ~0.45% is the cost to watch.

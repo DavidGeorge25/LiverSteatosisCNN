@@ -188,3 +188,8 @@ and the reason, and the affected numbers are labelled post hoc.
      **0.80** for flip-ins (estimate 0.11%); flip-outs keep the calibrated 0.5
      (a symmetric 0.80 also removed half of one batch's fat). Chosen on CCl₄
      labels only, never on her held-back fields. Dataset `dataset_r7corr80`.
+  5. **Specificity measured under the primary endpoint's rule.** The CCl₄ and
+     chow checks were re-measured for every arm with predicted components
+     under 150 px dropped (`mashpath.hitl.floorcal`), the rule §3 fixes for
+     the primary endpoint; the Fir fold summaries had measured them on raw
+     output. Both are reported (`PATHOLOGIST_ROUND1_RESULTS.md`).
