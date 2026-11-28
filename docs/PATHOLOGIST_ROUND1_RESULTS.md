@@ -76,7 +76,32 @@ verdicts, slide-grouped CV): accuracy 0.691 against the teacher's 0.546. At
 its default cut-off the relabel tripled the CCl₄ label floor, so flip-ins use
 0.80 and flip-outs 0.50, set on CCl₄ alone (`dataset_r7corr80`: CCl₄ 0.10% vs
 teacher 0.16%; MASH batches +5 to +21%; the lung batch 1.58% → 0.09%).
-Students `r7_corr_s{0,1}`: pending.
+Students `r7_corr_s{0,1}` (same recipe as the v4 students, 8 folds × 2 seeds):
+
+| comparison | Dice change [95% CI] | fields better / worse |
+| --- | --- | --- |
+| seed 0 vs v4 seed 0 | +0.038 [+0.014, +0.066] | 10 / 2 |
+| seed 1 vs v4 seed 1 | +0.022 [+0.006, +0.042] | 10 / 2 |
+| **pooled vs v4** | **+0.030 [+0.012, +0.052]** | 10 / 2 |
+| pooled vs v5 (the shipped student) | +0.024 [+0.009, +0.042] | 10 / 2 |
+
+Dice to her 0.481 / 0.459 (v4 0.443 / 0.437); fat bias −0.54 / −0.73 pp
+against −1.37 / −1.42 for v4, so half the under-call is gone. The only arm
+whose gain clears zero in each seed separately.
+
+| check | v4 students | corrector students |
+| --- | --- | --- |
+| chow vs NASH AUC, every fold | 1.000 | 1.000 |
+| NASH lowest mouse | 9.8–10.0% | 12.1–12.6% |
+| chow highest mouse, across folds | 0.09–0.20% | 0.42–0.97% |
+| CCl₄ mean / worst slide | 0.12–0.14% / 0.28–0.29% | 0.14–0.16% / **0.48–0.51%** |
+
+The CCl₄ mean barely moves but the worst slide exceeds the 0.35% gate, and
+chow mice read 0.4–1.0% instead of 0.1–0.2%. Exploratory and over the floor,
+so not shipped; but it is the arm to carry into round 2. Its remaining false
+fat is a student-level problem the label floor did not predict (labels 0.10%
+on CCl₄), which points at a student-level fix chosen on CCl₄ alone (an output
+cut-off or minimum area), the same way the teacher was tuned.
 
 ## What round 2 should change
 
