@@ -32,8 +32,8 @@ import cv2
 import numpy as np
 import pandas as pd
 
-T_GRID = (0.5, 0.6, 0.7, 0.8, 0.9)
-A_GRID = (150, 300, 600, 1000)
+T_GRID = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
+A_GRID = (0, 50, 100, 150, 300, 600, 1000)
 CCL4 = "2026-04-20_CCl4_HE"
 SRC = Path("outputs/dataset_v4_local")
 RESERVED = Path("outputs/dataset_v4_local_reserved")

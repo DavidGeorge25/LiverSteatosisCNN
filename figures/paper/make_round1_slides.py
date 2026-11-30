@@ -57,11 +57,11 @@ def grade(x):
     return np.digitize(x, [5, 33, 66])
 g4, gc = t[t.model == "v4"], t[t.model == "path_corr"]
 labels = ["Diet called right\n(8 mice, never trained on)", "Fat-free control\nread as fat-free (37)",
-          "Steatosis grade\nmatches her (24 fields)", "Field has fat > 2%\nmatches her (24 fields)"]
-vals = [100, 100, 100 * (grade(gc.pred) == grade(gc.her)).mean(), 100 * ((gc.pred > 2) == (gc.her > 2)).mean()]
-fig, ax = plt.subplots(figsize=(W, H))
+          "Steatosis grade\nmatches her (24 fields)"]
+vals = [100, 100, 100 * (grade(gc.pred) == grade(gc.her)).mean()]
+fig, ax = plt.subplots(figsize=(W, H * 0.8))
 y = np.arange(len(labels))[::-1]
-ax.barh(y, vals, color=[BLUE, BLUE, ORANGE, ORANGE], height=0.6)
+ax.barh(y, vals, color=[BLUE, BLUE, ORANGE], height=0.6)
 for yi, v in zip(y, vals):
     ax.text(v - 2, yi, f"{v:.0f}%", ha="right", va="center", color="white", fontsize=18, fontweight="bold")
 ax.set_yticks(y); ax.set_yticklabels(labels)
@@ -115,8 +115,7 @@ for ax, (title, (b, a), fmt) in zip(axes, items):
 save(fig, "4_before_after")
 
 # ---------- 5. safety ----------
-arms = [("before her input", ["v4", "v4_s1"], GREY), ("fine-tune", ["ft", "ft_s1"], BLUE),
-        ("corrector", ["corr", "corr_s1"], ORANGE)]
+arms = [("before her input", ["v4", "v4_s1"], GREY), ("after", ["corr", "corr_s1"], ORANGE)]
 fig, ax = plt.subplots(figsize=(W, H * 0.85))
 ya = np.arange(len(arms))[::-1]
 for yi, (lab, runs, c) in zip(ya, arms):
@@ -130,3 +129,29 @@ ax.set_ylim(-0.6, len(arms) - 0.3)
 ax.spines["left"].set_visible(False); ax.tick_params(axis="y", length=0)
 ax.grid(axis="x", lw=0.5, color="#e6e5e1")
 save(fig, "5_safety")
+
+# ---------- 6. steatosis grade, her vs the AI ----------
+gb = [5, 33, 66]
+names = ["0\n<5%", "1\n5–33%", "2\n33–66%", "3\n>66%"]
+cm = pd.crosstab(pd.Categorical(np.digitize(gc.her, gb), categories=range(4)),
+                 pd.Categorical(np.digitize(gc.pred, gb), categories=range(4)), dropna=False).to_numpy()
+fig, ax = plt.subplots(figsize=(W * 0.62, H))
+for i in range(4):
+    for j in range(4):
+        n = cm[i, j]
+        face = ORANGE if (i == j and n) else ("#f3d9cf" if n else "#f4f4f2")
+        if i == j and not n:
+            face = "#ebebe8"
+        ax.add_patch(plt.Rectangle((j, 3 - i), 0.96, 0.96, color=face, lw=0))
+        ax.text(j + 0.48, 3 - i + 0.48, str(n) if n else "–", ha="center", va="center",
+                fontsize=26 if n else 18, color="white" if (i == j and n) else (INK if n else "#b5b5b0"),
+                fontweight="bold" if n else "normal")
+ax.set_xlim(0, 4); ax.set_ylim(0, 4); ax.set_aspect("equal")
+ax.set_xticks(np.arange(4) + 0.48); ax.set_xticklabels(names)
+ax.set_yticks(np.arange(4) + 0.48); ax.set_yticklabels(names[::-1])
+ax.set_xlabel("AI's grade"); ax.set_ylabel("pathologist's grade")
+ax.xaxis.set_label_position("top"); ax.xaxis.tick_top()
+for s in ax.spines.values():
+    s.set_visible(False)
+ax.tick_params(length=0)
+save(fig, "6_grades")
