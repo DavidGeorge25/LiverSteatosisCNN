@@ -188,3 +188,33 @@ sensitivity analysis masks her micro objects as don't-care. (2) Micro becomes
 its own field-level output (none / focal / diffuse) and region area, trained
 from regions she paints as microvesicular (the app supports it) or from the
 field call alone, not from droplet outlines.
+
+## All 36 held-back fields (2026-12-09)
+
+Graded on Fir (`outputs/hitl/floorcal_fir3/report_all.json`) against her
+36-field answer key (`reference/r2_path`: her 24 round-1 fields, re-built with
+both reads where repeated, plus 12 new). Default output (≥ 0.5, 150 px):
+
+| students (seed 0 / 1) | Dice | fat error (pp) | r | grade agrees | worst CCl₄ | highest chow | lowest NASH |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| v4 (teacher labels) | 0.364 / 0.362 | 1.68 / 1.73 | 0.96 | 92% | 0.25 / 0.24 | 0.14 / 0.18 | 9.7 / 9.8 |
+| r7 corrector, round 1 | 0.400 / 0.376 | 1.17 / 1.42 | 0.98 | 94% | 0.31 / 0.30 | 0.39 / 0.48 | 11.4 / 11.8 |
+| **r8 corrector, rounds 1+2** | **0.392 / 0.388** | **1.25 / 1.40** | **0.98** | **94%** | **0.25 / 0.23** | **0.40 / 0.24** | **11.2 / 11.5** |
+
+Paired by field, two seeds pooled, slide bootstrap: r8 vs v4 **+0.027
+[+0.008, +0.050]**, 13 fields better / 4 worse; r7 vs v4 +0.025 [+0.000,
++0.051]; r8 vs r7 +0.002 [−0.009, +0.017]. AUC 1.000 for chow vs NASH in
+every fold of every run.
+
+**r8 is the candidate.** Same gain over the teacher-trained students as the
+round-1 corrector, with the CCl₄ worst slide back at the v4 level (0.25 /
+0.23%) and a lower chow maximum in seed 1. It meets the primary endpoint on
+36 fields (12 of them new since the arm was defined), the diet check and the
+CCl₄ gate. Its arm is still the exploratory one, so the confirmation is the
+12 new fields plus the 24 it was not tuned on, not a pre-registered test.
+
+**The small-component trade-off, under the gate.** With the output setting
+chosen as the most permissive one keeping the worst CCl₄ slide ≤ 0.35%, r8
+reaches Dice 0.424 / 0.436 and its fat bias falls to −0.23 / −0.33 pp, but a
+chow mouse then reads 1.27% (seed 0). The default output is the recommended
+one; the permissive setting is reported as the trade-off it is.
