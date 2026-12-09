@@ -95,28 +95,33 @@ ax.text(0.99, y[n_add] + 0.55, f"removed by her: {100 * rem.area.sum() / A_t:.0f
         ha="right", va="bottom", fontsize=6.5, color=ORANGE, transform=ax.get_yaxis_transform())
 letter(ax, "B", x=-0.42)
 
-# ---------------- C: primary endpoint ----------------
+# ---------------- C: primary endpoint, all 36 held-back fields ----------------
+# Students graded on Fir (mashpath.hitl.floorcal, outputs/hitl/floorcal_fir3):
+# output >= 0.5, predicted components under 150 px dropped, each field by the
+# fold that held its batch out.
+F3 = ROOT / "outputs/hitl/floorcal_fir3"
+def per_field(name):
+    e = pd.read_pickle(F3 / f"{name}.pkl")
+    e = e[e.set == "expert"].set_index("tile_id")
+    ss = e["fat_0.5_150"] + e.ref_px
+    return pd.DataFrame({"dice": np.where(ss == 0, 1.0, 2 * e["int_0.5_150"] / ss.where(ss > 0, 1)),
+                         "slide": e.slide}, index=e.index)
+PF = {n: per_field(n) for n in ["v4", "v4_s1", "corr", "corr_s1", "r8", "r8_s1"]}
 ax = fig.add_subplot(gs[1, 0])
-t = pd.read_csv(TILES)
-wide = t.pivot_table(index=["tile_id", "slide"], columns="model", values="dice").reset_index()
 rng = np.random.default_rng(0)
-sl = wide.slide.unique()
 def paired(a, b, n=4000):
-    dd = wide[a].mean(axis=1) - wide[b].mean(axis=1)
-    gg = pd.DataFrame({"s": wide.slide, "d": dd})
-    by = {s: gg[gg.s == s].d.to_numpy() for s in sl}
-    bs = [np.concatenate([by[s] for s in rng.choice(sl, len(sl))]).mean() for _ in range(n)]
+    dd = pd.concat([PF[x].dice for x in a], axis=1).mean(axis=1) - pd.concat([PF[x].dice for x in b], axis=1).mean(axis=1)
+    sl = PF[a[0]].slide.reindex(dd.index); S = sl.unique()
+    by = {k: dd[sl == k].to_numpy() for k in S}
+    bs = [np.concatenate([by[k] for k in rng.choice(S, len(S))]).mean() for _ in range(n)]
     lo, hi = np.percentile(bs, [2.5, 97.5])
     return dd.mean(), lo, hi
-rows = [("same student, second seed (noise)", ["v4_s1"], ["v4"], GREY, False),
-        ("retrain, her 46 fields substituted", ["path_retrain", "path_retrain_s1"], ["v4", "v4_s1"], BLUE, True),
-        ("fine-tune on her fields", ["path_ft", "path_ft_s1"], ["v5", "v5_s1"], BLUE, True),
-        ("corrector fitted on her verdicts", ["path_corr", "path_corr_s1"], ["v4", "v4_s1"], ORANGE, True)]
+rows = [("same student, second seed (noise)", ["v4_s1"], ["v4"], GREY),
+        ("corrector fitted on round 1", ["corr", "corr_s1"], ["v4", "v4_s1"], ORANGE),
+        ("corrector fitted on rounds 1 + 2", ["r8", "r8_s1"], ["v4", "v4_s1"], ORANGE)]
 yy = np.arange(len(rows))[::-1]
 txt = []
-for yi, (lab, a_, b_, c, pooled) in zip(yy, rows):
-    if not all(k in wide for k in a_ + b_):
-        continue
+for yi, (lab, a_, b_, c) in zip(yy, rows):
     m, lo, hi = paired(a_, b_)
     ax.plot([lo, hi], [yi, yi], color=c, lw=1.4, solid_capstyle="round")
     ax.plot([m], [yi], "o", color=c, ms=5, mec="white", mew=0.8)
@@ -127,24 +132,21 @@ for yi, (lab, a_, b_, c, pooled) in zip(yy, rows):
     txt.append((yi, f"{m:+.3f} [{lo:+.3f}, {hi:+.3f}]"))
 ax.axvline(0, color=INK2, lw=0.7)
 ax.set_yticks(yy); ax.set_yticklabels([r[0] for r in rows])
-ax.set_xlabel("Δ Dice to her held-back fields vs the same students without her input")
-ax.set_xlim(-0.03, 0.09)
-for yi, s in txt:
-    ax.text(1.02, yi, s, ha="left", va="center", fontsize=5.8, color=INK, transform=ax.get_yaxis_transform())
+ax.set_xlabel("Δ Dice to her 36 held-back fields vs the students without her input")
+ax.set_xlim(-0.03, 0.07)
+for yi, s_ in txt:
+    ax.text(1.02, yi, s_, ha="left", va="center", fontsize=5.8, color=INK, transform=ax.get_yaxis_transform())
 ax.text(0.0, 1.03, "dot and bar: two seeds pooled, 95% slide bootstrap; ticks: each seed", transform=ax.transAxes,
         ha="left", va="bottom", fontsize=5.8, color=INK2)
 ax.grid(axis="x", lw=0.4, color="#e6e5e1")
 letter(ax, "C", x=-0.6)
 
-# ---------------- D: safety ----------------
-# Every arm measured the same way as the primary endpoint: output >= 0.5,
-# predicted components under 150 px dropped (mashpath.hitl.floorcal on Fir).
+# ---------------- D: safety, same students ----------------
 ax = fig.add_subplot(gs[1, 1])
-rep = json.loads((ROOT / "outputs/hitl/floorcal_fir/report_all.json").read_text())
+rep = json.loads((F3 / "report_all.json").read_text())
 arms = [("students without her input", ["v4", "v4_s1"], GREY),
-        ("retrain", ["retrain", "retrain_s1"], BLUE),
-        ("fine-tune", ["ft", "ft_s1"], BLUE),
-        ("corrector", ["corr", "corr_s1"], ORANGE)]
+        ("corrector, round 1", ["corr", "corr_s1"], ORANGE),
+        ("corrector, rounds 1 + 2", ["r8", "r8_s1"], ORANGE)]
 ya = np.arange(len(arms))[::-1]
 for yi, (lab, runs, c) in zip(ya, arms):
     for r in runs:
@@ -153,7 +155,7 @@ for yi, (lab, runs, c) in zip(ya, arms):
         ax.plot([v["chow_max"]], [yi - 0.13], "s", color=c, ms=4.0, mec="white", mew=0.6, alpha=0.75)
 ax.axvline(0.35, color=ORANGE, lw=0.8, ls="--")
 ax.text(0.35, ya[0] + 0.62, "CCl₄ gate 0.35%", color=ORANGE, fontsize=6, ha="left", va="bottom")
-ax.set_xscale("log"); ax.set_xlim(0.08, 2)
+ax.set_xscale("log"); ax.set_xlim(0.08, 1.0)
 ax.set_xticks([0.1, 0.35, 1]); ax.set_xticklabels(["0.1", "0.35", "1"])
 ax.set_yticks(ya); ax.set_yticklabels([a[0] for a in arms])
 ax.set_xlabel("false fat on fat-free tissue, % of tissue (log)")

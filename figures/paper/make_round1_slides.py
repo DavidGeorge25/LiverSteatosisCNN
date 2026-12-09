@@ -31,8 +31,15 @@ def save(fig, name):
 
 
 # ---------- 1. AI fat % vs her fat %, per held-back field ----------
-t = pd.read_csv(ROOT / "outputs/hitl/ledger/tiles/r1_path.csv")
-t["her"], t["pred"] = 100 * t.fat_cons, 100 * t.fat_pred
+# All 36 held-back fields (rounds 1 + 2), graded on Fir by mashpath.hitl.floorcal:
+# "v4" = students without her input, "path_corr" = corrector fitted on both rounds (r8).
+F3 = ROOT / "outputs/hitl/floorcal_fir3"
+def _fields(run, label):
+    e = pd.read_pickle(F3 / f"{run}.pkl")
+    e = e[e.set == "expert"]
+    return pd.DataFrame({"model": label, "tile_id": e.tile_id,
+                         "her": 100 * e.ref_px / e.tissue_px, "pred": 100 * e["fat_0.5_150"] / e.tissue_px})
+t = pd.concat([_fields("v4", "v4"), _fields("r8", "path_corr")], ignore_index=True)
 fig, axes = plt.subplots(1, 2, figsize=(W, H), sharex=True, sharey=True)
 for ax, (m, title, c) in zip(axes, [("v4", "Before her input", GREY),
                                     ("path_corr", "After learning from her corrections", ORANGE)]):
@@ -48,7 +55,7 @@ for ax, (m, title, c) in zip(axes, [("v4", "Before her input", GREY),
     ax.set_xlabel("pathologist's fat, % of field")
     ax.grid(lw=0.5, color="#e6e5e1")
 axes[0].set_ylabel("AI's fat, % of field")
-fig.text(0.5, -0.04, "24 held-back fields the AI never trained on; dashed line = perfect agreement",
+fig.text(0.5, -0.04, "36 held-back fields the AI never trained on; dashed line = perfect agreement",
          ha="center", fontsize=13, color=INK2)
 save(fig, "1_fat_agreement")
 
@@ -57,7 +64,7 @@ def grade(x):
     return np.digitize(x, [5, 33, 66])
 g4, gc = t[t.model == "v4"], t[t.model == "path_corr"]
 labels = ["Diet called right\n(8 mice, never trained on)", "Fat-free control\nread as fat-free (37)",
-          "Steatosis grade\nmatches her (24 fields)"]
+          "Steatosis grade\nmatches her (36 fields)"]
 vals = [100, 100, 100 * (grade(gc.pred) == grade(gc.her)).mean()]
 fig, ax = plt.subplots(figsize=(W, H * 0.8))
 y = np.arange(len(labels))[::-1]
@@ -99,7 +106,8 @@ axes[0].set_xlabel("share of her fat area"); axes[1].set_xlabel("share of the ru
 save(fig, "3_what_she_changed")
 
 # ---------- 4. before vs after her input ----------
-rep = json.loads((ROOT / "outputs/hitl/floorcal_fir/report_all.json").read_text())
+rep = json.loads((F3 / "report_all.json").read_text())
+rep["corr"], rep["corr_s1"] = rep["r8"], rep["r8_s1"]
 fig, axes = plt.subplots(1, 3, figsize=(W, H * 0.9))
 items = [("Average error in fat %\n(lower is better)", [(g4.pred - g4.her).abs().mean(), (gc.pred - gc.her).abs().mean()], "{:.1f} pts"),
          ("Fat the AI misses vs her\n(closer to 0 is better)", [abs(rep["v4"]["default"]["fat_bias_pp"]), abs(rep["corr"]["default"]["fat_bias_pp"])], "{:.1f} pts"),

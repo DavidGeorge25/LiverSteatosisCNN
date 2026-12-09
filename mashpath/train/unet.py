@@ -718,7 +718,7 @@ def _dev_split(train: pd.DataFrame, fraction: float, seed: int
 
 # ---- one fold -------------------------------------------------------------
 
-def train_fold(manifest: pd.DataFrame, root: str | Path, held_out: str,
+def train_fold(manifest: pd.DataFrame, root: str | Path, held_out: str | None,
                cfg: UNetConfig, out_dir: str | Path, verbose: int = 2):
     """Train on every batch except `held_out`, validate on it.
 
@@ -732,10 +732,19 @@ def train_fold(manifest: pd.DataFrame, root: str | Path, held_out: str,
     from .splits import split_by_batch
 
     out_dir = Path(out_dir); out_dir.mkdir(parents=True, exist_ok=True)
-    split = split_by_batch(manifest, validation=[held_out])
-    tr, va = split.subset(manifest, "train"), split.subset(manifest, "validation")
-    print(split.summary(manifest).to_string(), flush=True)
-    if tr.empty or va.empty:
+    if held_out is None:
+        # The final model: every exported batch trains (the reserved batch is
+        # never exported, so it stays unseen); nothing is held out, and the
+        # dev split still chooses the checkpoint. Its evidence is the folds.
+        tr, va = manifest.copy(), manifest.iloc[:0]
+        train_batches = sorted(tr.batch.unique())
+        print(f"final model: all {len(train_batches)} batches, {len(tr)} rows", flush=True)
+    else:
+        split = split_by_batch(manifest, validation=[held_out])
+        tr, va = split.subset(manifest, "train"), split.subset(manifest, "validation")
+        train_batches = sorted(split.folds["train"])
+        print(split.summary(manifest).to_string(), flush=True)
+    if tr.empty or (va.empty and held_out is not None):
         raise ValueError(f"fold {held_out!r} has an empty side: "
                          f"{len(tr)} train, {len(va)} validation rows")
 
@@ -774,7 +783,7 @@ def train_fold(manifest: pd.DataFrame, root: str | Path, held_out: str,
     import json
     (out_dir / "config.json").write_text(json.dumps(
         {**cfg.to_dict(), "held_out_batch": held_out,
-         "train_batches": sorted(split.folds["train"]),
+         "train_batches": train_batches,
          "fit_rows": len(fit_df), "fit_slides": int(fit_df.slide.nunique()),
          "dev_rows": len(dev_df), "dev_slides": sorted(dev_df.slide.unique()),
          "held_out_rows": len(va)}, indent=2))
@@ -799,7 +808,10 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--manifest", required=True)
     p.add_argument("--root", required=True)
-    p.add_argument("--held-out", required=True)
+    p.add_argument("--held-out", default=None,
+                   help="batch to hold out; omit with --all-batches for the final model")
+    p.add_argument("--all-batches", action="store_true",
+                   help="train the final model on every exported batch (no held-out score)")
     p.add_argument("--out", required=True)
     p.add_argument("--reserved-root", default=None,
                    help="directory of the reserved batch's exported tiles")
@@ -859,16 +871,21 @@ def main(argv: list[str] | None = None) -> int:
 
     manifest = pd.read_csv(a.manifest)
     out = Path(a.out)
+    if (a.held_out is None) == (not a.all_batches):
+        p.error("give exactly one of --held-out or --all-batches")
     model, _ = train_fold(manifest, a.root, a.held_out, cfg, out)
 
-    from .splits import split_by_batch
-    va = split_by_batch(manifest, validation=[a.held_out]).subset(
-        manifest, "validation")
-    pred = predict_frame(model, va, a.root, cfg)
-    pred.to_csv(out / "predictions_heldout.csv", index=False)
-    summary = {"held_out_batch": a.held_out,
-               "dice_vs_teacher": float(pred["dice_vs_teacher"].mean()),
-               "floor": floor_test(pred)}
+    if a.all_batches:
+        summary = {"held_out_batch": None, "final_model": True}
+    else:
+        from .splits import split_by_batch
+        va = split_by_batch(manifest, validation=[a.held_out]).subset(
+            manifest, "validation")
+        pred = predict_frame(model, va, a.root, cfg)
+        pred.to_csv(out / "predictions_heldout.csv", index=False)
+        summary = {"held_out_batch": a.held_out,
+                   "dice_vs_teacher": float(pred["dice_vs_teacher"].mean()),
+                   "floor": floor_test(pred)}
 
     if a.reserved_root:
         rroot = Path(a.reserved_root)

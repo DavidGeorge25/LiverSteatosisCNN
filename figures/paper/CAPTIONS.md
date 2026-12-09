@@ -6,12 +6,12 @@ Every Dice against a reference in Figs. 6, 7 and S3 is against a **model-reviewe
 
 Each legend ends with its source files and the script that draws it (`figures/paper/make_<name>.py`). Remove those lines before submission.
 
+
 ---
 **Figure 1. Annotation-free steatosis quantification with an expert-in-the-loop refinement step.**
 (1) Training without manual annotation. Whole-slide H&E images (259 slides from nine staining runs; 20× objective, 0.4953 µm/px) are reduced to tissue (Otsu threshold on HSV saturation) and cut into 512 × 512 px level-0 tiles. A rule-based teacher segments white regions and keeps components that pass area, circularity, solidity and eccentricity filters expressed in physical units (µm²); the exported pseudo-label is the consensus of a 9-member parameter ensemble, whose vote fraction is kept as a per-pixel confidence. A U-Net student is trained on these labels in eight leave-one-batch-out folds and run over every tissue tile of a slide at native resolution, giving a continuous fat-area fraction and a spatial map (right; per-tile fat fraction, R25-264-1, scored by the fold that held its staining run out). Images: whole slide and tile grid at 1/32 scale; teacher label on a 254 µm field; student mask on a ~1 mm window of the same slide. (2) Expert in the loop. Fields are selected where the student is uncertain or disagrees with the teacher and are corrected in a browser app (object re-classification, painted additions, field-level calls). A corrector model learns which teacher calls the reviewer overturns and propagates them to all unreviewed tiles; the relabelled set retrains the students. (3) Checks that need no dense annotation: a fat-free negative control (CCl₄ fibrosis model, 37 slides), a held-out diet cohort (R22-354, 4 chow vs 4 NASH-diet mice, never trained on and from a staining run absent from training), and held-back reference fields graded by the pathologist and excluded from training in every fold and round.
 
 ---
-
 **Figure 2. Rule-based pseudo-labels of macrovesicular fat, made with no manual annotation, and the ensemble agreement that weights them.**
 
 Three 512 × 512 px fields at level 0 (0.4953 µm/px, 20× objective; 254 µm across; scale bar 50 µm). Columns: severe and moderate MASH-model liver (R25-264-32 and R25-264-10) and a fat-free CCl₄-model control (R26-122-23). Pixels are the shipped first-generation label set (`outputs/dataset_v1`), not a re-run.
@@ -29,7 +29,6 @@ Labels cover macrovesicular droplets only. The panels show that labels can be ge
 *Sources: `figures/panels/*.png` (exported by `figures/make_figures.py` from `outputs/dataset_v1`; vote counts recovered exactly from the stored viridis(k/9) confidence maps); `outputs/dataset_v1/manifest.csv` (fat fraction); `figures/README.md` (droplet counts); detector re-run for D. Script: `figures/paper/make_fig2_pseudolabels.py`.*
 
 ---
-
 **Figure 3. The rule-based teacher separates steatotic from fat-free liver across nine staining runs, a held-out diet contrast and a 360-setting parameter sweep, without any manual annotation.**
 
 **(A)** Macrovesicular fat fraction per slide for 259 slides from nine staining runs (2025-03-07 to 2026-04-20), each estimated from 60 random tissue tiles with the tuned parameters (`configs/tuned.yaml`) unchanged. The parameters were tuned on two of these runs (R25-264, MASH; R26-122, CCl₄) and had never been applied to the other seven. Each dot is one slide (vertical jitter only); the black tick is the run median; rows are ordered by median. The CCl₄ cohort (orange; n = 37) is a fibrosis model with no steatosis and serves as a known negative: mean 0.17%, worst slide 0.34%. No run collapses to zero or saturates, and six of the nine contain both a slide below 1% and one above 5%, so severity varies within staining runs as well as between them. The 2025-07-09 run reads about 1% largely because lung tissue sits beside the liver on its sections (see the non-liver supplementary figure). Grey rule, 0.5%: below this a slide-level call is treated as indistinguishable from zero.
@@ -43,7 +42,6 @@ Absolute fat fractions are uncalibrated (no reference segmentation exists); the 
 *Sources: `outputs/survey_9batches.csv` (A, B); `outputs/sweep_ecc_14v37_per_slide.csv` (C). Script: `figures/paper/make_fig3_validation.py`.*
 
 ---
-
 **Figure 4. U-Nets trained only on pseudo-labels transfer to staining runs they never saw, keep the fat-free floor, and reproduce the held-out diet contrast.**
 
 Students are U-Nets trained on the v4 teacher labels (v2 ensemble + vessel guard + size cap + watershed splitting; Supplementary Fig. S2) by leave-one-batch-out cross-validation: 37,650 tiles (512 px, 0.4953 µm/px) from 251 slides in eight staining runs, each fold holding out one entire run; the eight R22-354 diet-validation slides are excluded from every fold. Recipe: depth-4 U-Net, 32 base filters, 256-px crops, batch 16, 15 epochs, binary cross-entropy + soft-Dice loss, strong colour/stain augmentation, no stain normalisation; a 12% development split of the training slides chose the checkpoint. Slide fat is the mean predicted fat fraction over that slide's 150 exported tiles.
@@ -61,7 +59,6 @@ Fat fractions are uncalibrated and macrovesicular only; the claims supported her
 *Sources: `outputs/unet/compare/folds.csv`; `outputs/unet/fir_lobo_v4_certainty/<fold>/predictions_{heldout,reserved}.csv`. Script: `figures/paper/make_fig4_students.py`.*
 
 ---
-
 **Figure 5. Whole-slide measurement: the U-Net reads every tissue tile, so the slide value is a census rather than a sample.**
 
 The model is the U-Net student from the leave-one-batch-out set that held out the 2025-08-25 staining run (trained on 186 slides from the other seven runs). All three slides are outside its training data: R22-354 is the reserved diet-validation run, never trained on by any fold, and R25-264-1 belongs to the held-out 2025-08-25 run. Inference runs once at native resolution (0.4953 µm/px) on every 512 px tissue tile, and the mask is thresholded at a sigmoid of 0.5. Display views downsample the mask, never the input.
@@ -79,7 +76,6 @@ A census makes the slide value precise, not correct: there is still no reference
 *Sources: `outputs/viewer/<slide>/{meta.json,tiles.csv,mask/l0}` (written by `mashpath.viewer.precompute`, checkpoint `outputs/unet/lobo_fir/2025-08-25HE/best.keras`); slide pyramids `share/viewer_site/<slide>/slide_files`. Script: `figures/paper/make_fig5_wholeslide.py`.*
 
 ---
-
 **Figure 6. An expert-in-the-loop correction loop that turns object-level reviews into new training labels for every tile.**
 
 **(A)** The review app. One 512 × 512 px field (254 µm, native 0.4953 µm/px) is shown with the teacher's (v4) candidate outlines; the reviewer reclassifies any outline with a keystroke (fat droplet, vessel/sinusoid, clearing/ballooning, artifact, not liver, microvesicular, unsure), lassoes fat that no outline covers, and records field-level calls (microvesicular none/focal/diffuse, large- and small-droplet macrovesicular present, image quality) and a confidence. Slide, batch and selection score are never shown. Each field produces one append-only record in a fixed correction schema (`mashpath.hitl.schema`), so a pathologist and a stand-in reviewer write identical records.
@@ -95,7 +91,6 @@ All reviews in (B) and (C) are model-reviewed (Claude vision agents following th
 Sources: `reports/lab_meeting_2026-11-02/shots/app_main.png`; `outputs/hitl/corrector/taxonomy_reference.csv`, `refeval.md`; `docs/STEATOSIS_CORRECTOR.md` §3, §6; `outputs/dataset_v4_local`, `outputs/dataset_v5_corrected`. Script: `figures/paper/make_fig6_review_loop.py`.
 
 ---
-
 **Figure 7. A full rehearsal of the loop with model reviewers: corrected labels move much closer to the reviewers than the students trained on them do.**
 
 All scores are against the consensus of two independent Claude vision reads on the 400 held-back REFERENCE tiles (50 per staining batch; never trained on in any fold), i.e. a **model-reviewed consensus, not ground truth**. Every student tile is predicted by the leave-one-batch-out fold that held its batch out, so each score is out of tile and out of staining batch. Students: U-Net trained on the pseudo-labels with the legacy loss recipe (256 px crops, 11 epochs), eight leave-one-batch-out folds.
@@ -113,7 +108,6 @@ This figure is the dry run that the pathologist round replaces: the same endpoin
 Sources: `outputs/hitl/student_errors/labels_vs_students.csv`; `outputs/hitl/student_eval/student_tiles_r6i.csv` (seeds 0–2) and `student_tiles_s1.csv` (fine-tune), deltas from `mashpath.hitl.student_eval.compare` (seed 0); `outputs/hitl/minarea/sweep_refine_summary.csv`, `reference_minarea150_summary.csv`; `docs/STEATOSIS_TRAINING.md` §8b–8g. Script: `figures/paper/make_fig7_rehearsal.py`.
 
 ---
-
 **Figure 8. Large-droplet and small-droplet macrosteatosis are both panlobular in these mice, and about three quarters of macro fat area is large-droplet.**
 
 Each macrovesicular droplet the rule-based detector accepts is assigned a subtype by its equivalent diameter. Large-droplet (Ld-MaS) means ≥ 12 µm across, half of a 23.5 µm mouse hepatocyte. This cut agrees with the onset of nuclear displacement measured on this cohort, 11.8 µm (95% CI 8.8–13.5). Small-droplet (Sd-MaS) means 7.1–12 µm. Droplets under 7 µm (40 µm²) are not counted, and microvesicular steatosis is not measured. Survey: 150 seeded tissue tiles per slide, detector `tuned + vessel + zonation`. Analysis set: slides with ≥ 1% macro fat and a zone map, excluding the 2025-07-09 run (lung tissue beside the liver). That leaves 151 slides in 7 staining runs.
@@ -131,7 +125,6 @@ The conclusions are unchanged at every Ld/Sd cut from 8 to 20 µm. The Ld share 
 *Sources: `outputs/subtypes/subtype_9batches_base.{csv,npz}`, `per_slide_base.csv`, `tables_base.json` (from `outputs/subtypes/analyze.py`); example tiles `outputs/dataset_v4_local/images`, re-detected. Details: `docs/STEATOSIS_SUBTYPES.md` §3–4. Script: `figures/paper/make_fig8_subtypes_zonation.py`.*
 
 ---
-
 **Figure 9. Comparison with an independent, published fat detector (Liver-Quant): close agreement on steatotic liver once touching droplets are split, and fewer false positives on vessels.**
 
 Liver-Quant (Farzi et al., *Comput. Biol. Med.* 2025; v0.0.4, MIT) is a rule-based HSV detector written by another group and never tuned on these slides. It is run unmodified at its published defaults on the same pixels and the same tissue mask as our detector. Liver-Quant is independent, but it is not ground truth: it was validated on human biopsies, and agreement between two rule-based methods does not establish accuracy. "Ours" here is our rule-based detector (single configuration), not the U-Net.
@@ -150,17 +143,15 @@ Three slides per cohort: descriptive, with no test intended. Macrovesicular fat 
 *Sources: A, detectors re-run on `outputs/dataset_v4_local` tiles (`mashpath.features.steatosis.detect`, `mashpath.baselines.liverquant_fat`); B–C, `outputs/baseline_compare/all_runs.csv` (`docs/STEATOSIS_BASELINE_LIVERQUANT.md` §2–4). Script: `figures/paper/make_fig9_liverquant.py`.*
 
 ---
-
 **Figure 10. The first pathologist round: how one expert differs from the rule-based labels, and what learning from her corrections does.**
 
-One pathologist corrected 70 fields in the review app (3.2 h; 6,309 object verdicts): 24 held back as the answer key and never trained on, 46 used as training corrections. (A) Share of candidate objects called macrovesicular fat, by object area, on her 46 work fields (counts above the axis): the teacher calls nothing under its 40 µm² floor (grey band). She calls 43–58% of objects fat in every size bin from 10 to 150 µm², so her calls follow shape and context, not a size floor. (B) Where her fat area comes from and what she removed, as shares of area on the same fields. 54% of her fat area is objects the teacher rejected, mostly ragged-outlined droplets (29%) and objects below 40 µm² (10%). She removed 35% of the teacher's fat area, mostly vessels and sinusoids (17%) and objects she called microvesicular (13%). On the 7 randomly chosen fields her total fat area matched the teacher's (ratio 1.02); the disagreement is object by object. (C) Primary endpoint, fixed before her reads: Dice to her 24 held-back fields, each field predicted by the fold that held its staining batch out, paired by field against the same students trained without her input, two seeds pooled (dot and bar, 95% slide bootstrap; ticks, each seed alone). Grey row, the same student retrained with a second seed: the scale of training noise. Retraining with her 46 corrected fields substituted into 37,166 teacher-labelled tiles does not move the students (+0.006 [−0.001, +0.016]). Fine-tuning on her fields with replay does (+0.035 [+0.006, +0.081]), as does retraining on labels from a corrector fitted to her object verdicts (+0.030 [+0.011, +0.052]; exploratory, see protocol §10), the only arm whose gain clears zero in each seed alone. (D) The checks every arm is gated on, measured the same way as the primary endpoint (output ≥ 0.5, predicted components under 150 px dropped): false fat on tissue known to be fat-free, worst of 37 CCl₄ slides (circles) and highest of 4 chow-fed mice (squares), one point per seed. Dashed line, the pre-specified 0.35% gate. The corrector arm keeps the worst CCl₄ slide under the gate in both seeds (0.31%, 0.30%) while the chow maximum rises from 0.14–0.18% to 0.39–0.48%; one fine-tuned seed exceeds the gate (0.70%) and its chow maximum reaches 1.18%. Chow vs NASH-diet separation stays complete (AUC 1.000) in every fold of every arm, and the lowest NASH mouse reads 8.8–11.8%.
+One pathologist corrected 70 fields in the review app (3.2 h; 6,309 object verdicts): 24 held back as the answer key and never trained on, 46 used as training corrections. (A) Share of candidate objects called macrovesicular fat, by object area, on her 46 work fields (counts above the axis): the teacher calls nothing under its 40 µm² floor (grey band). She calls 43–58% of objects fat in every size bin from 10 to 150 µm², so her calls follow shape and context, not a size floor. (B) Where her fat area comes from and what she removed, as shares of area on the same fields. 54% of her fat area is objects the teacher rejected, mostly ragged-outlined droplets (29%) and objects below 40 µm² (10%). She removed 35% of the teacher's fat area, mostly vessels and sinusoids (17%) and objects she called microvesicular (13%). On the 7 randomly chosen fields her total fat area matched the teacher's (ratio 1.02); the disagreement is object by object. (C) Dice to her 36 held-back fields (24 from round 1, 12 new in round 2; never trained on), each field predicted by the fold that held its staining batch out, paired by field against the same students trained without her input, two seeds pooled (dot and bar, 95% slide bootstrap; ticks, each seed alone). Grey row, the same student retrained with a second seed: the scale of training noise. Students retrained on labels from a corrector fitted to her object verdicts gain +0.025 [+0.000, +0.051] with the round-1 corrector and +0.027 [+0.007, +0.049] with the corrector refitted on both rounds (13 fields better, 4 worse). (D) The checks every arm is gated on, measured the same way as the primary endpoint (output ≥ 0.5, predicted components under 150 px dropped): false fat on tissue known to be fat-free, worst of 37 CCl₄ slides (circles) and highest of 4 chow-fed mice (squares), one point per seed; dashed line, the pre-specified 0.35% gate. The round-1+2 corrector students keep the worst CCl₄ slide at the level of the students without her input (0.25%, 0.23% vs 0.25%, 0.24%), with the chow maximum at 0.40% and 0.24%. Chow vs NASH-diet separation stays complete (AUC 1.000) in every fold of every run. Retraining with her corrected fields simply substituted, and fine-tuning on them, are reported in the text (round 1 only).
 
-*Short version:* She disagrees with the rule-based labels object by object, not in total (A, B). A corrector fitted on her verdicts moves the students toward her on unseen batches in both seeds (C) while keeping the fat-free control under its gate (D); fine-tuning moves them as far but fails the gate in one seed.
+*Short version:* She disagrees with the rule-based labels object by object, not in total (A, B). A corrector fitted on her verdicts moves the students toward her on 36 unseen fields (C) while keeping fat-free tissue as clean as before (D).
 
-*Sources:* `outputs/hitl/ingested/r1_path/objects_joined.pkl`; `outputs/hitl/ledger/tiles/r1_path.csv`; `outputs/unet/{r1,r3s1}_v4_legacy`, `{r1,r3s1}_v5_legacy`, `r7_path_s{0,1}`, `ft7_path_s{0,1}`, `r7_corr_s{0,1}` (`summary.json`); `outputs/hitl/floorcal_fir/report_all.json` (`mashpath.hitl.floorcal`); `docs/PATHOLOGIST_ROUND1_RESULTS.md`. Script: `figures/paper/make_fig10_pathologist.py`.
+*Sources:* `outputs/hitl/ingested/r1_path/objects_joined.pkl`; `outputs/hitl/ledger/tiles/r1_path.csv`; `outputs/unet/{r1,r3s1}_v4_legacy`, `{r1,r3s1}_v5_legacy`, `r7_path_s{0,1}`, `ft7_path_s{0,1}`, `r7_corr_s{0,1}` (`summary.json`); `outputs/hitl/floorcal_fir3/` (`mashpath.hitl.floorcal`, her 36-field reference `outputs/hitl/reference/r2_path`); `docs/PATHOLOGIST_ROUND1_RESULTS.md`. Script: `figures/paper/make_fig10_pathologist.py`.
 
 ---
-
 **Supplementary Figure S1. A tile-level non-liver filter finds lung on every slide of one staining batch and changes no other batch.**
 
 **(A)** Macrovesicular fat fraction of every slide (259 slides, 9 staining batches; one truncated CCl₄ file unreadable) measured over all tissue tiles (blue) and over the tiles the filter keeps (orange); lines join the two values for a slide, bars are batch means. Above each batch: share of tiles flagged and the batch mean before → after. In the 2025-07-09 batch (R25-223, n = 23) the filter flags 26.1% of tiles and every slide's fat falls, batch mean 1.16% → 0.20%. Across the other eight batches 0.58% of tiles are flagged (scanner background, blood, duct epithelium, lymphoid tissue) and no slide changes by more than 0.23 percentage points. Fat by the rule-based detector (`configs/tuned.yaml`) on every tissue tile. Square-root scale.
@@ -176,7 +167,6 @@ The filter is a logistic regression on 60 image-only tile features (white-space 
 Sources: `outputs/hitl/nonliver/cohort_corrected.csv`; `outputs/hitl/nonliver/wholeslide/R25-223-9_HE/` (`nonliver_tiles.csv`, `nonliver_summary.json`); tile images from `outputs/dataset_v5_corrected/images`; `docs/STEATOSIS_CORRECTOR.md` §10, `docs/STEATOSIS_NONLIVER_SLIDES.md`. Script: `figures/paper/make_figS1_nonliver.py`.
 
 ---
-
 **Supplementary Figure S2. Three teacher revisions on the same tiles, and how each carries into the students trained on it.**
 
 All three teachers label the identical 38,850 exported tiles (the v2 export re-labelled; under v2's own configuration 400 of 400 control tiles reproduce byte for byte). v2, the tuned 9-member parameter ensemble; v3, v2 plus a vessel-lumen guard and a hepatocyte-size cap; v4, v3 plus watershed splitting of touching droplets.
@@ -194,7 +184,6 @@ The trade-off is a judgment, not a measured optimum: v4 buys a larger effect siz
 *Sources: `outputs/teacher_compare/{per_batch,slides}.csv`; `outputs/unet/compare/{folds,runs}.csv`. Script: `figures/paper/make_figS2_teacher_versions.py`.*
 
 ---
-
 **Supplementary Figure S3. Where the student disagrees with the reviewers: false fat on fat-free tissue, not missed droplets.**
 
 The v5 student (seed 0; each tile predicted by the leave-one-batch-out fold that held its batch out) on held-back REFERENCE tiles, against the consensus of two model reviewers (blue outline; **model-reviewed, not ground truth**). Yellow, the student's predicted fat. Labels give the staining batch and tile Dice. Tiles are 512 × 512 px (254 µm); scale bar, 50 µm.
