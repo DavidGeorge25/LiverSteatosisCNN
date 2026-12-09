@@ -136,3 +136,55 @@ teacher's), which was set for the fine-tune route. It is exploratory (fitted
 in round 1, cut-off set after a look at CCl₄), so the protocol's answer is
 to confirm it in round 2, not to ship it from round 1. The chow maximum
 rising from ~0.15% to ~0.45% is the cost to watch.
+
+## Round 2 (2026-12-09)
+
+Her round-2 file: 40 fields (12 new held-back, 5 blind repeats of round-1
+held-back fields, 23 to fix of which 9 fat-free), 2.9 h, median 242 s a field.
+`outputs/hitl/ingested/r2_path/report.md`.
+
+**Her own consistency (the ceiling).** On the 5 repeats her two reads agree at
+Dice 0.792 (one empty-vs-trace tile at 0.000), disputed-object kappa 0.897,
+93% of disputed objects called the same. No model can be shown closer to her
+than about 0.79.
+
+**Her definition, in her words.** Macrovesicular has two subsets: large
+droplet (one droplet fills the cell, nucleus pushed aside) and small droplet
+(a few medium droplets, nucleus central, countable). Microvesicular is foamy
+cytoplasm of uncountably many tiny vesicles. Where small-droplet macro and
+micro are confused, a foamy cytoplasm with uncountable vesicles is micro. Her
+concern: in microvesicular cells the detector outlines only the largest few
+vesicles; fields 13 and 23 of round 2 show diffuse microvesicular change.
+
+**The 12 new held-back fields** are almost all low-fat (0–2.3%), so Dice is
+noisy there. Students (seed 0 / 1), default output: v4 0.288 / 0.293,
+corrector 0.320 / 0.290; mean fat error v4 1.17 / 1.18 pp, corrector 0.71 /
+1.10 pp (`outputs/hitl/path_errors/confirm_r2_new12.csv`). Same direction as
+round 1, weak on its own.
+
+**Keeping small components trades straight into false fat.** Re-measured on
+Fir with the grid extended (`outputs/hitl/floorcal_fir2`): for the round-1
+corrector students, dropping the 150 px rule lifts Dice to her from
+0.481 / 0.459 to 0.544 / 0.533 (0.559 / 0.553 at a 0.3 cut-off) and removes
+the fat under-call (bias −0.54 → −0.18 pp), but the worst CCl₄ slide goes
+0.31 → 0.49% (0.71% at 0.3) and the chow maximum 0.39 → 0.87%. Under the
+0.35% gate the 150 px rule stays. The students cannot yet tell her small
+droplets from specks on fat-free tissue; that has to be learned, not
+thresholded.
+
+**Corrector refit on both rounds** (`corrector_path2`, 69 work tiles):
+out-of-fold 0.720 vs the teacher's 0.536. Flip-in cut-off 0.85 set on CCl₄
+labels (0.148% mean, teacher 0.157%). `dataset_r8corr`: MASH batches +3 to
++21%, the lung batch 1.58 → 0.24%, CCl₄ 0.16 → 0.15%. Students
+`r8_corr_s{0,1}` training.
+
+## Recommendation on microvesicular steatosis
+
+Report it separately, as pathology does: the steatosis grade (0–3) counts
+macrovesicular fat (large and small droplet); microvesicular is a separate
+finding, present or absent, with its own clinical meaning. So (1) the macro
+measure stays macro, and her micro objects count as not-macro in its Dice; a
+sensitivity analysis masks her micro objects as don't-care. (2) Micro becomes
+its own field-level output (none / focal / diffuse) and region area, trained
+from regions she paints as microvesicular (the app supports it) or from the
+field call alone, not from droplet outlines.

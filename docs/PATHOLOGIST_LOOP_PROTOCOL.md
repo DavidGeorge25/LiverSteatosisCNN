@@ -193,3 +193,11 @@ and the reason, and the affected numbers are labelled post hoc.
      under 150 px dropped (`mashpath.hitl.floorcal`), the rule §3 fixes for
      the primary endpoint; the Fir fold summaries had measured them on raw
      output. Both are reported (`PATHOLOGIST_ROUND1_RESULTS.md`).
+- 2026-12-09 (round 2 in). Her round-2 file: 40 fields, 5 blind repeats
+  (repeat Dice 0.792, disputed-object kappa 0.897), 12 new held-back fields.
+  Corrector refit on both rounds' work tiles (69 tiles, 7,804 verdicts,
+  `outputs/hitl/corrector_path2`; out of fold 0.720 vs teacher 0.536).
+  Flip-in cut-off by the §10.4 rule, now computed exactly on the CCl₄ labels
+  (`ccl4_cut.pkl`): **0.85** (CCl₄ label fat mean 0.148%, worst 0.295%,
+  teacher 0.157% / 0.296%); flip-out 0.5. Dataset `dataset_r8corr`, students
+  `r8_corr_s{0,1}`.
