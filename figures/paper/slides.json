@@ -1,6 +1,6 @@
 {
  "title": "Automated fat measurement in mouse liver H&E: figures so far",
- "subtitle": "Draft figures for the paper, updated 28 November 2026, with the first pathologist round.",
+ "subtitle": "Draft figures for the paper, updated 9 December 2026, with both pathologist rounds and the final model.",
  "slides": [
   {
    "label": "Fig. 1",
@@ -45,12 +45,17 @@
   {
    "label": "Fig. 9",
    "image": "fig9_liverquant",
-   "caption": "A published detector from another group (Liver-Quant) agrees with ours on fatty liver but reads vessels as fat."
+   "caption": "A published detector from another group ranks 40 fatty slides the same way we do, but calls about four times as much false fat on fat-free liver."
   },
   {
    "label": "Fig. 10",
    "image": "fig10_pathologist",
-   "caption": "Elham disagrees with the rules object by object. Learning from her corrections moves the AI toward her while keeping fat-free tissue clean."
+   "caption": "Elham disagrees with the rules object by object. Learning from her two rounds moves the AI toward her on 36 unseen fields, with fat-free tissue as clean as before."
+  },
+  {
+   "label": "Fig. 11",
+   "image": "fig11_census",
+   "caption": "The final AI measured every tissue tile of all 259 slides. Chow mice it never trained on read at most 0.21%, NASH mice at least 12%, and it ranks every slide as the rules do."
   },
   {
    "label": "Fig. S1",
@@ -69,23 +74,15 @@
   },
   {
    "label": "Planned",
-   "caption": "Round 2 with Elham: 70 fields, twice as much fat-free tissue, and 5 blind repeats to measure her own consistency."
+   "caption": "Confirm one definition with Elham and the PI: the fat grade counts large and small droplets; microvesicular fat is reported separately."
   },
   {
    "label": "Planned",
-   "caption": "Confirm the corrector approach on round 2's new answer-key fields; ship it only if it holds the fat-free safety check again."
+   "caption": "Optional round 3: Elham paints microvesicular regions, so the model can report micro as its own call."
   },
   {
    "label": "Planned",
-   "caption": "Settle one definition of macro fat (her calls vs the 40 µm² size floor) and re-run every figure under it."
-  },
-  {
-   "label": "Planned",
-   "caption": "Train one final model on all batches and measure every tissue tile of all 259 slides with it."
-  },
-  {
-   "label": "Planned",
-   "caption": "Widen the Liver-Quant comparison beyond 3 + 3 slides."
+   "caption": "Write the paper: methods, the pathologist loop, the final model and its whole-cohort census."
   }
  ]
 }
