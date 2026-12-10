@@ -172,6 +172,7 @@ def precompute_slide(
     verbose: bool = True,
     record_path: str | Path | None = None,
     min_area: int = 0,
+    write_tile_masks: bool = True,
 ) -> PrecomputeResult:
     """Run the model over every tissue tile and write the viewer's artifact.
 
@@ -272,8 +273,13 @@ def precompute_slide(
 
             if fat_px:
                 m8 = (fat.astype(np.uint8) * 255)
-                cv2.imwrite(str(out_dir / "mask" / "l0" /
-                                f"{tl.x:06d}_{tl.y:06d}.png"), m8)
+                if write_tile_masks:
+                    # One PNG per fat-bearing tile, for the viewer's deep zoom.
+                    # A census of the whole cohort only needs the numbers and
+                    # the downsampled map, and ~1M of these files exceeds the
+                    # cluster's file-count quota.
+                    cv2.imwrite(str(out_dir / "mask" / "l0" /
+                                    f"{tl.x:06d}_{tl.y:06d}.png"), m8)
                 small = cv2.resize(m8, (max(1, m8.shape[1] // 4),
                                         max(1, m8.shape[0] // 4)),
                                    interpolation=cv2.INTER_AREA)
@@ -453,6 +459,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", required=True, help="artifact directory for this slide")
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--threshold", type=float, default=0.5)
+    p.add_argument("--no-tile-masks", action="store_true",
+                   help="skip the per-tile mask PNGs (numbers and the ds4 map only)")
     p.add_argument("--min-area", type=int, default=0,
                    help="drop predicted components under this many px (150 = the graded convention)")
     p.add_argument("--limit", type=int, default=0,
@@ -472,7 +480,8 @@ def main(argv: list[str] | None = None) -> int:
         cfg = cfg.merged_with_file(c) if hasattr(cfg, "merged_with_file") else cfg
     r = precompute_slide(a.slide, a.checkpoint, a.out, cfg,
                          batch_size=a.batch_size, threshold=a.threshold,
-                         limit=a.limit, record_path=a.record_path, min_area=a.min_area)
+                         limit=a.limit, record_path=a.record_path, min_area=a.min_area,
+                         write_tile_masks=not a.no_tile_masks)
     print(json.dumps({"slide": r.slide, "fat_percent": 100 * r.fat_fraction,
                       "tiles": r.tiles, "seconds": r.seconds}, indent=2))
     return 0
