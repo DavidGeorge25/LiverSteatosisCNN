@@ -171,6 +171,7 @@ def precompute_slide(
     progress_every: int = 100,
     verbose: bool = True,
     record_path: str | Path | None = None,
+    min_area: int = 0,
 ) -> PrecomputeResult:
     """Run the model over every tissue tile and write the viewer's artifact.
 
@@ -249,6 +250,14 @@ def precompute_slide(
             # is white, so a prediction scored on the whole tile is scored on a
             # larger canvas than the one that produced the labels.
             fat = (p >= threshold) & tmask
+            if min_area > 0 and fat.any():
+                # The measurement convention every graded number uses
+                # (STEATOSIS_TRAINING.md 8g): predicted components under
+                # `min_area` px (model scale) are not fat.
+                n_, lab_, st_, _ = cv2.connectedComponentsWithStats(fat.astype(np.uint8), 8)
+                keep_ = st_[:, cv2.CC_STAT_AREA] >= min_area * (ratio * ratio if rescaled else 1.0)
+                keep_[0] = False
+                fat = keep_[lab_]
             fat_px = int(fat.sum())
             tis_px = int(tmask.sum())
             amb = int(((p >= AMBIGUOUS_LO) & (p <= AMBIGUOUS_HI) & tmask).sum())
@@ -319,6 +328,7 @@ def precompute_slide(
         "mask_tile": native_tile,
         "tile_size": cfg.tiling.tile_size,
         "threshold": threshold,
+        "min_area_px": min_area,
         # THE number. Exact, not an estimate: every tissue tile was measured.
         "fat_fraction": fat_fraction,
         "fat_percent": 100.0 * fat_fraction,
@@ -443,6 +453,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", required=True, help="artifact directory for this slide")
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--threshold", type=float, default=0.5)
+    p.add_argument("--min-area", type=int, default=0,
+                   help="drop predicted components under this many px (150 = the graded convention)")
     p.add_argument("--limit", type=int, default=0,
                    help="stop after N tiles -- for smoke tests ONLY; the "
                         "artifact is then marked partial and its percentage "
@@ -460,7 +472,7 @@ def main(argv: list[str] | None = None) -> int:
         cfg = cfg.merged_with_file(c) if hasattr(cfg, "merged_with_file") else cfg
     r = precompute_slide(a.slide, a.checkpoint, a.out, cfg,
                          batch_size=a.batch_size, threshold=a.threshold,
-                         limit=a.limit, record_path=a.record_path)
+                         limit=a.limit, record_path=a.record_path, min_area=a.min_area)
     print(json.dumps({"slide": r.slide, "fat_percent": 100 * r.fat_fraction,
                       "tiles": r.tiles, "seconds": r.seconds}, indent=2))
     return 0
