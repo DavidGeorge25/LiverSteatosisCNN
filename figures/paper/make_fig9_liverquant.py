@@ -10,9 +10,10 @@ R25-264-30 and CCl4 tiles of figures/Fig_liverquant_compare.png, and, for the
 fused-droplet case, the R25-264-1 tile (>= 95% tissue, >= 10% fat) where the
 watershed changes our label the most (12.4% -> 22.1%).
 
-B, C: outputs/baseline_compare/all_runs.csv (docs/STEATOSIS_BASELINE_LIVERQUANT.md
-section 2): 3 MASH + 3 CCl4 slides, 120 random tissue tiles each, slide value =
-area-weighted fat over the sampled tiles.
+B, C, D: outputs/lq_compare_fir/summary_<slide>.csv (cluster/lq_compare.sbatch,
+mashpath.baselines.compare): our current teacher and Liver-Quant on the same
+120 random tissue tiles of every R25-264 MASH, R26-122 CCl4 and R22-354 diet
+slide; slide value = area-weighted fat over the sampled tiles.
 
     .venv/bin/python figures/paper/make_fig9_liverquant.py
 """
@@ -110,45 +111,66 @@ def main():
                bbox_to_anchor=(1 - 0.02 / W, 1 - (top + 3 * s + 2 * gap + 0.04) / H), ncol=3, fontsize=6,
                handlelength=1.0, handleheight=0.8, columnspacing=1.0, borderaxespad=0)
 
-    # ---- B, C: per-slide fat for each detector setting -------------------------
-    R = pd.read_csv(ROOT / "outputs/baseline_compare/all_runs.csv")
-    rows = [  # label, run, column, colour, filled
-        ("ours (tuned)", "{c}_published", "ours_fat_pct", BLUE, True),
-        ("ours + watershed", "{c}_ws_published", "ours_fat_pct", BLUE, False),
-        ("Liver-Quant (published)", "{c}_published", "theirs_fat_pct", ORANGE, True),
-        ("Liver-Quant, our size band", "{c}_adapted", "theirs_fat_pct", ORANGE, False),
-    ]
-    hb = (bottom_block - 0.95) / H
-    for k, (coh, xlab, title) in enumerate((("mash", "macro fat, % of tissue (3 MASH slides)", "MASH (R25-264)"),
-                                            ("ccl4", "fat called on fat-free tissue, % (3 CCl$_4$ slides)",
-                                             "CCl$_4$ negative control"))):
-        ax = fig.add_axes([0.205 + k * 0.40, 0.085, 0.30, hb])
-        for r_, (lab, run, col, colr, filled) in enumerate(rows):
-            sub = R[R.run == run.format(c=coh)]
-            v = sub[col].to_numpy()
-            y = np.full(len(v), len(rows) - 1 - r_)
-            ax.scatter(v, y, s=16, facecolor=colr if filled else "white", edgecolor=colr, lw=1.0, zorder=3)
-            ax.plot([v.mean()] * 2, [y[0] - 0.28, y[0] + 0.28], color=INK, lw=1.0, zorder=2)
-            ax.text(1.02, y[0], f"{v.mean():.2f}%" if coh == "ccl4" else f"{v.mean():.1f}%",
-                    transform=ax.get_yaxis_transform(), va="center", fontsize=6, color=INK2)
-            print(coh, lab, np.round(v, 3).tolist(), "mean", round(v.mean(), 3))
-        ax.set_yticks(range(len(rows)))
-        ax.set_yticklabels([r[0] for r in rows][::-1] if k == 0 else [])
-        ax.set_ylim(-0.6, len(rows) - 0.4)
-        ax.set_xlabel(xlab, labelpad=1)
-        ax.set_title(title, fontsize=6.5, pad=2)
-        ax.grid(axis="x")
-        if coh == "mash":
-            ax.set_xlim(12, 20)
-        else:
-            ax.set_xlim(0, 1.3)
-        letter(ax, "BC"[k], x=-0.05 if k else -0.60, y=1.06)
-    # Dice line under B: pixel agreement with Liver-Quant, MASH
-    d = {r: R[R.run == r].pixel_dice.mean() for r in ("mash_published", "mash_ws_published", "mash_adapted")}
-    print("mean pixel Dice vs LQ:", {k: round(v, 3) for k, v in d.items()})
-    fig.text(0.205, 0.008, f"pixel Dice with Liver-Quant on MASH (slide mean): tuned {d['mash_published']:.2f}, "
-             f"+ watershed {d['mash_ws_published']:.2f}; Liver-Quant with our size band vs tuned {d['mash_adapted']:.2f}",
-             fontsize=6, color=INK2)
+    # ---- B, C, D: 85 slides, both detectors on the same 120 tiles per slide --------
+    # Fir run (cluster/lq_compare.sbatch): our v4 teacher (tuned + vessel +
+    # hepatocyte cap + watershed) vs Liver-Quant's published preset.
+    import glob
+    from scipy.stats import spearmanr
+    D_ = pd.concat([pd.read_csv(f) for f in glob.glob(str(ROOT / "outputs/lq_compare_fir/summary_*.csv"))])
+    D_["group"] = np.where(D_.slide.str.startswith("R26-122"), "CCl4",
+                           np.where(D_.slide.str.startswith("R22-354"), "diet", "MASH"))
+    D_["diet"] = np.where(D_.slide.str.contains("CHOW"), "chow", np.where(D_.slide.str.contains("NASH"), "NASH", ""))
+    hb = (bottom_block - 1.0) / H
+    yb = 0.085
+    # B: MASH slides, ours vs theirs
+    ax = fig.add_axes([0.075, yb, 0.24, hb])
+    m = D_[D_.group == "MASH"]
+    ax.plot([0, 22], [0, 22], color=INK2, lw=0.7, ls="--")
+    ax.scatter(m.ours_fat_pct, m.theirs_fat_pct, s=10, color=BLUE, edgecolor="white", lw=0.4, zorder=3)
+    rho = spearmanr(m.ours_fat_pct, m.theirs_fat_pct).statistic
+    ax.text(0.04, 0.96, f"{len(m)} MASH slides\nρ = {rho:.3f}\npixel Dice {m.pixel_dice.mean():.2f}",
+            transform=ax.transAxes, va="top", fontsize=6)
+    ax.set_xlim(0, 22); ax.set_ylim(0, 22)
+    ax.set_xlabel("ours, macro fat % of tissue"); ax.set_ylabel("Liver-Quant, %")
+    ax.grid(lw=0.4, color="#e6e5e1")
+    letter(ax, "B", x=-0.22, y=1.04)
+    # C: CCl4 slides, paired
+    ax = fig.add_axes([0.42, yb, 0.24, hb])
+    c = D_[D_.group == "CCl4"].sort_values("ours_fat_pct")
+    for _, r_ in c.iterrows():
+        ax.plot([0, 1], [r_.ours_fat_pct, r_.theirs_fat_pct], color="#cfcfca", lw=0.6, zorder=1)
+    ax.scatter(np.zeros(len(c)), c.ours_fat_pct, s=10, color=BLUE, zorder=3)
+    ax.scatter(np.ones(len(c)), c.theirs_fat_pct, s=10, color=ORANGE, zorder=3)
+    for x_, col in ((0, "ours_fat_pct"), (1, "theirs_fat_pct")):
+        ax.plot([x_ - 0.18, x_ + 0.18], [c[col].mean()] * 2, color=INK, lw=1.2, zorder=4)
+        ax.text(x_ + 0.22, c[col].mean(), f"{c[col].mean():.2f}%", fontsize=6, va="center", color=INK2)
+    ax.set_xticks([0, 1]); ax.set_xticklabels(["ours", "Liver-Quant"]); ax.set_xlim(-0.4, 1.6)
+    ax.set_ylabel("false fat on CCl$_4$ tissue, %")
+    ax.text(0.5, 0.97, f"{len(c)} CCl$_4$ slides; Liver-Quant higher\non {(c.theirs_fat_pct > c.ours_fat_pct).sum()} of {len(c)}",
+            transform=ax.transAxes, ha="center", va="top", fontsize=6)
+    ax.set_ylim(0, max(1.4, c.theirs_fat_pct.max() * 1.25))
+    ax.grid(axis="y", lw=0.4, color="#e6e5e1")
+    letter(ax, "C", x=-0.30, y=1.04)
+    # D: diet mice, both detectors
+    ax = fig.add_axes([0.75, yb, 0.235, hb])
+    dd = D_[D_.group == "diet"]
+    for k_, (col, name, colr) in enumerate((("ours_fat_pct", "ours", BLUE), ("theirs_fat_pct", "Liver-Quant", ORANGE))):
+        ch, na = dd[dd.diet == "chow"][col], dd[dd.diet == "NASH"][col]
+        sp = np.sqrt((ch.var() + na.var()) / 2); dval = (na.mean() - ch.mean()) / sp
+        x0 = k_ * 1.0
+        ax.scatter(np.full(len(ch), x0 - 0.15), ch.clip(lower=0.02), s=12, facecolor="white", edgecolor=colr, lw=1.0, zorder=3)
+        ax.scatter(np.full(len(na), x0 + 0.15), na, s=12, color=colr, zorder=3)
+        ax.text(x0, 30, f"d = {dval:.1f}", ha="center", fontsize=6, color=INK)
+    ax.set_yscale("log"); ax.set_ylim(0.02, 60)
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.set_xticks([0, 1]); ax.set_xticklabels(["ours", "Liver-Quant"]); ax.set_xlim(-0.5, 1.5)
+    ax.set_ylabel("fat per mouse, % (log)")
+    ax.scatter([], [], s=12, facecolor="white", edgecolor=INK2, label="chow"); ax.scatter([], [], s=12, color=INK2, label="NASH diet")
+    ax.legend(loc="lower right", fontsize=6, frameon=False, handletextpad=0.2)
+    ax.grid(axis="y", lw=0.4, color="#e6e5e1")
+    letter(ax, "D", x=-0.28, y=1.04)
+    print("MASH", len(m), "rho", round(rho, 3), "Dice", round(m.pixel_dice.mean(), 3), "| CCl4", len(c),
+          round(c.ours_fat_pct.mean(), 3), round(c.theirs_fat_pct.mean(), 3))
     save(fig, "fig9_liverquant", dpi=600)
 
 

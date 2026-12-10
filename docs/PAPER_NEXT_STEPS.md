@@ -1,52 +1,53 @@
 # What the paper still needs, in order
 
-State on 2026-11-28: figures 1–10 and S1–S3 drafted (`figures/paper/`), pathologist
-round 1 graded (`PATHOLOGIST_ROUND1_RESULTS.md`). Ordered by what a reviewer would
+State on 2026-12-09: figures 1–11 and S1–S3 drafted (`figures/paper/`, legends in
+`figures/paper/CAPTIONS.md`, rebuilt by `build_captions.py`). Pathologist rounds 1
+and 2 graded (`PATHOLOGIST_ROUND1_RESULTS.md`). Ordered by what a reviewer would
 reject the paper for first.
 
-## 1. Pathologist round 2 (blocks the expert-loop claim)
+## Done since 2026-11-28
 
-- **Why:** round 1 has 24 answer-key fields from one reader and no measure of her
-  own consistency. A reviewer's first question is "how close can anyone get to
-  her?"; repeat reads answer it.
-- **What:** `select` with `--reference-n 12 --reference-repeat 5`, and raise the
-  negative quota (CCl₄ and chow fields): only 7 of her 46 work fields were
-  fat-free, and fat-free tissue is where every arm failed.
-- **Ask her in the brief:** where she draws macro vs microvesicular for isolated
-  10–40 µm² objects. She split them about evenly (Fig 10A), and the paper has to
-  state one definition.
-- **Cost:** one ~70–90 min session.
+- **Pathologist round 2.** 36 held-back fields in total (24 + 12), her repeat-read
+  Dice 0.792 (the ceiling). The round-1+2 corrector students (`r8`) beat the
+  teacher students by +0.027 [+0.007, +0.049] Dice (Fig 10C) and pass every gate: worst CCl₄
+  slide 0.25% / 0.23%, AUC 1.000 in every fold (Fig 10).
+- **Macro vs micro.** Recommended, on her definition (results doc): the grade
+  counts macro (large and small droplet); micro is a separate field or region
+  call. Her micro objects count as not-macro in every Dice. To confirm with her
+  and the PI before writing.
+- **A shipped model.** `outputs/unet/final_r8/seed{0,1}`: the r8 recipe on every
+  batch (`cluster/unet_final.sbatch`). R22-354 chow max 0.38% / 0.29%, NASH min
+  13.3% / 13.1%.
+- **Whole-slide census.** The final model on every tissue tile of 259 slides
+  (658,469 tiles; Fig 11). CCl₄ mean 0.13%, worst 0.41%; R22-354 chow 0.06–0.21%,
+  NASH 12.0–14.8%; Spearman ρ = 0.99 against the teacher's own every-tile run.
+  One slide (R26-122-14) is a truncated file.
+- **Wider Liver-Quant comparison.** Both detectors on the same 120 tiles of every
+  R25-264, CCl₄ and R22-354 slide (Fig 9B–D): MASH ρ = 0.996, pixel Dice 0.75;
+  Liver-Quant calls more false fat on every CCl₄ slide (0.62% vs 0.17% mean);
+  both separate the diets, ours with the larger effect (d 15.1 vs 10.6).
 
-## 2. One definition of "macro fat", stated and applied everywhere
+## 1. Optional pathologist round 3: microvesicular regions
 
-- The teacher uses a 40 µm² floor; she has none. Either adopt her calls (the
-  corrector arm) or keep the floor and report her agreement under it. Decide
-  after round 2, then re-run every figure under that one definition.
+- Only if the paper is to report micro as an output rather than a stated
+  exclusion. She paints micro regions in the app (it supports region painting);
+  12–20 fields chosen where the teacher's `micro` class is densest.
+- Without it, the paper states the definition and reports macro only, which is
+  what every figure already does.
 
-## 3. A shipped model
+## 2. Figures 3, 4 and 8 from full-slide values (optional)
 
-- The corrector arm (`r7_corr`) is the one that moves the students toward her
-  (+0.030 [+0.012, +0.052], each seed clearing zero). It fails the CCl₄ gate
-  at the default output; `mashpath.hitl.floorcal` sets its output on CCl₄ alone.
-  If it passes there, train one model on all batches with that recipe for the
-  whole-slide census; the eight folds stay as the evidence.
+- They use 60- or 120-tile samples. The census (Fig 11) and the teacher's
+  every-tile run (`outputs/hitl/nonliver/cohort_corrected.csv`) agree with them
+  in rank (ρ = 0.99), so this is a robustness note in the text, not a redraw,
+  unless a reviewer asks.
 
-## 4. Whole-slide census for every figure that uses a sample
-
-- Fig 3 uses 60-tile surveys (±1.3 pp on fatty slides, Fig 5D). With the shipped
-  model, run `mashpath.viewer.precompute` on all 259 slides on Fir and redraw
-  Figs 3, 4 and 8 from full-slide values. Needs the slides on Fir (they are not
-  on the laptop).
-
-## 5. Wider Liver-Quant comparison
-
-- Fig 9 rests on 3 + 3 slides. Run both detectors on all 51 R25-264 / CCl₄
-  slides (or the whole cohort) with the same tiles.
-
-## 6. Writing
+## 3. Writing
 
 - Methods: teacher (rule set, ensemble, tuning on CCl₄), students (LOBO, recipe),
-  loop (app, corrector, protocol and its deviations), statistics (slide
-  bootstrap, pre-registered endpoints).
-- Every model-reviewed number stays labelled as such; the pathologist's numbers
-  replace them wherever she has read the same thing.
+  loop (app, corrector with the asymmetric flip-in threshold set on CCl₄,
+  protocol and its deviations, `PATHOLOGIST_LOOP_PROTOCOL.md` §10), statistics
+  (paired slide bootstrap, the one output rule: ≥ 0.5, components under 150 px
+  dropped), final model and census.
+- Every model-reviewed number (Figs 6, 7, S3) stays labelled as such; the
+  pathologist's numbers replace them wherever she has read the same thing.

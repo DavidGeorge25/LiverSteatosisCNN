@@ -134,7 +134,7 @@ ax.set_xticks([0.01, 0.1, 1, 10]); ax.set_yticks([0.01, 0.1, 1, 10])
 ax.set_xlabel("rule-based teacher, every tile (%)")
 ax.set_ylabel("final model, every tile (%)")
 ax.text(0.04, 0.96, f"{len(M)} slides\nSpearman ρ = {rho:.2f}", transform=ax.transAxes, va="top", fontsize=6.5)
-ax.grid(lw=0.4, color="#e6e5e1")
+ax.grid(lw=0.4, color="#e6e5e1"); ax.set_axisbelow(True)
 letter(ax, "B", x=-0.28)
 
 save(fig, "fig11_census")

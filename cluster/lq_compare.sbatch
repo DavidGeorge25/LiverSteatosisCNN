@@ -9,6 +9,10 @@
 # same 120 random tissue tiles (mashpath.baselines.compare).
 set -euo pipefail
 source "${MASHPATH_ROOT:-/scratch/$USER/mashpath}/cluster/fir_env.sh"
+# One BLAS thread, after fir_env.sh (which sets OMP_NUM_THREADS to the
+# allocation). Threaded BLAS spun forever inside skimage's moments (eccentricity)
+# on six large CCl4 slides on 2026-12-09; single-threaded, the same tile takes 0.1 s.
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 BLIS_NUM_THREADS=1 FLEXIBLAS_NUM_THREADS=1
 SLIDE=$(sed -n "${SLURM_ARRAY_TASK_ID}p" "$1")
 STEM=$(basename "$SLIDE"); STEM="${STEM%.*}"
 cp "$SLIDE" "$SLURM_TMPDIR/"
