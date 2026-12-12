@@ -201,3 +201,16 @@ and the reason, and the affected numbers are labelled post hoc.
   (`ccl4_cut.pkl`): **0.85** (CCl₄ label fat mean 0.148%, worst 0.295%,
   teacher 0.157% / 0.296%); flip-out 0.5. Dataset `dataset_r8corr`, students
   `r8_corr_s{0,1}`.
+- 2026-12-12 (round 3 built, **deviation 6**). A final answer-key round,
+  `r3_path`, 18 fields, no work tiles: 29 of her 36 held-back fields hold
+  under 5% fat, so agreement on steatotic liver rested on 7 fields. The frozen
+  `reference_set.csv` has no fatty fields left, so 15 new held-back fields come
+  from the slide-disjoint reference pool (`sets/reference.txt`; no pool tile
+  is in any training set), outside the frozen 48. Chosen by rule, with no
+  model output: not read before, tissue ≥ 0.9, teacher fat ≥ 5% (7 at
+  5–15%, 8 at ≥ 15%), not flagged non-liver, one per slide, batches
+  round-robin, seed 3 (`outputs/hitl/select_r3.py`, `rounds/r3_path/checks.txt`).
+  Plus 3 blind repeats of earlier held-back fields where her fat was ≥ 5%,
+  for her consistency on fatty liver. Scored like the 36: each field by the
+  fold that held its batch out, default output. Site
+  steatosis-review-r3.pages.dev.
