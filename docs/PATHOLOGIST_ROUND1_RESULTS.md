@@ -218,3 +218,20 @@ chosen as the most permissive one keeping the worst CCl₄ slide ≤ 0.35%, r8
 reaches Dice 0.424 / 0.436 and its fat bias falls to −0.23 / −0.33 pp, but a
 chow mouse then reads 1.27% (seed 0). The default output is the recommended
 one; the permissive setting is reported as the trade-off it is.
+
+## Where the 36-field Dice comes from (2026-12-12)
+
+Same per-field rows as above (`floorcal_fir3/*.pkl`, default output). 29 of the
+36 fields hold under 5% fat by her reference, and on a near-empty field a few
+pixels decide the Dice, so the mean is dominated by them:
+
+| students | mean, all 36 | 7 fields ≥ 5% fat | 29 fields < 5% | pooled over all pixels | her fat found | its fat she agrees with |
+| --- | --- | --- | --- | --- | --- | --- |
+| v4, seed 0 / 1 | 0.364 / 0.362 | 0.792 / 0.782 | 0.261 / 0.261 | 0.738 / 0.726 | 65% / 64% | 86% / 84% |
+| r8, seed 0 / 1 | 0.392 / 0.388 | 0.859 / 0.845 | 0.280 / 0.278 | 0.802 / 0.782 | 75% / 72% | 87% / 85% |
+
+The remaining gap is mostly fat the model misses (a quarter of hers), not fat
+it invents. Her 0.792 repeat-read Dice is not comparable to the fatty-field
+column: it averages 5 fields, one of them empty-vs-trace at 0.000, and both of
+her reads start from the same pre-drawn outlines. Only 7 test fields are fatty
+(one grade 2, none grade 3), which is the test set's main weakness.
