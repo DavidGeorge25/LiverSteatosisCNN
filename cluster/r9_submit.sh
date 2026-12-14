@@ -21,7 +21,7 @@ cp -al "$SRC/labels" "$D/labels"
 cp -al "$SRC/confidence" "$D/confidence"
 rsync -a "$CH/labels/" "$D/labels/"
 rsync -a "$CH/confidence/" "$D/confidence/"
-cp "$CH/hard_negatives.txt" "$D/"
+cp "$CH/hard_negatives.txt" "$CH/known_negatives.txt" "$D/"
 ln -s "$(readlink -f $O/dataset_r8corr_reserved)" "${D}_reserved"
 echo "changed: $(ls $CH/labels | wc -l) labels; hard negatives: $(grep -c . $D/hard_negatives.txt)"
 
@@ -34,5 +34,6 @@ for s in 0 1; do
     cluster/unet.sbatch $D/batches.txt r9lab_s$s $ARGS --seed $s
   sbatch --parsable --export=ALL --exclude=$X --time=3:00:00 --array=1-8 --job-name=r9neg_s$s \
     cluster/unet.sbatch $D/batches.txt r9neg_s$s $ARGS --seed $s \
-    --empty-penalty 0.05 --empty-topk 150 --oversample-ids $D/hard_negatives.txt --oversample-factor 4
+    --empty-penalty 0.05 --empty-topk 150 --empty-penalty-ids $D/known_negatives.txt \
+    --oversample-ids $D/hard_negatives.txt --oversample-factor 4
 done

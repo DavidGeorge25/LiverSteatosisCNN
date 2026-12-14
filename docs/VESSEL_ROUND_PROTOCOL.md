@@ -68,4 +68,17 @@ the larger primary Δ. Otherwise r8 stays, and the result is reported as it is.
 
 ## Deviations
 
-None yet. Any change after the first r9 number is seen goes here with its date.
+1. **2026-12-14, during the review, before any r9 student existed.** The review
+   showed that most objects the r8 student predicts outside the label are real
+   droplets the label misses, including whole steatotic tiles with an empty
+   label (pale or grey stains, where the detector's white threshold finds
+   nothing), and that true vessels are mostly on CCl4. An empty-crop penalty on
+   every empty-label crop would therefore charge the student for correct fat.
+   The r9neg term is restricted (`--empty-penalty-ids`) to crops from tiles
+   known to be fat-free: the round's hard negatives, every CCl4 tile, and the
+   tiles the non-liver filter flags (`outputs/hitl/nonliver/flagged.txt`).
+   Weight (0.05), top-k (150) and the oversampling are unchanged. On the CCl4
+   fold the CCl4 tiles are held out, so its CCl4 gate stays a held-out test.
+   Also observed: the red-cell ring test (`ery_frac` ≥ 0.05) mostly fires on
+   strongly eosinophilic cytoplasm, not on vessels, so the "vessel" stratum
+   is in practice a strongly-stained-tissue stratum.

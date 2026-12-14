@@ -148,6 +148,11 @@ class UNetConfig:
     # output rule's minimum component: a 150 px false droplet costs the crop.
     empty_penalty: float = 0.0
     empty_topk: int = 150
+    # If set, the empty-crop term applies only to crops from the tiles listed
+    # here (known fat-free tissue: reviewed hard negatives, CCl4, non-liver).
+    # Without it every empty-label crop is charged, which also punishes fat a
+    # label missed -- and labels miss whole steatotic tiles (pale stains).
+    empty_penalty_ids: str = ""
     # Tiles listed in this file (one id per line) appear `oversample_factor`
     # times in the fit set, which is then shuffled once by `seed` (the 512-row
     # shuffle buffer alone would leave the copies at the end of each epoch).
@@ -369,7 +374,10 @@ def make_loss(cfg: "UNetConfig"):
     legacy_plus = cfg.legacy_batch_weight and cfg.empty_penalty > 0
 
     def loss(y_true, y_pred, sample_weight=None):
-        if sample_weight is None and y_true.shape[-1] == 2:
+        flag = None
+        if sample_weight is None and y_true.shape[-1] == 3:
+            y_true, sample_weight, flag = y_true[..., 0:1], y_true[..., 1:2], y_true[..., 2:3]
+        elif sample_weight is None and y_true.shape[-1] == 2:
             y_true, sample_weight = y_true[..., 0:1], y_true[..., 1:2]
         if legacy_plus:
             base = weighted_bce(y_true, y_pred, None)
@@ -377,7 +385,7 @@ def make_loss(cfg: "UNetConfig"):
                 base = base + cfg.dice_weight * soft_dice_loss(y_true, y_pred)
             if sample_weight is not None:
                 base = base * K.mean(sample_weight)
-            return base + cfg.empty_penalty * empty_crop_penalty(y_true, y_pred, cfg.empty_topk)
+            return base + cfg.empty_penalty * empty_crop_penalty(y_true, y_pred, cfg.empty_topk, flag)
         if sample_weight is None or cfg.weight_mode == "vote_fraction":
             w_bce = sample_weight
         else:
@@ -399,15 +407,17 @@ def make_loss(cfg: "UNetConfig"):
     return loss
 
 
-def empty_crop_penalty(y_true, y_pred, k: int = 150):
+def empty_crop_penalty(y_true, y_pred, k: int = 150, flag=None):
     """Mean over the batch of -log(1 - top-k mean probability) on crops whose
-    label is empty; crops with any label fat contribute 0. See
-    `UNetConfig.empty_penalty`."""
+    label is empty (and, with `flag`, whose tile is listed as known fat-free);
+    other crops contribute 0. See `UNetConfig.empty_penalty`."""
     import keras.ops as K
     b = K.shape(y_pred)[0]
     p = K.reshape(y_pred, (b, -1))
     y = K.reshape(y_true, (b, -1))
     empty = K.cast(K.sum(y, axis=1) < 0.5, p.dtype)
+    if flag is not None:
+        empty = empty * K.max(K.reshape(flag, (b, -1)), axis=1)
     top = K.top_k(p, k)[0]
     m = K.clip(K.mean(top, axis=1), 0.0, 1.0 - 1e-6)
     return K.sum(-K.log(1.0 - m) * empty) / K.cast(b, p.dtype)
@@ -474,6 +484,15 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
     root = Path(root)
     imgs, labs, confs = _paths(df, root)
     bs = batch_size or cfg.batch_size
+    # A per-tile flag rides as a second weight channel when the empty-crop term
+    # is restricted to listed tiles; every other run keeps the 1-channel weight.
+    use_flag = bool(cfg.empty_penalty and cfg.empty_penalty_ids)
+    if use_flag:
+        listed = set(Path(cfg.empty_penalty_ids).read_text().split())
+        flags = [1.0 if i in listed else 0.0 for i in df["id"]]
+    else:
+        flags = [0.0] * len(imgs)
+    nw = 2 if use_flag else 1
 
     aug = None
     if training and cfg.augment != "none":
@@ -487,10 +506,12 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
     def _read(p, channels=3):
         return tf.image.decode_png(tf.io.read_file(p), channels=channels)
 
-    def load(ip, lp, cp):
+    def load(ip, lp, cp, fl):
         x = tf.cast(_read(ip), tf.float32) / 255.0
         y = tf.cast(_read(lp)[..., :1], tf.float32) / 255.0
         w = tf.cast(_read(cp)[..., :1], tf.float32) / 255.0
+        if use_flag:
+            w = tf.concat([w, tf.ones_like(w) * fl], axis=-1)
         return x, y, w
 
     def crop(x, y, w):
@@ -498,8 +519,8 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
         # registered. Concatenating first is the only way tf.image.random_crop
         # can be trusted to use one window.
         s = tf.concat([x, y, w], axis=-1)
-        s = tf.image.random_crop(s, (cfg.crop, cfg.crop, 5))
-        return s[..., :3], s[..., 3:4], s[..., 4:5]
+        s = tf.image.random_crop(s, (cfg.crop, cfg.crop, 4 + nw))
+        return s[..., :3], s[..., 3:4], s[..., 4:]
 
     def geometric(x, y, w):
         # Free and exactly correct for histology: a liver section has no
@@ -509,7 +530,7 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
         s = tf.image.random_flip_left_right(s)
         s = tf.image.random_flip_up_down(s)
         s = tf.image.rot90(s, tf.random.uniform((), 0, 4, tf.int32))
-        return s[..., :3], s[..., 3:4], s[..., 4:5]
+        return s[..., :3], s[..., 3:4], s[..., 4:]
 
     def colour(x, y, w):
         def _np(a):
@@ -540,11 +561,11 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
         and so is applied in `make_loss` too, after `weight_mode`.
         """
         if not cfg.confidence_weighting:
-            w = tf.ones_like(w)
+            w = tf.concat([tf.ones_like(w[..., :1]), w[..., 1:]], axis=-1)
         return x, y, w
 
     AUTO = tf.data.AUTOTUNE
-    ds = tf.data.Dataset.from_tensor_slices((imgs, labs, confs))
+    ds = tf.data.Dataset.from_tensor_slices((imgs, labs, confs, tf.constant(flags, tf.float32)))
     if training:
         ds = ds.shuffle(min(cfg.shuffle_buffer, len(imgs)), seed=cfg.seed,
                         reshuffle_each_iteration=True)
@@ -900,6 +921,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--empty-penalty", type=float, default=None,
                    help="weight of the empty-label-crop term (UNetConfig.empty_penalty)")
     p.add_argument("--empty-topk", type=int, default=None)
+    p.add_argument("--empty-penalty-ids", default=None,
+                   help="file of tile ids the empty-crop term is restricted to")
     p.add_argument("--oversample-ids", default=None,
                    help="file of tile ids to repeat in the fit set")
     p.add_argument("--oversample-factor", type=int, default=None)
@@ -916,6 +939,7 @@ def main(argv: list[str] | None = None) -> int:
                  ("dice_target", a.dice_target),
                  ("learning_rate", a.learning_rate), ("seed", a.seed),
                  ("empty_penalty", a.empty_penalty), ("empty_topk", a.empty_topk),
+                 ("empty_penalty_ids", a.empty_penalty_ids),
                  ("oversample_ids", a.oversample_ids),
                  ("oversample_factor", a.oversample_factor)):
         if v is not None:
