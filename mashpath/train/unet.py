@@ -138,6 +138,22 @@ class UNetConfig:
     # this class balance collapses to an empty mask -- see `soft_dice_loss`.
     dice_weight: float = 1.0
     seed: int = 0
+    # Fat on an EMPTY-label crop, charged at the crop's price (STEATOSIS_TRAINING
+    # §8f's "next lever"). Under `legacy_batch_weight` a crop with no fat in its
+    # label is trained only in proportion to its batch-mates' fat, and a batch of
+    # them not at all, so a lumen the label leaves empty costs the student
+    # nothing to paint. With `empty_penalty` > 0 each empty-label crop adds
+    # -log(1 - mean of its `empty_topk` most confident pixels), averaged over
+    # the batch and NOT scaled by the batch weight. `empty_topk` = 150 is the
+    # output rule's minimum component: a 150 px false droplet costs the crop.
+    empty_penalty: float = 0.0
+    empty_topk: int = 150
+    # Tiles listed in this file (one id per line) appear `oversample_factor`
+    # times in the fit set, which is then shuffled once by `seed` (the 512-row
+    # shuffle buffer alone would leave the copies at the end of each epoch).
+    # The dev split is drawn first, so no copy can reach it.
+    oversample_ids: str = ""
+    oversample_factor: int = 1
 
     def to_dict(self) -> dict:
         return {k: getattr(self, k) for k in self.__dataclass_fields__}
@@ -347,10 +363,21 @@ def make_loss(cfg: "UNetConfig"):
     # target of all ones would ask for fat everywhere -- so the Dice then
     # falls back to the hard label, which is the unweighted Dice either way.
     soft_target = cfg.dice_target == "soft" and cfg.confidence_weighting
+    # Legacy recipe plus the empty-crop term: the weight is packed so the term
+    # can escape the batch scaling, and the legacy part is rebuilt by hand
+    # (unweighted BCE + hard-label Dice, times the batch's mean weight).
+    legacy_plus = cfg.legacy_batch_weight and cfg.empty_penalty > 0
 
     def loss(y_true, y_pred, sample_weight=None):
         if sample_weight is None and y_true.shape[-1] == 2:
             y_true, sample_weight = y_true[..., 0:1], y_true[..., 1:2]
+        if legacy_plus:
+            base = weighted_bce(y_true, y_pred, None)
+            if cfg.dice_weight:
+                base = base + cfg.dice_weight * soft_dice_loss(y_true, y_pred)
+            if sample_weight is not None:
+                base = base * K.mean(sample_weight)
+            return base + cfg.empty_penalty * empty_crop_penalty(y_true, y_pred, cfg.empty_topk)
         if sample_weight is None or cfg.weight_mode == "vote_fraction":
             w_bce = sample_weight
         else:
@@ -370,6 +397,20 @@ def make_loss(cfg: "UNetConfig"):
         return out
     loss.__name__ = "weighted_bce_dice"
     return loss
+
+
+def empty_crop_penalty(y_true, y_pred, k: int = 150):
+    """Mean over the batch of -log(1 - top-k mean probability) on crops whose
+    label is empty; crops with any label fat contribute 0. See
+    `UNetConfig.empty_penalty`."""
+    import keras.ops as K
+    b = K.shape(y_pred)[0]
+    p = K.reshape(y_pred, (b, -1))
+    y = K.reshape(y_true, (b, -1))
+    empty = K.cast(K.sum(y, axis=1) < 0.5, p.dtype)
+    top = K.top_k(p, k)[0]
+    m = K.clip(K.mean(top, axis=1), 0.0, 1.0 - 1e-6)
+    return K.sum(-K.log(1.0 - m) * empty) / K.cast(b, p.dtype)
 
 
 def pack_weights(ds):
@@ -749,6 +790,12 @@ def train_fold(manifest: pd.DataFrame, root: str | Path, held_out: str | None,
                          f"{len(tr)} train, {len(va)} validation rows")
 
     fit_df, dev_df = _dev_split(tr, cfg.dev_fraction, cfg.seed)
+    if cfg.oversample_ids and cfg.oversample_factor > 1:
+        ids = set(Path(cfg.oversample_ids).read_text().split())
+        extra = fit_df[fit_df["id"].isin(ids)]
+        fit_df = pd.concat([fit_df] + [extra] * (cfg.oversample_factor - 1), ignore_index=True)
+        fit_df = fit_df.sample(frac=1.0, random_state=cfg.seed).reset_index(drop=True)
+        print(f"oversampled {len(extra)} listed fit tiles x{cfg.oversample_factor}", flush=True)
     print(f"fit {len(fit_df)} rows / {fit_df.slide.nunique()} slides   "
           f"dev {len(dev_df)} rows / {dev_df.slide.nunique()} slides   "
           f"held-out {len(va)} rows / {va.slide.nunique()} slides", flush=True)
@@ -757,7 +804,7 @@ def train_fold(manifest: pd.DataFrame, root: str | Path, held_out: str | None,
     model = build_unet(cfg)
     model.compile(optimizer=keras.optimizers.Adam(cfg.learning_rate),
                   loss=make_loss(cfg))
-    pack = (lambda ds: ds) if cfg.legacy_batch_weight else pack_weights
+    pack = (lambda ds: ds) if (cfg.legacy_batch_weight and not cfg.empty_penalty) else pack_weights
     hist = model.fit(
         # Packed, so the per-pixel weight reaches the loss: see `pack_weights`.
         pack(make_dataset(fit_df, root, cfg, training=True)),
@@ -850,6 +897,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--augment", default=None, choices=["none", "mild", "strong"])
     p.add_argument("--stain-normalize", default=None,
                    choices=["none", "macenko", "reinhard"])
+    p.add_argument("--empty-penalty", type=float, default=None,
+                   help="weight of the empty-label-crop term (UNetConfig.empty_penalty)")
+    p.add_argument("--empty-topk", type=int, default=None)
+    p.add_argument("--oversample-ids", default=None,
+                   help="file of tile ids to repeat in the fit set")
+    p.add_argument("--oversample-factor", type=int, default=None)
     a = p.parse_args(argv)
 
     cfg = UNetConfig()
@@ -861,7 +914,10 @@ def main(argv: list[str] | None = None) -> int:
                  ("confidence_floor", a.confidence_floor),
                  ("dice_weight", a.dice_weight),
                  ("dice_target", a.dice_target),
-                 ("learning_rate", a.learning_rate), ("seed", a.seed)):
+                 ("learning_rate", a.learning_rate), ("seed", a.seed),
+                 ("empty_penalty", a.empty_penalty), ("empty_topk", a.empty_topk),
+                 ("oversample_ids", a.oversample_ids),
+                 ("oversample_factor", a.oversample_factor)):
         if v is not None:
             setattr(cfg, k, v)
     if a.no_confidence:
