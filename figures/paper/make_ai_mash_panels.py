@@ -101,7 +101,7 @@ def tag(ax, s):
 
 # ================================================================ data
 REPORT = json.loads((F3 / "report_all.json").read_text())
-STAGES = [("v4", "U-Net"), ("corr", "Round 1"), ("r8", "Round 2")]
+STAGES = [("v4", "U-Net"), ("corr", "After round 1"), ("r8", "After round 2")]
 
 
 def pooled(fat, inter, ref):
@@ -181,7 +181,7 @@ def stage_axes(ax, key, title, fmt, ylim, below):
     for x, v in zip(xs, means):
         ax.annotate(fmt(v), (x, v), textcoords="offset points", xytext=(0, -11 if below else 7), ha="center",
                     fontsize=6, color=INK2 if x == 0 else BLUE, fontweight="bold")
-    ax.set_xticks(xs, ["Pseudo-\nlabels"] + [s.replace(" ", "\n") for _, s in STAGES], fontsize=5.8)
+    ax.set_xticks(xs, ["Pseudo-\nlabels"] + [s.replace("After ", "After\n") for _, s in STAGES], fontsize=5.8)
     ax.tick_params(axis="x", length=0)
     ax.set_xlim(-0.45, len(STAGES) + 0.45)
     ax.set_ylim(*ylim)
@@ -190,7 +190,7 @@ def stage_axes(ax, key, title, fmt, ylim, below):
     ax.set_axisbelow(True)
 
 
-fig = plt.figure(figsize=(DOUBLE, 158 * MM))
+fig = plt.figure(figsize=(DOUBLE, 170 * MM))
 H = fig.get_figheight()
 # A: pseudo-labels
 cols = [("steatotic_severe", "MASH, severe", 27.8), ("steatotic_moderate", "MASH, moderate", 7.8),
@@ -205,31 +205,24 @@ for j, (stem, head, pct) in enumerate(cols):
     if j == 2:
         scalebar(ax, 50, MPP, 512, color="black")
 letter(fig, "A", 0.0, 0.962)
+fig.text(x0 + 3 * w_img + 2 * gap, 0.976, "Green outline = pseudo-label (fat)", ha="right", va="bottom",
+         fontsize=6.3, color="#1a8a3a")
 # B: the three numbers over training, plus false fat
-bw, bg, by, bh = 0.175, 0.07, 0.36, 0.2
+bw, bg, by, bh = 0.175, 0.07, 0.395, 0.175
 axs = [fig.add_axes([0.075 + k * (bw + bg), by, bw, bh]) for k in range(4)]
-stage_axes(axs[0], "dice", "Accuracy (Dice)", lambda v: f"{v:.2f}", (0.62, 0.84), True)
-stage_axes(axs[1], "missed", "Missed fat (%)", lambda v: f"{v:.0f}%", (0, 45), False)
-stage_axes(axs[2], "wrong", "Wrong fat (%)", lambda v: f"{v:.0f}%", (0, 25), False)
-ax = axs[3]
-xs = np.arange(len(STAGES) + 1)
-for key, mk, lab in (("ccl4_worst", "o", "worst CCl$_4$ slide"), ("chow_max", "s", "highest chow mouse")):
-    ax.scatter([0], [teacher[key]], marker=mk, s=15, color=GREY, zorder=3)
-    for j, (run, _) in enumerate(STAGES, start=1):
-        v = [REPORT[run]["default"][key], REPORT[run + "_s1"]["default"][key]]
-        ax.scatter([j - 0.08, j + 0.08], v, marker=mk, s=13, color=BLUE, alpha=0.8, lw=0, zorder=3,
-                   label=lab if j == 1 else None)
-ax.axhline(0.35, color=ORANGE, lw=0.8, ls="--")
-ax.text(-0.35, 0.365, "limit 0.35%", color=ORANGE, fontsize=5.6, ha="left", va="bottom")
-ax.set_ylim(0, 0.62)
-ax.set_xticks(xs, ["Pseudo-\nlabels"] + [s.replace(" ", "\n") for _, s in STAGES], fontsize=5.8)
-ax.tick_params(axis="x", length=0)
-ax.set_xlim(-0.45, len(STAGES) + 0.45)
-ax.set_title("False fat, fat-free liver (%)", fontsize=6.8, loc="center", pad=4)
-ax.legend(loc="upper left", fontsize=5.6, handletextpad=0.1, borderaxespad=0.2)
-ax.grid(axis="y", color=GRID, lw=0.5)
-ax.set_axisbelow(True)
-letter(fig, "B", 0.0, by + bh + 0.035)
+stage_axes(axs[0], "dice", "Accuracy (pooled Dice)\nhigher is better", lambda v: f"{v:.2f}", (0.62, 0.84), True)
+stage_axes(axs[1], "missed", "Missed fat (%)\nlower is better", lambda v: f"{v:.0f}%", (0, 45), False)
+stage_axes(axs[2], "wrong", "Wrong fat (%)\nlower is better", lambda v: f"{v:.0f}%", (0, 25), False)
+stage_axes(axs[3], "ccl4_worst", "False fat on CCl$_4$ liver (%)\nworst of 37 slides", lambda v: f"{v:.2f}", (0, 0.45), True)
+axs[3].axhline(0.35, color=ORANGE, lw=0.8, ls="--", zorder=1)
+axs[3].text(-0.4, 0.36, "limit set before training", color=ORANGE, fontsize=5.6, ha="left", va="bottom")
+from matplotlib.lines import Line2D
+key = [Line2D([], [], ls="", marker="o", ms=4.6, color=GREY, label="pseudo-labels (no training)"),
+       Line2D([], [], ls="-", lw=1.2, marker="o", ms=4.6, color=BLUE, label="U-Net, mean of 2 training runs"),
+       Line2D([], [], ls="", marker="o", ms=3, color=BLUE, alpha=0.4, label="each training run")]
+fig.legend(handles=key, loc="upper center", bbox_to_anchor=(0.5, by - 0.058), ncol=3, fontsize=6.2,
+           frameon=False, handletextpad=0.3, columnspacing=2.0)
+letter(fig, "B", 0.0, by + bh + 0.045)
 # C: what the pathologist changed in the pseudo-labels (round 1 work fields)
 o = pd.read_pickle(ROOT / "outputs/hitl/ingested/r1_path/objects_joined.pkl")
 o["path_fat"] = (o.verdict == "fat_macro") | ((o.verdict == "UNCHANGED") & (o.tclass == "macro"))
@@ -246,7 +239,7 @@ rem_map = {"vessel": "vessel / sinusoid", "fat_micro": "microvesicular", "cleari
 rems = (100 * rem.groupby("verdict").area.sum() / A_lab).rename(index=rem_map).reindex(list(rem_map.values())).fillna(0)
 print(f"Fig 2C: added {100 * add.area.sum() / A_path:.1f}% of pathologist fat, removed {100 * rem.area.sum() / A_lab:.1f}% of label fat")
 print(adds.round(1).to_dict(), rems.round(1).to_dict())
-cy, ch = 0.055, 0.165
+cy, ch = 0.05, 0.15
 for k, (vals, colr, title) in enumerate((
         (rems, ORANGE, f"Removed by the pathologist\n({100 * rem.area.sum() / A_lab:.0f}% of pseudo-label fat area)"),
         (adds, BLUE, f"Added by the pathologist\n({100 * add.area.sum() / A_path:.0f}% of pathologist fat area)"))):
@@ -291,7 +284,9 @@ for a_ in (ax.xaxis, ax.yaxis):
     a_.set_major_locator(plt.FixedLocator([0, 1, 5, 10, 20, 30]))
 ax.set_xlabel("Pathologist (% fat area)")
 ax.set_ylabel("Model (% fat area)")
-ax.text(0.04, 0.96, f"n = 36 fields\nr = {r:.2f}", transform=ax.transAxes, va="top", fontsize=6.5)
+ax.text(0.04, 0.96, f"36 fields, one dot each\nr = {r:.2f}", transform=ax.transAxes, va="top", fontsize=6.5)
+ax.text(0.04, 0.84, "dashed: model = pathologist\ngrey lines: grade cut-offs (5%, 33%)", transform=ax.transAxes,
+        va="top", ha="left", fontsize=5.6, color=INK2)
 letter(fig, "A", 0.0, 0.965)
 # B: grade agreement
 ax = fig.add_axes([0.58, 0.69, 0.3, 0.3 * DOUBLE / H])
@@ -317,7 +312,7 @@ ax.set_ylabel("Pathologist grade")
 ax.tick_params(length=0)
 for s_ in ax.spines.values():
     s_.set_visible(False)
-ax.text(G / 2, -0.12, f"{agree}/{len(gh)} agree, κ = {kappa:.2f}", ha="center", va="top", fontsize=6.5)
+ax.text(G / 2, -0.12, f"Numbers are fields. {agree} of {len(gh)} agree (dark blue), κ = {kappa:.2f}", ha="center", va="top", fontsize=6.5)
 letter(fig, "B", 0.5, 0.965)
 # C: three methods against the pathologist
 methods = []
@@ -341,8 +336,8 @@ S = pd.DataFrame(methods)
 print(S.drop(columns="color").round(3).to_string())
 cw, cg, cyy, chh = 0.165, 0.075, 0.425, 0.135
 for k, (key, title, fmt, xmax) in enumerate((
-        ("dice", "Accuracy (Dice)", "{:.2f}", 1.0), ("missed", "Missed fat (%)", "{:.0f}", 50),
-        ("wrong", "Wrong fat (%)", "{:.0f}", 40), ("r", "Correlation (r)", "{:.2f}", 1.0))):
+        ("dice", "Accuracy (pooled Dice)\nhigher is better", "{:.2f}", 1.0), ("missed", "Missed fat (%)\nlower is better", "{:.0f}", 50),
+        ("wrong", "Wrong fat (%)\nlower is better", "{:.0f}", 40), ("r", "Correlation with pathologist (r)\nhigher is better", "{:.2f}", 1.0))):
     ax = fig.add_axes([0.16 + k * (cw + cg), cyy, cw, chh])
     y = np.arange(len(S))[::-1]
     ax.barh(y, S[key], color=S.color, height=0.62)
@@ -395,7 +390,7 @@ ax.set_xlim(0, 22)
 ax.set_ylim(0, 22)
 ax.set_xlabel("Our pseudo-labels (% fat area)")
 ax.set_ylabel("Liver-Quant (% fat area)")
-ax.text(0.05, 0.96, f"{len(m_)} MASH slides\nρ = {rho:.3f}", transform=ax.transAxes, va="top", fontsize=6)
+ax.text(0.05, 0.96, f"{len(m_)} MASH slides, one dot each\nρ = {rho:.3f}\ndashed: equal values", transform=ax.transAxes, va="top", fontsize=6)
 ax.grid(color=GRID, lw=0.5)
 ax.set_axisbelow(True)
 letter(fig, "E", 0.525, ey + eh + 0.02)
@@ -406,9 +401,11 @@ ax.scatter(np.zeros(len(c_)), c_.ours_fat_pct, s=8, color=GREY, zorder=3)
 ax.scatter(np.ones(len(c_)), c_.theirs_fat_pct, s=8, color=ORANGE, zorder=3)
 for x_, col in ((0, "ours_fat_pct"), (1, "theirs_fat_pct")):
     ax.plot([x_ - 0.2, x_ + 0.2], [c_[col].mean()] * 2, color=INK, lw=1.1, zorder=4)
+    ax.text(x_ + 0.24, c_[col].mean(), f"{c_[col].mean():.2f}", fontsize=5.8, va="center", color=INK)
 ax.set_xticks([0, 1], ["Pseudo-\nlabels", "Liver-\nQuant"])
+ax.set_xlabel("line = one slide; bar = mean", fontsize=5.6, color=INK2)
 ax.tick_params(axis="x", length=0)
-ax.set_xlim(-0.45, 1.45)
+ax.set_xlim(-0.45, 1.65)
 ax.set_ylim(0, 1.3)
 ax.set_ylabel("False fat, 37 CCl$_4$ slides (%)")
 ax.grid(axis="y", color=GRID, lw=0.5)
@@ -468,6 +465,8 @@ ax.set_xticks(range(len(order)), [f"{g}\n(n={int((C.group == g).sum())})" for g 
 ax.tick_params(axis="x", length=0)
 ax.axvline(3.5, color=LIGHT, lw=0.8)
 ax.text(3.5 + (len(rest) + 1) / 2, 38, "Group labels needed", ha="center", va="center", fontsize=6.3, color=INK2)
+ax.text(1.5, 38, "one dot = one slide, bar = median", ha="center", va="center", fontsize=6.3, color=INK2)
+ax.text(len(order) - 0.45, 0.43, "0.5%", ha="right", va="top", fontsize=5.8, color=INK2)
 ax.set_ylabel("Steatosis per slide (% fat area, log)")
 ax.grid(axis="y", color=GRID, lw=0.5)
 ax.set_axisbelow(True)
