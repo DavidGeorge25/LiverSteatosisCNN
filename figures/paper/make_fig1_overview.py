@@ -186,7 +186,7 @@ app_top = 53.0
 img(app, 5.5, app_top - app_h, app_w, app_h)
 Ybox = app_top - app_h / 2 - Hbox / 2
 ax.text(5.5, app_top - app_h - 1.2,
-        "Review app: fields picked where the student is\nuncertain or disagrees with the teacher; ~1 min each",
+        "Review app: fields picked where the student is\nuncertain or disagrees with the teacher; 2.5–4 min each",
         fontsize=6, color=INK2, va="top", linespacing=1.25)
 
 bw = 35.0; g2 = 7.0
