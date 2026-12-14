@@ -32,8 +32,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 from mashpath.hitl.mine import MIN_PX, T, _read, predicted
 
-VERDICTS = ("fat_macro", "vessel", "clearing", "artifact", "nonliver", "unsure")
-NOT_FAT = {"vessel", "clearing", "artifact", "nonliver"}
+VERDICTS = ("fat_macro", "fat_micro", "vessel", "clearing", "artifact", "nonliver", "unsure")
+NOT_FAT = {"fat_micro", "vessel", "clearing", "artifact", "nonliver"}   # micro is not macro (her definition)
 SCALE = 1.5
 
 
@@ -50,26 +50,56 @@ def suspects(c: pd.DataFrame) -> pd.DataFrame:
     return s
 
 
-def pick(mine: Path, n: int, out: Path, seed: int = 0) -> None:
+def pick(mine: Path, n: int, out: Path, seed: int = 0, exclude: set[str] | None = None,
+         max_objects: int = 25) -> None:
+    """Four strata, each spread over batches, so the round answers four questions:
+
+      vessel     predicted-only objects with vessel evidence (red-cell ring or a
+                 vessel-sized white space): is the student painting lumens?
+      empty      predicted-only objects on tiles whose label is empty
+      label      label objects with vessel evidence: does the label itself hold lumens?
+      random     any tile with a predicted-only object: how often is "not in the
+                 label" really fat the label missed (the base rate)?
+
+    Shares of n: 100/60/40/40 out of 240. Each tile shows at most `max_objects`
+    of its suspects, highest score first.
+    """
     c = pd.read_csv(mine / "components.csv")
+    if exclude:
+        c = c[~c.tile_id.isin(exclude)]
     s = suspects(c)
-    per = s.groupby(["tile_id", "batch"]).agg(score=("score", "sum"), n_obj=("comp", "size"),
-                                              vessel=("ery_frac", lambda x: (x >= 0.05).sum())).reset_index()
-    per = per[per.n_obj <= 40]                       # one image has to stay readable
-    # half by score (the worst offenders), half random among the rest, spread over batches
+    vessel_sign = (s.ery_frac >= 0.05) | (s.lumen_um2 >= 3000)
+    strata = {
+        "vessel": s[(s.why == "pred_only") & vessel_sign],
+        "empty": s[(s.why == "pred_only") & s.on_empty],
+        "label": s[(s.why == "label_vessel_sign") & ((s.lumen_um2 >= 3000) | (s.ery_frac >= 0.1))],
+        "random": s[s.why == "pred_only"],
+    }
+    share = {"vessel": 100, "empty": 60, "label": 40, "random": 40}
     rng = np.random.default_rng(seed)
-    top = per.sort_values("score", ascending=False).groupby("batch").head(max(1, n // 16))
-    rest = per[~per.tile_id.isin(top.tile_id)]
-    k = max(0, n - len(top))
-    rnd = rest.groupby("batch", group_keys=False).apply(
-        lambda g: g.sample(min(len(g), max(1, k // per.batch.nunique())), random_state=seed))
-    sel = pd.concat([top.assign(how="top"), rnd.assign(how="random")]).head(n)
+    taken: list[tuple[str, str, str]] = []
+    used: set[str] = set()
+    for name, g in strata.items():
+        k = round(n * share[name] / 240)
+        per = g.groupby(["tile_id", "batch"]).score.sum().reset_index()
+        per = per[~per.tile_id.isin(used)]
+        nb = per.batch.nunique()
+        if name == "random":
+            pick_ = per.sample(frac=1.0, random_state=seed).groupby("batch").head(-(-k // nb))
+        else:
+            pick_ = per.sort_values("score", ascending=False).groupby("batch").head(-(-k // nb))
+        pick_ = pick_.sort_values("score", ascending=False).head(k)
+        for r in pick_.itertuples():
+            taken.append((r.tile_id, r.batch, name))
+            used.add(r.tile_id)
+    sel = pd.DataFrame(taken, columns=["tile_id", "batch", "stratum"])
+    objs = s[s.tile_id.isin(used)].sort_values("score", ascending=False).groupby("tile_id").head(max_objects)
     out.mkdir(parents=True, exist_ok=True)
     sel.to_csv(out / "picked_tiles.csv", index=False)
-    s[s.tile_id.isin(sel.tile_id)].to_csv(out / "picked_objects.csv", index=False)
+    objs.to_csv(out / "picked_objects.csv", index=False)
     (out / "picked.txt").write_text("\n".join(sel.tile_id) + "\n")
-    print(sel.groupby(["batch", "how"]).size().unstack(fill_value=0))
-    print(f"{len(sel)} tiles, {s.tile_id.isin(sel.tile_id).sum()} objects -> {out}")
+    print(sel.groupby(["batch", "stratum"]).size().unstack(fill_value=0))
+    print(f"{len(sel)} tiles, {len(objs)} objects -> {out}")
 
 
 # ------------------------------------------------------------------ kit
@@ -86,11 +116,40 @@ def objects_for(tile: str, dataset: Path, prob: np.ndarray, objs: pd.DataFrame):
     """Masks of the numbered objects, in the order they are drawn."""
     tis = _read(dataset / "tissue" / f"{tile}.png") > 127
     lab = (_read(dataset / "labels" / f"{tile}.png") > 127) & tis
-    plab, _ = predicted(prob.astype(np.float32) / 255.0, tis)
+    # probs are stored as uint8, so a pixel at exactly 0.5 can land either
+    # side of the cut: match each mined object to a component by bounding-box
+    # overlap rather than trusting the component index.
+    plab, _ = predicted((prob.astype(np.float32) + 0.5) / 255.0, tis)
     llab = cv2.connectedComponents(lab.astype(np.uint8), connectivity=8)[1]
+    boxes = {}
+    for kind, L in (("pred", plab), ("label", llab)):
+        n = int(L.max())
+        bb = []
+        for k in range(1, n + 1):
+            ys, xs = np.nonzero(L == k)
+            if len(xs):
+                bb.append((k, xs.min(), ys.min(), xs.max(), ys.max()))
+        boxes[kind] = (L, bb)
+
+    def match(kind, r):
+        L, bb = boxes[kind]
+        best, bi = 0.0, None
+        for k, x0, y0, x1, y1 in bb:
+            ix = max(0, min(x1, r.x1) - max(x0, r.x0) + 1)
+            iy = max(0, min(y1, r.y1) - max(y0, r.y0) + 1)
+            inter = ix * iy
+            union = (x1 - x0 + 1) * (y1 - y0 + 1) + (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1) - inter
+            if inter and inter / union > best:
+                best, bi = inter / union, k
+        return (L == bi) if bi is not None and best >= 0.5 else None
+
     out = []
-    for i, r in enumerate(objs.sort_values(["cy", "cx"]).itertuples(), start=1):
-        m = (plab == r.comp) if r.kind == "pred" else (llab == r.comp)
+    i = 0
+    for r in objs.sort_values(["cy", "cx"]).itertuples():
+        m = match(r.kind, r)
+        if m is None:
+            continue
+        i += 1
         out.append((i, r, m))
     return lab, out
 
@@ -214,6 +273,7 @@ def main(argv=None) -> int:
     a.add_argument("--mine", required=True)
     a.add_argument("--n", type=int, default=240)
     a.add_argument("--out", required=True)
+    a.add_argument("--exclude", action="append", default=[], help="file(s) of tile ids to leave out")
     b = sub.add_parser("kit")
     b.add_argument("--round", required=True)
     b.add_argument("--dataset", required=True)
@@ -225,7 +285,10 @@ def main(argv=None) -> int:
     c.add_argument("--out", required=True)
     x = ap.parse_args(argv)
     if x.cmd == "pick":
-        pick(Path(x.mine), x.n, Path(x.out))
+        ex = set()
+        for f in x.exclude:
+            ex |= set(Path(f).read_text().split())
+        pick(Path(x.mine), x.n, Path(x.out), exclude=ex)
     elif x.cmd == "kit":
         kit(Path(x.round), Path(x.dataset), Path(x.probs))
     else:

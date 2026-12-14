@@ -30,9 +30,15 @@ Your job: say what each numbered object really is.
   flat endothelial nuclei, red cells or pink plasma/fibrin inside or at the
   edge, collagen ring, continuous with other spaces, often elongated or larger
   than a cell, sits BETWEEN hepatocyte plates rather than inside a cell.
-* `clearing` — cytoplasmic clearing (glycogen, hydropic change, ballooning,
-  microvesicular foam): ragged/lacy edge, strands of cytoplasm crossing it,
-  pale grey not white, nucleus stays central in a swollen pale cell.
+* `fat_micro` — microvesicular steatosis: a cell full of foamy cytoplasm made of
+  many tiny, uncountable vesicles, nucleus central. If the outlined object is
+  part of such foam (not one discrete countable droplet), it is `fat_micro`.
+  A discrete droplet sitting among foamy cells is still `fat_macro`.
+* `clearing` — cytoplasmic clearing (glycogen, hydropic change, ballooning):
+  ragged/lacy edge, strands of cytoplasm crossing it, pale grey not white,
+  nucleus stays central in a swollen pale cell.
+* Some tiles are pale or greyish overall (stain or scan): droplets may look grey rather
+  than white there. Judge them by shape and rim, not brightness.
 * `artifact` — tear, crack, fold, tissue edge, bubble, out-of-focus.
 * `nonliver` — adipose, lung alveoli, lymphoid tissue.
 * `unsure` — you genuinely cannot tell. Use it rather than guess, not as a default.
