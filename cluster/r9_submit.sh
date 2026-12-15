@@ -28,7 +28,7 @@ echo "changed: $(ls $CH/labels | wc -l) labels; hard negatives: $(grep -c . $D/h
 cd /scratch/$USER/repo_r7
 export MASHPATH_ROOT=/scratch/$USER/repo_r7 MASHPATH_OUT=$O MASHPATH_DATASET=dataset_r9v
 ARGS="--epochs 11 --crop 256 --batch-size 16 --base-filters 32 --weight-mode certainty --dice-target soft --legacy-batch-weight --learning-rate 0.001 --augment strong --stain-normalize none"
-X=fc10511,fc10515,fc10518,fc10610,fc10512
+X=fc10511,fc10515,fc10518,fc10610,fc10512,fc10611
 for s in 0 1; do
   sbatch --parsable --export=ALL --exclude=$X --time=3:00:00 --array=1-8 --job-name=r9lab_s$s \
     cluster/unet.sbatch $D/batches.txt r9lab_s$s $ARGS --seed $s

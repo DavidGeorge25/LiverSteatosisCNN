@@ -153,6 +153,14 @@ class UNetConfig:
     # Without it every empty-label crop is charged, which also punishes fat a
     # label missed -- and labels miss whole steatotic tiles (pale stains).
     empty_penalty_ids: str = ""
+    # Pixel-level hard negatives: `neg_dir` (absolute, or relative to the
+    # dataset root) holds a 0/255 mask per reviewed tile of regions a reviewer
+    # confirmed are NOT macrovesicular fat (vessel, clearing, artifact, lung,
+    # micro), plus `_zero.png` for every other tile. Each batch adds
+    # `neg_weight` x the mean of -log(1 - p) over those pixels, not scaled by
+    # the batch weight, so a lumen inside a fatty crop is charged too.
+    neg_dir: str = ""
+    neg_weight: float = 0.0
     # Tiles listed in this file (one id per line) appear `oversample_factor`
     # times in the fit set, which is then shuffled once by `seed` (the 512-row
     # shuffle buffer alone would leave the copies at the end of each epoch).
@@ -371,12 +379,21 @@ def make_loss(cfg: "UNetConfig"):
     # Legacy recipe plus the empty-crop term: the weight is packed so the term
     # can escape the batch scaling, and the legacy part is rebuilt by hand
     # (unweighted BCE + hard-label Dice, times the batch's mean weight).
-    legacy_plus = cfg.legacy_batch_weight and cfg.empty_penalty > 0
+    legacy_plus = cfg.legacy_batch_weight and (cfg.empty_penalty > 0 or cfg.neg_weight > 0)
+    use_flag = bool(cfg.empty_penalty and cfg.empty_penalty_ids)
+    use_neg = bool(cfg.neg_weight and cfg.neg_dir)
+    nch = 2 + use_flag + use_neg
 
     def loss(y_true, y_pred, sample_weight=None):
-        flag = None
-        if sample_weight is None and y_true.shape[-1] == 3:
-            y_true, sample_weight, flag = y_true[..., 0:1], y_true[..., 1:2], y_true[..., 2:3]
+        flag = neg = None
+        if sample_weight is None and nch > 2 and y_true.shape[-1] == nch:
+            k = 2
+            if use_flag:
+                flag = y_true[..., k:k + 1]
+                k += 1
+            if use_neg:
+                neg = y_true[..., k:k + 1]
+            y_true, sample_weight = y_true[..., 0:1], y_true[..., 1:2]
         elif sample_weight is None and y_true.shape[-1] == 2:
             y_true, sample_weight = y_true[..., 0:1], y_true[..., 1:2]
         if legacy_plus:
@@ -385,7 +402,13 @@ def make_loss(cfg: "UNetConfig"):
                 base = base + cfg.dice_weight * soft_dice_loss(y_true, y_pred)
             if sample_weight is not None:
                 base = base * K.mean(sample_weight)
-            return base + cfg.empty_penalty * empty_crop_penalty(y_true, y_pred, cfg.empty_topk, flag)
+            out = base
+            if cfg.empty_penalty:
+                out = out + cfg.empty_penalty * empty_crop_penalty(y_true, y_pred, cfg.empty_topk, flag)
+            if neg is not None:
+                pc = K.clip(y_pred, 1e-6, 1.0 - 1e-6)
+                out = out + cfg.neg_weight * K.sum(-K.log(1.0 - pc) * neg) / (K.sum(neg) + 1.0)
+            return out
         if sample_weight is None or cfg.weight_mode == "vote_fraction":
             w_bce = sample_weight
         else:
@@ -492,7 +515,14 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
         flags = [1.0 if i in listed else 0.0 for i in df["id"]]
     else:
         flags = [0.0] * len(imgs)
-    nw = 2 if use_flag else 1
+    use_neg = bool(cfg.neg_weight and cfg.neg_dir)
+    if use_neg:
+        nd = Path(cfg.neg_dir) if Path(cfg.neg_dir).is_absolute() else root / cfg.neg_dir
+        have = set(os.listdir(nd))
+        negs = [str(nd / f"{i}.png") if f"{i}.png" in have else str(nd / "_zero.png") for i in df["id"]]
+    else:
+        negs = imgs                      # placeholder, never read
+    nw = 1 + use_flag + use_neg
 
     aug = None
     if training and cfg.augment != "none":
@@ -506,12 +536,17 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
     def _read(p, channels=3):
         return tf.image.decode_png(tf.io.read_file(p), channels=channels)
 
-    def load(ip, lp, cp, fl):
+    def load(ip, lp, cp, fl, npth):
         x = tf.cast(_read(ip), tf.float32) / 255.0
         y = tf.cast(_read(lp)[..., :1], tf.float32) / 255.0
         w = tf.cast(_read(cp)[..., :1], tf.float32) / 255.0
+        parts = [w]
         if use_flag:
-            w = tf.concat([w, tf.ones_like(w) * fl], axis=-1)
+            parts.append(tf.ones_like(w) * fl)
+        if use_neg:
+            parts.append(tf.cast(_read(npth)[..., :1], tf.float32) / 255.0)
+        if len(parts) > 1:
+            w = tf.concat(parts, axis=-1)
         return x, y, w
 
     def crop(x, y, w):
@@ -565,7 +600,7 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
         return x, y, w
 
     AUTO = tf.data.AUTOTUNE
-    ds = tf.data.Dataset.from_tensor_slices((imgs, labs, confs, tf.constant(flags, tf.float32)))
+    ds = tf.data.Dataset.from_tensor_slices((imgs, labs, confs, tf.constant(flags, tf.float32), negs))
     if training:
         ds = ds.shuffle(min(cfg.shuffle_buffer, len(imgs)), seed=cfg.seed,
                         reshuffle_each_iteration=True)
@@ -825,7 +860,8 @@ def train_fold(manifest: pd.DataFrame, root: str | Path, held_out: str | None,
     model = build_unet(cfg)
     model.compile(optimizer=keras.optimizers.Adam(cfg.learning_rate),
                   loss=make_loss(cfg))
-    pack = (lambda ds: ds) if (cfg.legacy_batch_weight and not cfg.empty_penalty) else pack_weights
+    pack = (lambda ds: ds) if (cfg.legacy_batch_weight and not cfg.empty_penalty
+                               and not cfg.neg_weight) else pack_weights
     hist = model.fit(
         # Packed, so the per-pixel weight reaches the loss: see `pack_weights`.
         pack(make_dataset(fit_df, root, cfg, training=True)),
@@ -921,6 +957,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--empty-penalty", type=float, default=None,
                    help="weight of the empty-label-crop term (UNetConfig.empty_penalty)")
     p.add_argument("--empty-topk", type=int, default=None)
+    p.add_argument("--neg-dir", default=None, help="dir of not-fat masks (UNetConfig.neg_dir)")
+    p.add_argument("--neg-weight", type=float, default=None)
     p.add_argument("--empty-penalty-ids", default=None,
                    help="file of tile ids the empty-crop term is restricted to")
     p.add_argument("--oversample-ids", default=None,
@@ -940,6 +978,7 @@ def main(argv: list[str] | None = None) -> int:
                  ("learning_rate", a.learning_rate), ("seed", a.seed),
                  ("empty_penalty", a.empty_penalty), ("empty_topk", a.empty_topk),
                  ("empty_penalty_ids", a.empty_penalty_ids),
+                 ("neg_dir", a.neg_dir), ("neg_weight", a.neg_weight),
                  ("oversample_ids", a.oversample_ids),
                  ("oversample_factor", a.oversample_factor)):
         if v is not None:
