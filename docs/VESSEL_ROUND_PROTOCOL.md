@@ -82,3 +82,39 @@ the larger primary Δ. Otherwise r8 stays, and the result is reported as it is.
    Also observed: the red-cell ring test (`ery_frac` ≥ 0.05) mostly fires on
    strongly eosinophilic cytoplasm, not on vessels, so the "vessel" stratum
    is in practice a strongly-stained-tissue stratum.
+
+# Round r10: scaled review and not-fat masks (fixed 2026-12-15, before any r10 student)
+
+**Arm A of r9 (labels only) did not beat r8**: per-field Dice −0.007 [−0.016, −0.001],
+3 fields better / 14 worse, worst CCl4 slide 0.30 / 0.59% (seed 1 graded locally,
+seed 0 on Fir). 154 relabelled tiles in 37,000 are within training noise, and under
+the legacy recipe a label of "not fat" on a lumen costs the student nothing to
+ignore. r10 therefore changes the loss as well as scaling the labels.
+
+**Review.** A ranker (`mashpath.hitl.ranker`, gradient boosting on the mined object
+features, fitted on the 3,050 r9 verdicts) picked 1,500 tiles whose objects it was
+least sure of, spread over batches (≤ 300 per batch, 120 for CCl4 and Evelyn).
+60 Claude reviewers judged 25,751 objects (fat_macro 16,453; clearing 3,924;
+fat_micro 3,240; nonliver 1,791; vessel 285; artifact 18; unsure 40). Refitted on
+both rounds (28,754 objects): tile-grouped CV AUC 0.887; of objects it puts below
+p = 0.01, 0.3% are not fat; of those at p ≥ 0.97, 99.9% are. Chunk QC: no chunk
+disagrees with the ranker by more than 2 SD in a way its content does not explain.
+All of these are **model-reviewed or model-derived labels, not ground truth**.
+
+**Training change.** `--neg-dir negatives --neg-weight 0.05`: a per-pixel term,
+mean of −log(1 − p) over pixels a reviewer (or, in r10auto, the ranker at
+p ≥ 0.97) called not fat, not scaled by the batch weight, so a lumen or clearing
+inside a fatty crop is charged too. Kept from r9neg: the restricted empty-crop
+term (0.05, top-150, known fat-free tiles) and ×4 oversampling of tiles with a
+not-fat mask.
+
+| arm | labels | not-fat masks |
+| --- | --- | --- |
+| **r10rev** | r8 labels + every r9/r10 verdict (fat added, not-fat removed) | reviewed objects only |
+| **r10auto** | r10rev + ranker on unreviewed tiles: predicted-only objects at p < 0.01 added | + ranker objects at p ≥ 0.97 |
+
+Two seeds, eight leave-one-batch-out folds, r8 recipe otherwise. Grading and the
+decision rule are those of r9 (primary: per-field Dice paired against r8, two
+seeds, slide bootstrap; adopt only if wrong fat falls in both seeds, the primary
+Δ lower bound is above −0.01, and the worst CCl4 slide stays ≤ 0.35%). All
+computation on Fir.
