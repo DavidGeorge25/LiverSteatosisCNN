@@ -89,7 +89,8 @@ def _match(comps, kind, r):
 
 
 def build(run: Path, src: Path, out: Path, rounds: list[Path], auto: Path | None,
-          add_below: float, neg_above: float, exclude: set[str]) -> None:
+          add_below: float, neg_above: float, exclude: set[str],
+          nonliver: Path | None = None, ccl4_batch: str = "2026-04-20_CCl4_HE") -> None:
     os.environ.setdefault("KERAS_BACKEND", "tensorflow")
     import keras
 
@@ -103,7 +104,7 @@ def build(run: Path, src: Path, out: Path, rounds: list[Path], auto: Path | None
         ["add", "neg"], "keep")
     acts = [rev[rev.action != "keep"][["tile_id", "kind", "comp", "x0", "y0", "x1", "y1", "action"]].assign(src="review")]
     if auto is not None:
-        s = pd.read_pickle(auto)
+        s = pd.read_csv(auto) if str(auto).endswith(".csv") else pd.read_pickle(auto)
         s = s[~s.tile_id.isin(set(rev.tile_id)) & ~s.tile_id.isin(exclude)]
         add = s[(s.why == "pred_only") & (s.p_notfat < add_below)].assign(action="add")
         neg = s[s.p_notfat >= neg_above].assign(action="neg")
@@ -173,6 +174,17 @@ def build(run: Path, src: Path, out: Path, rounds: list[Path], auto: Path | None
         print(f"{fold}: {len(ids)} tiles", flush=True)
     L = pd.DataFrame(log)
     L.to_csv(out / "build_r10_log.csv", index=False)
+    # training lists: tiles with a not-fat mask are shown more often; the
+    # empty-crop term is restricted to those plus tiles known to be fat-free
+    over = sorted(p.stem for p in nd.glob("*.png") if p.name != "_zero.png")
+    (out / "oversample.txt").write_text("\n".join(over) + "\n")
+    known = set(over) | set(man[man.batch == ccl4_batch].index)
+    if nonliver is not None and nonliver.exists():
+        known |= {l.strip() for l in nonliver.read_text().splitlines() if l.strip() and not l.startswith("#")}
+    (out / "known_negatives.txt").write_text("\n".join(sorted(known & set(man.index))) + "\n")
+    res = src.parent / f"{src.name}_reserved"
+    if res.exists():
+        (out.parent / f"{out.name}_reserved").symlink_to(res.resolve(), target_is_directory=True)
     print(f"{len(L)} tiles; added {L.added_px.sum()} px, removed {L.removed_px.sum()} px, "
           f"not-fat masks {int((L.neg_px > 0).sum())} tiles / {L.neg_px.sum()} px, unmatched objects {L.unmatched.sum()}")
 
@@ -187,12 +199,14 @@ def main(argv=None) -> int:
     ap.add_argument("--add-below", type=float, default=0.01)
     ap.add_argument("--neg-above", type=float, default=0.97)
     ap.add_argument("--exclude", action="append", default=[])
+    ap.add_argument("--nonliver", default=None, help="flagged non-liver tile list (known fat-free)")
     a = ap.parse_args(argv)
     ex = set()
     for f in a.exclude:
         ex |= set(Path(f).read_text().split())
     build(Path(a.run), Path(a.dataset), Path(a.out), [Path(r) for r in a.round],
-          Path(a.auto) if a.auto else None, a.add_below, a.neg_above, ex)
+          Path(a.auto) if a.auto else None, a.add_below, a.neg_above, ex,
+          Path(a.nonliver) if a.nonliver else None)
     return 0
 
 
