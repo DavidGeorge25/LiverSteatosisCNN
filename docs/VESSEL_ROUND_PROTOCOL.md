@@ -118,3 +118,20 @@ decision rule are those of r9 (primary: per-field Dice paired against r8, two
 seeds, slide bootstrap; adopt only if wrong fat falls in both seeds, the primary
 Δ lower bound is above −0.01, and the worst CCl4 slide stays ≤ 0.35%). All
 computation on Fir.
+
+## Round r9 result (graded on Fir, 2026-12-15)
+
+| arm (seed 0 / 1) | per-field Dice | Δ vs r8 [95% slide CI] | pooled Dice | missed % | wrong % | worst CCl4 % | top chow % |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r8 | 0.392 / 0.388 | | 0.802 / 0.782 | 25.4 / 27.8 | 13.3 / 14.8 | 0.25 / 0.23 | 0.40 / 0.24 |
+| r9lab | 0.384 / 0.381 | −0.007 [−0.016, −0.000] | 0.781 / 0.783 | 28.8 / 29.3 | 13.6 / 12.1 | 0.30 / **0.59** | 0.23 / 0.34 |
+| r9neg | 0.382 / 0.390 | −0.005 [−0.055, +0.066] | 0.776 / 0.798 | 30.6 / 29.2 | **11.9 / 8.6** | **0.23 / 0.14** | **0.14 / 0.12** |
+
+Neither arm meets the decision rule; r8 stays. r9lab: the relabel alone is
+noise and seed 1 fails the CCl4 gate. r9neg does what it was built for (wrong
+fat down in both seeds, CCl4 and chow false fat halved) but trades it for
+missed fat (+3 to +5 points), so per-field Dice is unchanged and its CI is wide
+(the two seeds differ). Interpretation, for r10: the student now refuses
+non-fat but learns from labels that miss much real fat, so the missed fat in the
+labels is the binding constraint. A local regrade of r9lab seed 1 agrees with
+Fir to within 21 px per field (56% of fields identical).
