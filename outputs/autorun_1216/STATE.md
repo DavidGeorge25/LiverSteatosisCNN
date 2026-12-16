@@ -1,0 +1,34 @@
+# Autonomous model search, 2026-12-16 → 12-17 (read this first)
+
+Goal: best steatosis model vs the pathologist, all compute on Fir.
+Protocol: docs/VESSEL_ROUND_PROTOCOL.md, section "Autonomous search".
+Select on her 69 work fields (`--set work`); held-back 36 fields only for the final pick.
+
+## Fir jobs (wave 1, submitted 2026-12-16 ~11:40 MST)
+- r11ves train 11164617/18, grade (held-back) 11164619 → hitl/floorcal_r11; work grade 11169880
+- regrade existing runs on work fields: 11169878 (15 runs) → hitl/floorcal_sel
+- TTA4: 11169879 (r8_tta4, r8_s1_tta4, r8ens_tta4)
+- r12micro build 11169881, train 11169882/83, grade 11169884
+- r12add train 11169885/86, grade 11169887 (dataset_r12micro)
+- r12addE train 11169888/89, grade 11169890
+- r8_corr seeds 2,3: train 11169905/06, grade 11169907
+
+## Compare (local, after `rsync -a fir:/scratch/davidg25/hitl/floorcal_sel/ outputs/hitl/floorcal_sel_fir/`)
+    S=outputs/hitl/floorcal_sel_fir
+    .venv/bin/python -m mashpath.hitl.arms --set work --base r8=$S/r8.pkl,$S/r8_s1.pkl --arm X=$S/X.pkl,$S/X_s1.pkl
+
+## Log
+- 11:40 wave 1 submitted (see above). Also r12addM (dataset_r11ves, plain recipe) 11170067/71, grade 11170072.
+- 12:00 full-H100 queue ~2,300 deep: moved every pending job to MIG 2g.20gb slices, raised limits (train 6 h, grade 8 h). Jobs started within minutes.
+- 12:10 wave 1b: r8bf48 (11170851/52, grade 11170853), r8c384 (11170854/55, grade 11170856) on dataset_r8corr.
+- ~11:55 MST: existing-runs regrade (11169878) DONE on Fir → hitl/floorcal_sel has r8, r8_s1, r8ens, v4, v4_s1, r9lab(_s1), r9neg(_s1), r10rev(_s1), r10auto(_s1), r9negens, r10autoens. NOT yet pulled or analysed.
+- ~13:20 MST: CLI session restarted (Wi-Fi drop). Then SSH to ALL Alliance clusters blocked from McMaster IP 130.113.109.153 (port 22 times out; fir:443 fine; github:22 fine) — likely an Alliance IP block. Fix: other network / hotspot, or wait. Fir jobs keep running.
+
+## NEXT (resume here)
+1. `ssh -O check fir` (user must `ssh fir` + Duo if not).
+2. `ssh fir 'sacct -u davidg25 -S 2026-12-16T11:00 -n -X -o JobID%20,JobName%16,State%12 | grep -vE "COMPLETED|RUNNING|PENDING"'` → resubmit any failures (bad-node list in arm_submit.sh; StarDist race fixed in gpu_check).
+3. `rsync -a fir:/scratch/davidg25/hitl/floorcal_sel/ outputs/hitl/floorcal_sel_fir/`
+4. Sanity check of the selection set: `arms --set work` for v4, r9lab, r9neg, r10rev, r10auto vs r8 — does the order match the held-back order (r8 > r9neg ≈ r9lab > r10auto ≈ r10rev)?
+5. Inference candidates: `python -m mashpath.hitl.opgrid --cand r8=S/r8.pkl,S/r8_s1.pkl --cand r8ens=S/r8ens.pkl` (+ r8ens_tta4 when 11169879 lands).
+6. As wave-1 arms land (r11ves, r12micro, r12add, r12addM, r12addE, r8bf48, r8c384, r8_corr_s2/s3) → `arms --set work`; pick wave 2 (combine winners; ensemble of best arm; 3–4 seed r8 ensemble).
+7. Final: best candidate vs r8 ONCE on the held-back 36 (`arms` default set), record in docs/VESSEL_ROUND_PROTOCOL.md, report to user in plain words.
