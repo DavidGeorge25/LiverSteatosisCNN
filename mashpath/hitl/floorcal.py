@@ -20,6 +20,9 @@ point, and at the run's default (0.5, 150) for comparison.
     .venv-metal/bin/python -m mashpath.hitl.floorcal run \\
         --run v4=outputs/unet/r1_v4_legacy --run corr=outputs/unet/r7_corr_s0 \\
         --reference outputs/hitl/reference/r1_path --out outputs/hitl/floorcal
+
+`NAME=DIR1+DIR2` grades the seed ensemble (mean probability); `--tta 8` averages
+the eight flips/rotations; `--work` adds the pathologist's work fields.
 """
 from __future__ import annotations
 
@@ -68,14 +71,30 @@ def grid_counts(prob: np.ndarray, tissue: np.ndarray, ref: np.ndarray | None = N
     return out
 
 
+def _predict(models, x: np.ndarray, tta: int = 1) -> np.ndarray:
+    """Mean probability over the models (a seed ensemble) and, with tta 4 or 8,
+    over flipped / rotated copies mapped back."""
+    views = [(False, 0), (True, 0), (False, 2), (True, 2), (False, 1), (True, 1), (False, 3), (True, 3)][:tta]
+    acc = 0.0
+    for m in models:
+        for flip, k in views:
+            v = x[:, :, ::-1] if flip else x
+            v = np.rot90(v, k, axes=(1, 2))
+            p = np.asarray(m.predict_on_batch(np.ascontiguousarray(v)))[..., 0]
+            p = np.rot90(p, -k, axes=(1, 2))
+            acc = acc + (p[:, :, ::-1] if flip else p)
+    return acc / (len(models) * len(views))
+
+
 def predict_set(model, root: Path, ids: list[str], ref: Path | None = None,
-                batch: int = 16) -> list[dict]:
+                batch: int = 16, tta: int = 1) -> list[dict]:
+    models = model if isinstance(model, list) else [model]
     rows = []
     for i in range(0, len(ids), batch):
         chunk = ids[i:i + batch]
         img_root = ref if ref is not None else root
         x = np.stack([_read(img_root / "images" / f"{t}.png", True) for t in chunk]).astype(np.float32) / 255.0
-        p = np.asarray(model.predict_on_batch(x))[..., 0]
+        p = _predict(models, x, tta)
         for t, pr in zip(chunk, p):
             tp = img_root / "tissue" / f"{t}.png"
             tis = (_read(tp) > 127) if tp.exists() else np.ones(pr.shape, bool)
@@ -89,9 +108,13 @@ def predict_set(model, root: Path, ids: list[str], ref: Path | None = None,
     return rows
 
 
-def run_one(name: str, run_dir: Path, reference: Path, out: Path,
+def run_one(name: str, run_dir, reference: Path, out: Path,
             src: Path | None = None, reserved: Path | None = None,
-            exclude: Path | None = None) -> pd.DataFrame:
+            exclude: Path | None = None, work: Path | None = None,
+            tta: int = 1) -> pd.DataFrame:
+    """`run_dir` may be a list of run directories: their fold models are
+    averaged (a seed ensemble). `work` adds the pathologist's work fields
+    (set "work", out-of-fold like the reference)."""
     os.environ.setdefault("KERAS_BACKEND", "tensorflow")
     import keras
     cache = out / f"{name}.pkl"
@@ -104,25 +127,28 @@ def run_one(name: str, run_dir: Path, reference: Path, out: Path,
     ccl4 = man[(man.batch == CCL4) & ~man.id.isin(excl)]
     res = pd.read_csv(RES_ / "manifest.csv")
     rman = pd.read_csv(reference / "manifest.csv")
+    wman = pd.read_csv(work / "manifest.csv") if work is not None else rman.iloc[:0]
+    dirs = [Path(d) for d in (run_dir if isinstance(run_dir, (list, tuple)) else [run_dir])]
     rows = []
-    folds = sorted(p.parent.name for p in run_dir.glob("*/best.keras"))
+    folds = sorted(set.intersection(*[{p.parent.name for p in d.glob("*/best.keras")} for d in dirs]))
     for fold in folds:
-        model = keras.models.load_model(str(run_dir / fold / "best.keras"), compile=False)
+        model = [keras.models.load_model(str(d / fold / "best.keras"), compile=False) for d in dirs]
         if fold == CCL4:
-            for r in predict_set(model, SRC_, list(ccl4.id)):
+            for r in predict_set(model, SRC_, list(ccl4.id), tta=tta):
                 rows.append({**r, "set": "ccl4", "fold": fold})
-        for r in predict_set(model, RES_, list(res.id)):
+        for r in predict_set(model, RES_, list(res.id), tta=tta):
             rows.append({**r, "set": "reserved", "fold": fold})
-        g = rman[rman.batch == fold]
-        if len(g):
-            for r in predict_set(model, SRC_, list(g.id), ref=reference):
-                rows.append({**r, "set": "expert", "fold": fold})
+        for st, man_, root_ in (("expert", rman, reference), ("work", wman, work)):
+            g = man_[man_.batch == fold]
+            if len(g):
+                for r in predict_set(model, SRC_, list(g.id), ref=root_, tta=tta):
+                    rows.append({**r, "set": st, "fold": fold})
         del model
         keras.backend.clear_session()
         print(f"  {name}: {fold} done", flush=True)
     df = pd.DataFrame(rows)
     slide = pd.concat([man.set_index("id").slide, res.set_index("id").slide,
-                       rman.set_index("id").slide]).groupby(level=0).first()
+                       rman.set_index("id").slide, wman.set_index("id").slide]).groupby(level=0).first()
     diet = res.set_index("id").diet
     df["slide"] = df.tile_id.map(slide)
     df["diet"] = df.tile_id.map(diet)
@@ -172,15 +198,18 @@ def main(argv=None) -> int:
     r.add_argument("--src", default=None, help=f"dataset with the CCl4 tiles (default {SRC})")
     r.add_argument("--reserved", default=None, help=f"R22-354 dataset (default {RESERVED})")
     r.add_argument("--exclude", default=None, help=f"ids left out of the CCl4 set (default {EXCLUDE})")
+    r.add_argument("--work", default=None, help="the pathologist's work fields (mashpath.hitl.work_set)")
+    r.add_argument("--tta", type=int, default=1, choices=(1, 4, 8))
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     report = {}
     for spec in a.run:
         name, d = spec.split("=", 1)
-        df = run_one(name, Path(d), Path(a.reference), out,
+        df = run_one(name, [Path(x) for x in d.split("+")], Path(a.reference), out,
                      Path(a.src) if a.src else None, Path(a.reserved) if a.reserved else None,
-                     Path(a.exclude) if a.exclude else None)
+                     Path(a.exclude) if a.exclude else None,
+                     Path(a.work) if a.work else None, a.tta)
         pick = choose(df, a.floor)
         report[name] = {"default": summarize(df, 0.5, 150),
                         "chosen": summarize(df, *pick) if pick else None}

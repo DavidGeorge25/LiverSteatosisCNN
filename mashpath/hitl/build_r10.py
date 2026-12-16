@@ -91,7 +91,7 @@ def _match(comps, kind, r):
 def build(run: Path, src: Path, out: Path, rounds: list[Path], auto: Path | None,
           add_below: float, neg_above: float, exclude: set[str],
           nonliver: Path | None = None, ccl4_batch: str = "2026-04-20_CCl4_HE",
-          neg_classes: set[str] = NOT_FAT) -> None:
+          neg_classes: set[str] = NOT_FAT, add_classes: set[str] = frozenset({"fat_macro"})) -> None:
     os.environ.setdefault("KERAS_BACKEND", "tensorflow")
     import keras
 
@@ -101,7 +101,7 @@ def build(run: Path, src: Path, out: Path, rounds: list[Path], auto: Path | None
         ["tile_id", "kind", "comp"], keep="last")
     rev = rev.merge(tabs[["tile_id", "kind", "comp", "x0", "y0", "x1", "y1"]], on=["tile_id", "kind", "comp"])
     rev["action"] = np.select(
-        [(rev.kind == "pred") & (rev.verdict == "fat_macro"), rev.verdict.isin(neg_classes)],
+        [(rev.kind == "pred") & rev.verdict.isin(add_classes), rev.verdict.isin(neg_classes)],
         ["add", "neg"], "keep")
     acts = [rev[rev.action != "keep"][["tile_id", "kind", "comp", "x0", "y0", "x1", "y1", "action"]].assign(src="review")]
     if auto is not None:
@@ -203,13 +203,16 @@ def main(argv=None) -> int:
     ap.add_argument("--nonliver", default=None, help="flagged non-liver tile list (known fat-free)")
     ap.add_argument("--neg-classes", default=",".join(sorted(NOT_FAT)),
                     help="verdicts drawn as not-fat (and removed from labels); others are left as labelled")
+    ap.add_argument("--add-classes", default="fat_macro",
+                    help="verdicts of predicted-only objects added to the labels as fat")
     a = ap.parse_args(argv)
     ex = set()
     for f in a.exclude:
         ex |= set(Path(f).read_text().split())
     build(Path(a.run), Path(a.dataset), Path(a.out), [Path(r) for r in a.round],
           Path(a.auto) if a.auto else None, a.add_below, a.neg_above, ex,
-          Path(a.nonliver) if a.nonliver else None, neg_classes=set(a.neg_classes.split(",")))
+          Path(a.nonliver) if a.nonliver else None, neg_classes=set(a.neg_classes.split(",")),
+          add_classes=set(a.add_classes.split(",")))
     return 0
 
 

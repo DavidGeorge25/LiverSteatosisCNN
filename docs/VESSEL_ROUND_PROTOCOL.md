@@ -173,3 +173,41 @@ labels); clearing and fat_micro objects are left as the label has them
 graded against r8 under the r9 decision rule. Built, trained and graded on Fir
 (`cluster/r11_submit.sh`). This round is chosen after seeing r10's reference
 grades, so any gain it shows carries that selection.
+
+# Autonomous search, 2026-12-16 to 12-17 (fixed before any of its results)
+
+The user asked for a 24-hour unattended search for the best model. Choosing
+among many arms on the 36 held-back fields would wear them out as a test, so
+from here on:
+
+**Selection set.** The pathologist's 69 work fields from rounds 1 and 2 (active,
+negative and random roles; `mashpath.hitl.work_set` →
+`outputs/hitl/reference/work_path`): 43 slides, none shared with the held-back
+fields, 29 fields above 5% fat. Training-allowed (the corrector was fitted on
+them), so out-of-fold predictions on them are a fair way to choose, not a clean
+test. `floorcal --work` grades every run on them; `arms --set work` reports.
+
+**Selection rule.** Rank candidates (a training arm plus an inference setting:
+single seed, seed ensemble, TTA) by work-field pooled Dice (seeds averaged),
+with the paired slide-bootstrap Δ vs r8 as the guide, subject to the gates on
+every seed: worst CCl4 slide ≤ 0.35%, top chow mouse ≤ r8's worst seed (0.40%),
+chow-vs-NASH AUC 1. Per-field work Dice, missed and wrong fat are reported
+beside it. The output rule stays p ≥ 0.5, components ≥ 150 px unless a
+different (t, a) is chosen on the work fields under the same gates; any such
+choice is fixed before the final test.
+
+**Final test, once.** The best candidate is compared with r8 on the 36 held-back
+fields under the r9 decision rule. Held-back numbers for arms after r11ves are
+not looked at before that pick. r11ves keeps its own pre-registration (graded
+on the held-back fields as planned) and is graded on the work fields too.
+
+**Sanity check of the selection set.** Past arms (v4, r8, r9lab, r9neg,
+r10rev, r10auto) are regraded on the work fields; if their order there
+disagrees badly with the held-back order, that is reported.
+
+**Wave 1 arms** (all on the r10 review verdicts, masks only for vessel /
+nonliver / artifact, since she counts small droplets as fat):
+- r12micro: fat_macro and fat_micro predicted-only objects added as fat; r11ves loss (not-fat masks 0.05, empty-crop term, ×4 oversampling).
+- r12add: the r12micro labels with the plain r8 recipe (no not-fat masks, no empty-crop term, no oversampling).
+- r12addE: the r12micro labels with the empty-crop term and oversampling only (r9neg's loss).
+Inference candidates on r8: seed ensemble, seed ensemble + TTA 4.
