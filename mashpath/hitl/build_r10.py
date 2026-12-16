@@ -8,7 +8,7 @@ to the mined objects by bounding box, and:
   reviewed objects (any round's verdicts; the last round wins):
     predicted, not in the label, fat_macro          -> added to labels/
     in the label, not fat                            -> removed from labels/
-    not fat (either kind)                            -> drawn into negatives/
+    not fat (either kind; --neg-classes, default all)-> drawn into negatives/
   unreviewed objects, with --auto (ranker p_notfat):
     predicted, not in the label, p < --add-below     -> added to labels/
     p >= --neg-above (either kind)                   -> drawn into negatives/
@@ -90,7 +90,8 @@ def _match(comps, kind, r):
 
 def build(run: Path, src: Path, out: Path, rounds: list[Path], auto: Path | None,
           add_below: float, neg_above: float, exclude: set[str],
-          nonliver: Path | None = None, ccl4_batch: str = "2026-04-20_CCl4_HE") -> None:
+          nonliver: Path | None = None, ccl4_batch: str = "2026-04-20_CCl4_HE",
+          neg_classes: set[str] = NOT_FAT) -> None:
     os.environ.setdefault("KERAS_BACKEND", "tensorflow")
     import keras
 
@@ -100,7 +101,7 @@ def build(run: Path, src: Path, out: Path, rounds: list[Path], auto: Path | None
         ["tile_id", "kind", "comp"], keep="last")
     rev = rev.merge(tabs[["tile_id", "kind", "comp", "x0", "y0", "x1", "y1"]], on=["tile_id", "kind", "comp"])
     rev["action"] = np.select(
-        [(rev.kind == "pred") & (rev.verdict == "fat_macro"), rev.verdict.isin(NOT_FAT)],
+        [(rev.kind == "pred") & (rev.verdict == "fat_macro"), rev.verdict.isin(neg_classes)],
         ["add", "neg"], "keep")
     acts = [rev[rev.action != "keep"][["tile_id", "kind", "comp", "x0", "y0", "x1", "y1", "action"]].assign(src="review")]
     if auto is not None:
@@ -200,13 +201,15 @@ def main(argv=None) -> int:
     ap.add_argument("--neg-above", type=float, default=0.97)
     ap.add_argument("--exclude", action="append", default=[])
     ap.add_argument("--nonliver", default=None, help="flagged non-liver tile list (known fat-free)")
+    ap.add_argument("--neg-classes", default=",".join(sorted(NOT_FAT)),
+                    help="verdicts drawn as not-fat (and removed from labels); others are left as labelled")
     a = ap.parse_args(argv)
     ex = set()
     for f in a.exclude:
         ex |= set(Path(f).read_text().split())
     build(Path(a.run), Path(a.dataset), Path(a.out), [Path(r) for r in a.round],
           Path(a.auto) if a.auto else None, a.add_below, a.neg_above, ex,
-          Path(a.nonliver) if a.nonliver else None)
+          Path(a.nonliver) if a.nonliver else None, neg_classes=set(a.neg_classes.split(",")))
     return 0
 
 

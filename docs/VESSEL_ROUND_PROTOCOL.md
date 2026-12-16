@@ -144,3 +144,32 @@ missed fat (+3 to +5 points), so per-field Dice is unchanged and its CI is wide
 non-fat but learns from labels that miss much real fat, so the missed fat in the
 labels is the binding constraint. A local regrade of r9lab seed 1 agrees with
 Fir to within 21 px per field (56% of fields identical).
+
+## Round r10 result (graded on Fir, 2026-12-16)
+
+| arm (seed 0 / 1) | per-field Dice | Δ vs r8 [95% slide CI] | pooled Dice | missed % | wrong % | worst CCl4 % | top chow % |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r8 | 0.392 / 0.388 | | 0.802 / 0.782 | 25.4 / 27.8 | 13.3 / 14.8 | 0.25 / 0.23 | 0.40 / 0.24 |
+| r10rev | 0.339 / 0.386 | −0.028 [−0.092, +0.053] (2 better, 17 worse) | 0.674 / 0.735 | 44.0 / 38.3 | 15.5 / 9.1 | 0.22 / 0.19 | 0.17 / 0.19 |
+| r10auto | 0.345 / 0.376 | −0.029 [−0.094, +0.051] (2 better, 17 worse) | 0.747 / 0.724 | 37.0 / 40.4 | **8.4 / 7.9** | **0.17 / 0.10** | **0.10 / 0.11** |
+
+Neither arm meets the decision rule; r8 stays. r10auto has the lowest false fat
+of any run so far (wrong fat about half of r8's, CCl4 and chow false fat
+halved or better), but misses 10–13 more points of the pathologist's fat. It is
+not an output-threshold shift: at p ≥ 0.3 the missed fat is 36–39% for both arms
+(r8 24%). All checkpoints (8 per run) were graded.
+
+Likely cause (not yet tested): the not-fat masks are mostly not vessels. By
+area of reviewed not-fat objects: nonliver 47%, clearing 25%, fat_micro 18%,
+vessel 8%, artifact 1%. Clearing and small droplets are what the pathologist
+often draws as fat, so the pixel term taught the student to drop them.
+
+# Round r11: not-fat masks for vessels, non-liver and artifacts only (fixed 2026-12-16, before any r11 student)
+
+One arm, **r11ves**: the r10rev labels and recipe, except that only vessel,
+nonliver and artifact verdicts become not-fat masks (and are removed from the
+labels); clearing and fat_micro objects are left as the label has them
+(`build_r10 --neg-classes vessel,nonliver,artifact`). Two seeds, eight folds,
+graded against r8 under the r9 decision rule. Built, trained and graded on Fir
+(`cluster/r11_submit.sh`). This round is chosen after seeing r10's reference
+grades, so any gain it shows carries that selection.
