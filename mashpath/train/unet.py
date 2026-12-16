@@ -518,9 +518,14 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
     use_neg = bool(cfg.neg_weight and cfg.neg_dir)
     if use_neg:
         nd = Path(cfg.neg_dir) if Path(cfg.neg_dir).is_absolute() else root / cfg.neg_dir
-        have = set(os.listdir(nd))
+        # a frame with no not-fat masks (the reserved set) gets an all-zero channel
+        no_masks = not nd.is_dir()
+        have = set() if no_masks else set(os.listdir(nd))
         negs = [str(nd / f"{i}.png") if f"{i}.png" in have else str(nd / "_zero.png") for i in df["id"]]
+        if no_masks:
+            negs = imgs                  # placeholder, never read
     else:
+        no_masks = False
         negs = imgs                      # placeholder, never read
     nw = 1 + use_flag + use_neg
 
@@ -544,7 +549,7 @@ def make_dataset(df: pd.DataFrame, root: str | Path, cfg: UNetConfig,
         if use_flag:
             parts.append(tf.ones_like(w) * fl)
         if use_neg:
-            parts.append(tf.cast(_read(npth)[..., :1], tf.float32) / 255.0)
+            parts.append(tf.zeros_like(w) if no_masks else tf.cast(_read(npth)[..., :1], tf.float32) / 255.0)
         if len(parts) > 1:
             w = tf.concat(parts, axis=-1)
         return x, y, w

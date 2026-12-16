@@ -582,3 +582,16 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def test_a_frame_without_not_fat_masks_still_predicts():
+    """The reserved set has no negatives/ directory. A run trained with not-fat
+    masks must still predict on it (the mask channel is all zero there)."""
+    root, df = _fixture(n=2)
+    cfg = UNetConfig(neg_dir="negatives", neg_weight=0.05)
+    ds = make_dataset(df, root, cfg, training=False, batch_size=1)
+    for _, _, w in ds:
+        w = np.asarray(w)
+        assert w.shape[-1] == 2 and not w[..., 1].any()
+    pred = predict_frame(_AllFat(), df, root, cfg)
+    assert len(pred) == 2
