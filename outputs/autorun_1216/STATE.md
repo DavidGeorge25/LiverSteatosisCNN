@@ -24,6 +24,7 @@ Select on her 69 work fields (`--set work`); held-back 36 fields only for the fi
 - ~11:55 MST: existing-runs regrade (11169878) DONE on Fir → hitl/floorcal_sel has r8, r8_s1, r8ens, v4, v4_s1, r9lab(_s1), r9neg(_s1), r10rev(_s1), r10auto(_s1), r9negens, r10autoens. NOT yet pulled or analysed.
 - ~13:20 MST: CLI session restarted (Wi-Fi drop). Then SSH to ALL Alliance clusters blocked from McMaster IP 130.113.109.153 (port 22 times out; fir:443 fine; github:22 fine) — likely an Alliance IP block. Fix: other network / hotspot, or wait. Fir jobs keep running.
 - 15:50 EST: resumed in the desktop app. SSH config and key are fine here; port 22 to fir and fir-dtn still times out on campus Wi-Fi (github:22 open). Added `cluster/sel_pull.sh` (NEXT steps 2-5 in one command; tested on stand-in data only). Waiting for the user's `ssh fir` login.
+- ~16:00 EST CORRECTION: not an IP block. Alliance has an open incident "Problem with login nodes" on Fir, Nibi, Narval, Rorqual, Trillium, Killarney, tamIA (https://status.alliancecan.ca/view_incident?incident=1812: "Access to login nodes is disrupted. We are investigating."). Times out on a hotspot too. Nothing to fix on our side; wait for it, then `ssh fir` + Duo. Whether running jobs are affected is not stated: check sacct first.
 
 ## NEXT (resume here)
 0. Once `ssh -O check fir` works: `bash cluster/sel_pull.sh` does steps 2-5 and the finished part of 6 (r8_corr_s2/s3 are not in it).
