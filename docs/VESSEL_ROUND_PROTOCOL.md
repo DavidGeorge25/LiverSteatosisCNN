@@ -119,6 +119,15 @@ seeds, slide bootstrap; adopt only if wrong fat falls in both seeds, the primary
 Δ lower bound is above −0.01, and the worst CCl4 slide stays ≤ 0.35%). All
 computation on Fir.
 
+**Datasets built (Fir, 2026-12-15).** r10rev: 1,731 tiles changed, +7.95 M px
+fat added, −0.30 M px removed, not-fat masks on 1,554 tiles (5.6 M px).
+r10auto: 10,783 tiles changed, +16.7 M px added, −0.38 M px removed, not-fat
+masks on 2,916 tiles (8.5 M px). Every listed object matched a component.
+r10rev_s0 folds 1–3 trained and saved their checkpoints, then crashed
+predicting R22-354 (the reserved set has no negatives/); fixed in 32999e8
+before the other folds started. Grading reads the checkpoints only, so these
+three folds are graded like the rest.
+
 ## Round r9 result (graded on Fir, 2026-12-15)
 
 | arm (seed 0 / 1) | per-field Dice | Δ vs r8 [95% slide CI] | pooled Dice | missed % | wrong % | worst CCl4 % | top chow % |
