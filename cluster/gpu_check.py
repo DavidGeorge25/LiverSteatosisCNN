@@ -42,7 +42,16 @@ def main() -> int:
 
     # The real question is not matmul but whether StarDist runs on it.
     from stardist.models import StarDist2D
-    model = StarDist2D.from_pretrained("2D_versatile_he")
+    # from_pretrained re-extracts the weights on every call, so two jobs starting
+    # together can read a half-written file; wait and retry instead of failing.
+    for attempt in range(5):
+        try:
+            model = StarDist2D.from_pretrained("2D_versatile_he")
+            break
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(20 + 20 * attempt)
     rgb = (np.random.rand(512, 512, 3) * 255).astype(np.uint8)
     norm = rgb.astype(np.float32) / 255.0
     model.predict_instances(norm)        # warm up
