@@ -23,8 +23,10 @@ Select on her 69 work fields (`--set work`); held-back 36 fields only for the fi
 - 12:10 wave 1b: r8bf48 (11170851/52, grade 11170853), r8c384 (11170854/55, grade 11170856) on dataset_r8corr.
 - ~11:55 MST: existing-runs regrade (11169878) DONE on Fir → hitl/floorcal_sel has r8, r8_s1, r8ens, v4, v4_s1, r9lab(_s1), r9neg(_s1), r10rev(_s1), r10auto(_s1), r9negens, r10autoens. NOT yet pulled or analysed.
 - ~13:20 MST: CLI session restarted (Wi-Fi drop). Then SSH to ALL Alliance clusters blocked from McMaster IP 130.113.109.153 (port 22 times out; fir:443 fine; github:22 fine) — likely an Alliance IP block. Fix: other network / hotspot, or wait. Fir jobs keep running.
+- 15:50 EST: resumed in the desktop app. SSH config and key are fine here; port 22 to fir and fir-dtn still times out on campus Wi-Fi (github:22 open). Added `cluster/sel_pull.sh` (NEXT steps 2-5 in one command; tested on stand-in data only). Waiting for the user's `ssh fir` login.
 
 ## NEXT (resume here)
+0. Once `ssh -O check fir` works: `bash cluster/sel_pull.sh` does steps 2-5 and the finished part of 6 (r8_corr_s2/s3 are not in it).
 1. `ssh -O check fir` (user must `ssh fir` + Duo if not).
 2. `ssh fir 'sacct -u davidg25 -S 2026-12-16T11:00 -n -X -o JobID%20,JobName%16,State%12 | grep -vE "COMPLETED|RUNNING|PENDING"'` → resubmit any failures (bad-node list in arm_submit.sh; StarDist race fixed in gpu_check).
 3. `rsync -a fir:/scratch/davidg25/hitl/floorcal_sel/ outputs/hitl/floorcal_sel_fir/`
