@@ -37,6 +37,8 @@ import pandas as pd
 
 T_GRID = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
 A_GRID = (0, 50, 100, 150, 300, 600, 1000)
+# Extra cut-offs counted for the small-droplet rule only (`context_rule`).
+T_LOW = (0.1, 0.15, 0.2, 0.25)
 CCL4 = "2026-04-20_CCl4_HE"
 SRC = Path("outputs/dataset_v4_local")
 RESERVED = Path("outputs/dataset_v4_local_reserved")
@@ -58,7 +60,7 @@ def _areas(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 def grid_counts(prob: np.ndarray, tissue: np.ndarray, ref: np.ndarray | None = None) -> dict:
     """Fat px (and, with a reference mask, intersection px) for every (t, a)."""
     out = {}
-    for t in T_GRID:
+    for t in T_LOW + T_GRID:
         m = (prob >= t) & tissue
         lab, area = _areas(m)
         for a in A_GRID:
@@ -177,6 +179,20 @@ def summarize(df: pd.DataFrame, t: float, a: int) -> dict:
             "dice": float(e.dice.mean()), "fat_bias_pp": float(e.bias.mean()),
             "dice_by_tile": e.set_index("tile_id").dice.to_dict(),
             "slide_by_tile": e.set_index("tile_id").slide.to_dict()}
+
+
+def context_rule(df: pd.DataFrame, t: float = 0.5, a: int = 150, t2: float = 0.3,
+                 a2: int = 0, c: float = 0.02) -> pd.DataFrame:
+    """Small droplets count only where there is clearly fat. A field whose
+    standard call (p >= t, components >= a px) covers at least a share c of its
+    tissue is recounted with the looser (t2, a2); every other field keeps the
+    standard call. Returned as the (0.5, 150) columns, so every grader reads it."""
+    d = df.copy()
+    hi = d[f"fat_{t}_{a}"] / d.tissue_px.clip(lower=1) >= c
+    for k in ("fat", "int"):
+        if f"{k}_{t}_{a}" in d:
+            d[f"{k}_0.5_150"] = np.where(hi, df[f"{k}_{t2}_{a2}"], df[f"{k}_{t}_{a}"])
+    return d
 
 
 def choose(df: pd.DataFrame, floor: float) -> tuple[float, int] | None:

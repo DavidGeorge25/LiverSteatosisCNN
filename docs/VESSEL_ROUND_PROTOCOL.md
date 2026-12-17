@@ -257,3 +257,26 @@ seeds), and their four-seed average r8cosens4 as one more candidate. Same gates.
 
 **Final test.** Baseline on the held-back fields: r8 seeds 0 and 1 as in the r9
 rule, with the four-seed mean reported beside it.
+
+**Small-droplet rule (added 2026-12-17 16:00 EST, found on the work fields,
+before any held-back look).** Objects under 150 px (37 µm², about 7 µm across)
+are dropped to keep false fat low on lean liver, but the pathologist counts
+them. Rule: where the standard call (p ≥ 0.5, ≥ 150 px) covers at least c = 2%
+of a 254 µm field's tissue, recount that field with p ≥ t2 and no minimum size;
+elsewhere keep the standard call (`floorcal.context_rule`). With t2 = 0.3 every
+candidate gains .022 to .034 pooled Dice on the work fields (r8ens .721 to .755,
++.033 [+.011, +.050] against r8; missed 28 to 19%, wrong 28 to 30%), the gates
+hold, and c from 1 to 5% gives the same. The gain is in fields with at least 5%
+fat (mean field Dice .767 to .835); fields below that do not change (.283 to
+.285). The grid's edge was t2 = 0.3, so 0.1 to 0.25 are counted as well
+(`T_LOW`). Choice fixed on the work fields: c = 2%, no minimum size, t2 with the
+best pooled Dice for the chosen candidate.
+
+**Dropped untrained to free GPU time:** r12addE and r12addM (same labels as
+r12micro, which failed).
+
+**Final candidate, how it is chosen:** highest work-field pooled Dice with the
+small-droplet rule among the averages, gates on; ties within .005 go to the
+average with more r8-recipe seeds. Then one look at the held-back fields:
+candidate against r8 seeds 0 and 1 (standard rule), with the four-seed mean, the
+candidate without the rule, and fields above and below 5% fat beside it.
