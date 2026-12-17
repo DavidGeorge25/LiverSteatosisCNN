@@ -285,3 +285,6 @@ small-droplet rule among the averages, gates on; ties within .005 go to the
 average with more r8-recipe seeds. Then one look at the held-back fields:
 candidate against r8 seeds 0 and 1 (standard rule), with the four-seed mean, the
 candidate without the rule, and fields above and below 5% fat beside it.
+
+**Cut-off:** the candidate is chosen from whatever has been graded by Friday
+2026-12-18 08:00 EST, then tested once.

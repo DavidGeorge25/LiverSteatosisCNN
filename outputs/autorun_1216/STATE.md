@@ -37,7 +37,15 @@ Select on her 69 work fields (`--set work`); held-back 36 fields only for the fi
 - 2026-12-17 15:30 EST: login back, 0 failures. Graded: r8bf48, r11ves, r12micro, r8 seeds 2/3 and their averages. No arm beats r8. r11ves lost its held-back test too (.753/.740 vs .802/.782). r8 seeds 0-3 = .733/.712/.695/.676 on the work fields: seed noise is as big as the arm differences. Full numbers in docs/VESSEL_ROUND_PROTOCOL.md "Results so far, and wave 3". Intervals: `.venv/bin/python outputs/autorun_1216/seed_ci.py`.
 - Wave 3 queued: r8cos (cosine step, 16 epochs, last weights, seeds 0-3): train 11373837-40, grade 11373841, average r8cosens4 11373842. Still running/queued from wave 1: r12add_s1, r8c384_s1 (moved to 3g), then r12addE / r12addM (Nice=20000, lowest value). r8c384ens, mix6 and r12 averages follow by dependency.
 
+- 2026-12-17 15:50 EST: GOAL from the user: best model and best figures by Friday Dec 18; decide everything, only ask for the Fir login.
+  - 1g.10gb slices are the fast lane (first epoch ~7 min while the cache fills, then ~4; a fold fits in 1:20, cosine in 1:50). Short limits backfill.
+  - SMALL-DROPLET RULE found on the work fields (`floorcal.context_rule`, protocol section): +.02 to +.03 Dice for every candidate. Whole-slide code has it: `precompute --context 0.02 --context-threshold 0.3`, checkpoints joined with `+` are averaged.
+  - Regrades with cut-offs down to 0.1: 11380119 (2-9) + 11382129 (1) = r8, r8_s1, r8_corr_s2, r8_corr_s3, r8ens, r8ens4, mix4, mix8, r9negens. floorcal SKIPS a run whose .pkl is already in the output folder: move it aside first (old ones are in hitl/floorcal_sel_before_lowt).
+  - All-batch models for whole slides: final_r8 seeds 2,3 = 11380268; final_r8cos seeds 0-3 = 11380270. r12addE / r12addM cancelled.
+  - Figures rebuilt after a critical review (grades removed, Fig 3 c by droplet size, e by fat level, short legends, Supplementary Figure 1 and Table 1, Fig 6 with the current model). Word v4 + figures + email are in ~/Downloads/AI-MASH_steatosis_2026-12-16/ and can be sent as they are (current model).
+
 ## NEXT (resume here)
+0. If the winner changes the model: 36-field masks + fields36.csv columns, ccl4_slides.csv, 85 whole slides (precompute on Fir), Fig 6 masks and capture, then make_fig1-4,6,S1, make_tableS1, legends, fill_docx.py, email.
 1. `bash cluster/sel_pull.sh` (needs `ssh fir` + Duo). Resubmit failed folds, then the average that depends on them (afterok).
 2. r8cos seeds 0-3 against r8 seeds 0-3 (r8, r8_s1, r8_corr_s2, r8_corr_s3): mean, spread and bootstrap interval with seed_ci.py; then r8cosens4, r8c384, mix6, r12add.
 3. Pick ONE candidate and its (t, a) on the work fields, write it in the protocol, then the single held-back test against r8 seeds 0/1 (four-seed mean beside it).
