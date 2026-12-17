@@ -26,6 +26,10 @@ Select on her 69 work fields (`--set work`); held-back 36 fields only for the fi
 - 15:50 EST: resumed in the desktop app. SSH config and key are fine here; port 22 to fir and fir-dtn still times out on campus Wi-Fi (github:22 open). Added `cluster/sel_pull.sh` (NEXT steps 2-5 in one command; tested on stand-in data only). Waiting for the user's `ssh fir` login.
 - ~16:00 EST CORRECTION: not an IP block. Alliance has an open incident "Problem with login nodes" on Fir, Nibi, Narval, Rorqual, Trillium, Killarney, tamIA (https://status.alliancecan.ca/view_incident?incident=1812: "Access to login nodes is disrupted. We are investigating."). Times out on a hotspot too. Nothing to fix on our side; wait for it, then `ssh fir` + Duo. Whether running jobs are affected is not stated: check sacct first.
 
+- 20:25 MST: Fir login back (login-node outage only; nothing was lost, no failures). NO wave-1 training had started: raising the limits to 5-8 h this morning left the jobs in partition gpubase_bygpu_b1 (max 3 h), so they could only backfill. Fixed with scontrol: builds 1g.10gb, training and grading 3g.40gb, r8bf48/r8c384 whole H100, all 2:55 h. First six jobs started within 90 s. `arm_submit.sh` defaults changed to match (folds need 25-40 min on a whole H100).
+- Work-field grades of the existing runs pulled (sel_pull.sh). Pooled Dice, two seeds averaged: r8 .722, r9neg .714, r9lab .712 (fails the CCl4 gate), r10auto .647, v4 .628, r10rev .613. Same order as on the held-back fields, so the selection set is usable. CIs of r9neg and r9lab vs r8 include 0.
+- Inference only: r8 seed ensemble .721 at the default rule, .733 at its best gated (t, a); with TTA4 .723 / .734; r9neg ensemble .717 / .739 (t 0.3, a 0). Best-of-grid values are optimistic. No meaningful gain over r8 yet; decide after wave 1.
+
 ## NEXT (resume here)
 0. Once `ssh -O check fir` works: `bash cluster/sel_pull.sh` does steps 2-5 and the finished part of 6 (r8_corr_s2/s3 are not in it).
 1. `ssh -O check fir` (user must `ssh fir` + Duo if not).
