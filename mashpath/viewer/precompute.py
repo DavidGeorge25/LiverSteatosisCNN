@@ -106,7 +106,37 @@ def _load_model(checkpoint: str | Path):
     os.environ.setdefault("KERAS_BACKEND", "tensorflow")
     os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
     import keras
-    return keras.models.load_model(str(checkpoint), compile=False)
+    models = [keras.models.load_model(c, compile=False) for c in str(checkpoint).split("+")]
+    return models[0] if len(models) == 1 else _Mean(models)
+
+
+class _Mean:
+    """Mean probability over several runs, given as `a.keras+b.keras`."""
+
+    def __init__(self, models):
+        self.models = models
+
+    def predict_on_batch(self, x):
+        return sum(np.asarray(m.predict_on_batch(x), np.float32) for m in self.models) / len(self.models)
+
+
+def apply_call(p: np.ndarray, tissue: np.ndarray, threshold: float, min_area: float,
+               context: float = 0.0, context_threshold: float = 0.3) -> np.ndarray:
+    """Fat mask of one tile. The standard call is p >= threshold with components
+    under `min_area` px dropped. With `context` > 0, a tile whose standard call
+    covers at least that share of its tissue is called again at
+    `context_threshold` with no minimum size: the pathologist counts small
+    droplets, and they can only be trusted where there is clearly fat
+    (`hitl.floorcal.context_rule`)."""
+    fat = (p >= threshold) & tissue
+    if min_area > 0 and fat.any():
+        _, lab, st, _ = cv2.connectedComponentsWithStats(fat.astype(np.uint8), 8)
+        keep = st[:, cv2.CC_STAT_AREA] >= min_area
+        keep[0] = False
+        fat = keep[lab]
+    if context > 0 and fat.sum() >= context * max(int(tissue.sum()), 1):
+        fat = (p >= context_threshold) & tissue
+    return fat
 
 
 def _fold_provenance(checkpoint: str | Path) -> dict:
@@ -173,6 +203,8 @@ def precompute_slide(
     record_path: str | Path | None = None,
     min_area: int = 0,
     write_tile_masks: bool = True,
+    context: float = 0.0,
+    context_threshold: float = 0.3,
 ) -> PrecomputeResult:
     """Run the model over every tissue tile and write the viewer's artifact.
 
@@ -250,15 +282,10 @@ def precompute_slide(
             # detector does `white &= tissue_mask` before measuring, and glass
             # is white, so a prediction scored on the whole tile is scored on a
             # larger canvas than the one that produced the labels.
-            fat = (p >= threshold) & tmask
-            if min_area > 0 and fat.any():
-                # The measurement convention every graded number uses
-                # (STEATOSIS_TRAINING.md 8g): predicted components under
-                # `min_area` px (model scale) are not fat.
-                n_, lab_, st_, _ = cv2.connectedComponentsWithStats(fat.astype(np.uint8), 8)
-                keep_ = st_[:, cv2.CC_STAT_AREA] >= min_area * (ratio * ratio if rescaled else 1.0)
-                keep_[0] = False
-                fat = keep_[lab_]
+            # Components under `min_area` px (model scale) are not fat, the
+            # convention every graded number uses (STEATOSIS_TRAINING.md 8g).
+            fat = apply_call(p, tmask, threshold, min_area * (ratio * ratio if rescaled else 1.0),
+                             context, context_threshold)
             fat_px = int(fat.sum())
             tis_px = int(tmask.sum())
             amb = int(((p >= AMBIGUOUS_LO) & (p <= AMBIGUOUS_HI) & tmask).sum())
@@ -335,6 +362,7 @@ def precompute_slide(
         "tile_size": cfg.tiling.tile_size,
         "threshold": threshold,
         "min_area_px": min_area,
+        "context_share": context, "context_threshold": context_threshold if context > 0 else None,
         # THE number. Exact, not an estimate: every tissue tile was measured.
         "fat_fraction": fat_fraction,
         "fat_percent": 100.0 * fat_fraction,
@@ -373,7 +401,7 @@ def precompute_slide(
                      "cannot be computed for a slide the ensemble never scored"),
         },
         "distribution": _zonal(df, W, H, grid),
-        "model": _fold_provenance(checkpoint),
+        "model": {**_fold_provenance(str(checkpoint).split("+")[0]), "checkpoint": str(checkpoint)},
         "validated_against_reference": False,
         "validation_note": ("no reference segmentation exists; see LIMITATIONS.md "
                             "§1. This overlay is illustration, not accuracy "
@@ -463,6 +491,11 @@ def main(argv: list[str] | None = None) -> int:
                    help="skip the per-tile mask PNGs (numbers and the ds4 map only)")
     p.add_argument("--min-area", type=int, default=0,
                    help="drop predicted components under this many px (150 = the graded convention)")
+    p.add_argument("--context", type=float, default=0.0,
+                   help="small-droplet rule: tiles with at least this share of "
+                        "tissue called fat are recounted at --context-threshold, "
+                        "no minimum size (0 = off)")
+    p.add_argument("--context-threshold", type=float, default=0.3)
     p.add_argument("--limit", type=int, default=0,
                    help="stop after N tiles -- for smoke tests ONLY; the "
                         "artifact is then marked partial and its percentage "
@@ -480,7 +513,7 @@ def main(argv: list[str] | None = None) -> int:
         cfg = cfg.merged_with_file(c) if hasattr(cfg, "merged_with_file") else cfg
     r = precompute_slide(a.slide, a.checkpoint, a.out, cfg,
                          batch_size=a.batch_size, threshold=a.threshold,
-                         limit=a.limit, record_path=a.record_path, min_area=a.min_area,
+                         limit=a.limit, record_path=a.record_path, min_area=a.min_area, context=a.context, context_threshold=a.context_threshold,
                          write_tile_masks=not a.no_tile_masks)
     print(json.dumps({"slide": r.slide, "fat_percent": 100 * r.fat_fraction,
                       "tiles": r.tiles, "seconds": r.seconds}, indent=2))
