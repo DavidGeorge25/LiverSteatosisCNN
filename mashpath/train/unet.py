@@ -52,6 +52,12 @@ class UNetConfig:
     # --- optimisation ---
     epochs: int = 15
     learning_rate: float = 1e-3
+    # "constant": fixed step, early stopping, the epoch with the best dev loss
+    # is kept. "cosine": the step falls smoothly to 1% over all epochs and the
+    # LAST weights are kept. With a constant step the dev loss jumps several-fold
+    # between late epochs, so which weights are kept is partly luck; four r8
+    # seeds span 0.676-0.733 pooled Dice on the work fields.
+    lr_schedule: str = "constant"
     # --- the two ablation switches ---
     #
     # Both default ON here and each is a claim that has to be measured, not
@@ -863,13 +869,24 @@ def train_fold(manifest: pd.DataFrame, root: str | Path, held_out: str | None,
 
     keras.utils.set_random_seed(cfg.seed)
     model = build_unet(cfg)
-    model.compile(optimizer=keras.optimizers.Adam(cfg.learning_rate),
+    if cfg.lr_schedule not in ("constant", "cosine"):
+        raise ValueError(f"unknown lr_schedule {cfg.lr_schedule!r}")
+    cosine = cfg.lr_schedule == "cosine"
+    train_ds = make_dataset(fit_df, root, cfg, training=True)
+    lr = cfg.learning_rate
+    if cosine:
+        steps = int(train_ds.cardinality())
+        if steps <= 0:
+            raise ValueError("cosine schedule needs a dataset of known length")
+        lr = keras.optimizers.schedules.CosineDecay(lr, steps * cfg.epochs, alpha=0.01)
+        print(f"cosine step over {cfg.epochs} epochs x {steps} batches, last weights kept", flush=True)
+    model.compile(optimizer=keras.optimizers.Adam(lr),
                   loss=make_loss(cfg))
     pack = (lambda ds: ds) if (cfg.legacy_batch_weight and not cfg.empty_penalty
                                and not cfg.neg_weight) else pack_weights
     hist = model.fit(
         # Packed, so the per-pixel weight reaches the loss: see `pack_weights`.
-        pack(make_dataset(fit_df, root, cfg, training=True)),
+        pack(train_ds),
         # Dev, NOT the held-out batch: see `_dev_split`. The held-out batch is
         # scored once, after training, and never chooses a weight. Packed
         # too, so val_loss -- which picks the checkpoint -- is the same
@@ -878,7 +895,7 @@ def train_fold(manifest: pd.DataFrame, root: str | Path, held_out: str | None,
             dev_df, root, cfg, training=False,
             batch_size=max(cfg.batch_size // 2, 1))),
         epochs=cfg.epochs, verbose=verbose,
-        callbacks=[
+        callbacks=[keras.callbacks.CSVLogger(str(out_dir / "history.csv"))] if cosine else [
             keras.callbacks.ModelCheckpoint(
                 str(out_dir / "best.keras"), monitor="val_loss",
                 save_best_only=True),
@@ -889,6 +906,9 @@ def train_fold(manifest: pd.DataFrame, root: str | Path, held_out: str | None,
                                           restore_best_weights=True),
             keras.callbacks.CSVLogger(str(out_dir / "history.csv")),
         ])
+    if cosine:
+        # "best.keras" is the name every grader loads; here it is the last epoch.
+        model.save(str(out_dir / "best.keras"))
     import json
     (out_dir / "config.json").write_text(json.dumps(
         {**cfg.to_dict(), "held_out_batch": held_out,
@@ -952,6 +972,9 @@ def main(argv: list[str] | None = None) -> int:
                         "positives")
     p.add_argument("--learning-rate", type=float, default=None,
                    help="Adam step; default 1e-3")
+    p.add_argument("--lr-schedule", default=None, choices=["constant", "cosine"],
+                   help="cosine: step falls to 1%% over all epochs, no early "
+                        "stopping, last weights kept")
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--legacy-batch-weight", action="store_true",
                    help="train as every run before 2026-10-16 did: per-pixel "
@@ -981,6 +1004,7 @@ def main(argv: list[str] | None = None) -> int:
                  ("dice_weight", a.dice_weight),
                  ("dice_target", a.dice_target),
                  ("learning_rate", a.learning_rate), ("seed", a.seed),
+                 ("lr_schedule", a.lr_schedule),
                  ("empty_penalty", a.empty_penalty), ("empty_topk", a.empty_topk),
                  ("empty_penalty_ids", a.empty_penalty_ids),
                  ("neg_dir", a.neg_dir), ("neg_weight", a.neg_weight),

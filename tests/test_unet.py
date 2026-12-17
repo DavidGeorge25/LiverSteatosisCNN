@@ -595,3 +595,30 @@ def test_a_frame_without_not_fat_masks_still_predicts():
         assert w.shape[-1] == 2 and not w[..., 1].any()
     pred = predict_frame(_AllFat(), df, root, cfg)
     assert len(pred) == 2
+
+
+def test_the_cosine_run_keeps_its_last_weights_and_the_constant_one_its_best():
+    """Cosine: the step ends near 1% of the start, every epoch runs, and the
+    saved model is the one returned (the last epoch). Constant: unchanged."""
+    import tempfile
+    import keras
+    from mashpath.train.unet import train_fold
+    root, df = _fixture(n=12)
+    df = df.assign(slide=[f"s{i // 2}" for i in range(12)],
+                   batch=["b0"] * 4 + ["b1"] * 4 + ["b2"] * 4)
+    base = dict(epochs=3, crop=32, base_filters=4, depth=2, batch_size=2, augment="none",
+                legacy_batch_weight=True)
+    base = {k: v for k, v in base.items() if hasattr(UNetConfig(), k)}
+    for sched in ("cosine", "constant"):
+        out = Path(tempfile.mkdtemp())
+        model, hist = train_fold(df, root, "b2", UNetConfig(lr_schedule=sched, **base), out, verbose=0)
+        assert (out / "best.keras").exists() and (out / "history.csv").exists()
+        lr = float(model.optimizer.learning_rate)
+        if sched == "constant":
+            assert abs(lr - 1e-3) < 1e-9
+            continue
+        assert len(hist.history["loss"]) == 3
+        assert lr < 2e-5, lr
+        back = keras.models.load_model(str(out / "best.keras"), compile=False)
+        for a, b in zip(model.get_weights(), back.get_weights()):
+            assert np.allclose(a, b)

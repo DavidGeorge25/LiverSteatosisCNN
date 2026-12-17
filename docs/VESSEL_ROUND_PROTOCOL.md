@@ -225,3 +225,35 @@ Together with the single arms that is about 20 candidates on 69 fields, so the
 best work-field score will be optimistic. An average is preferred over a single
 run only if its interval against r8 excludes 0, and only one candidate goes to
 the held-back test.
+
+# Results so far, and wave 3 (written 2026-12-17 15:30 EST)
+
+**r11ves, held-back fields (its own pre-registration): base stays.** Pooled Dice
+0.753 / 0.740 against r8 0.802 / 0.782, Δ −0.046 [−0.082, −0.009]. Less wrong fat
+(11.5 / 12.1 against 13.3 / 14.8%) but more missed (34 / 36 against 25 / 28%).
+
+**Work fields, pooled Dice at the default rule, two seeds averaged:** r8 .722,
+r8bf48 .710, r12micro .693 (fails the CCl4 gate), r11ves .679 (fails the chow
+gate). No arm beats r8; r11ves and r12micro are below it (intervals exclude 0).
+
+**Seed noise is as large as the differences between arms.** The r8 recipe with
+four seeds: .733, .712, .695, .676 (mean .704). Seeds 0 and 1, the base of every
+comparison above, are the two best of the four, so r8's .722 is partly luck and
+arms within about .03 of it are not told apart. The held-back r8 numbers come
+from seeds 0 and 1 too; seeds 2 and 3 are not looked at there before the final
+test.
+
+**Averages.** At their best gated (t, a): r9negens .739, mix4 .736, r8ens_tta4
+.734, r8ens .733, r8ens4 .731. Against r8 seeds 0 and 1 only r8ens_tta4's
+interval excludes 0 (+.012 [+.004, +.019]). The cut-offs were picked on the same
+fields, so these are optimistic.
+
+**Wave 3, one arm (fixed before it is trained): r8cos.** r8 data, labels and
+loss; the step falls on a cosine to 1% over 16 epochs, no early stopping, last
+weights kept (`--lr-schedule cosine`). Reason: with the constant step the dev
+loss jumps several-fold between late epochs, and the kept epoch is partly luck.
+Seeds 0-3, compared with r8 seeds 0-3 on the work fields (mean and spread across
+seeds), and their four-seed average r8cosens4 as one more candidate. Same gates.
+
+**Final test.** Baseline on the held-back fields: r8 seeds 0 and 1 as in the r9
+rule, with the four-seed mean reported beside it.

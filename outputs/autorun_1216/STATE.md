@@ -34,12 +34,11 @@ Select on her 69 work fields (`--set work`); held-back 36 fields only for the fi
 - Averaged candidates fixed in docs/VESSEL_ROUND_PROTOCOL.md before any wave-1 grade and queued with `cluster/ens_submit.sh`: r8bf48ens 11252453, mix4 11252454, r8c384ens 11252455, mix6 11252456, r8ens4 11252457, r11vesens 11252458, r12microens 11252459, r12addens 11252460, r12addEens 11252461, r12addMens 11252462. `sel_pull.sh` includes them.
 - 00:24 EST: Fir login dropped (control socket gone; port 22 answers). Queued jobs carry on by themselves. Needs the user's `ssh fir` + Duo, then `bash cluster/sel_pull.sh`. A failed fold makes its averaged job never start (afterok): resubmit the fold, then the average.
 
+- 2026-12-17 15:30 EST: login back, 0 failures. Graded: r8bf48, r11ves, r12micro, r8 seeds 2/3 and their averages. No arm beats r8. r11ves lost its held-back test too (.753/.740 vs .802/.782). r8 seeds 0-3 = .733/.712/.695/.676 on the work fields: seed noise is as big as the arm differences. Full numbers in docs/VESSEL_ROUND_PROTOCOL.md "Results so far, and wave 3". Intervals: `.venv/bin/python outputs/autorun_1216/seed_ci.py`.
+- Wave 3 queued: r8cos (cosine step, 16 epochs, last weights, seeds 0-3): train 11373837-40, grade 11373841, average r8cosens4 11373842. Still running/queued from wave 1: r12add_s1, r8c384_s1 (moved to 3g), then r12addE / r12addM (Nice=20000, lowest value). r8c384ens, mix6 and r12 averages follow by dependency.
+
 ## NEXT (resume here)
-0. Once `ssh -O check fir` works: `bash cluster/sel_pull.sh` does steps 2-5 and the finished part of 6 (r8_corr_s2/s3 are not in it).
-1. `ssh -O check fir` (user must `ssh fir` + Duo if not).
-2. `ssh fir 'sacct -u davidg25 -S 2026-12-16T11:00 -n -X -o JobID%20,JobName%16,State%12 | grep -vE "COMPLETED|RUNNING|PENDING"'` → resubmit any failures (bad-node list in arm_submit.sh; StarDist race fixed in gpu_check).
-3. `rsync -a fir:/scratch/davidg25/hitl/floorcal_sel/ outputs/hitl/floorcal_sel_fir/`
-4. Sanity check of the selection set: `arms --set work` for v4, r9lab, r9neg, r10rev, r10auto vs r8 — does the order match the held-back order (r8 > r9neg ≈ r9lab > r10auto ≈ r10rev)?
-5. Inference candidates: `python -m mashpath.hitl.opgrid --cand r8=S/r8.pkl,S/r8_s1.pkl --cand r8ens=S/r8ens.pkl` (+ r8ens_tta4 when 11169879 lands).
-6. As wave-1 arms land (r11ves, r12micro, r12add, r12addM, r12addE, r8bf48, r8c384, r8_corr_s2/s3) → `arms --set work`; pick wave 2 (combine winners; ensemble of best arm; 3–4 seed r8 ensemble).
-7. Final: best candidate vs r8 ONCE on the held-back 36 (`arms` default set), record in docs/VESSEL_ROUND_PROTOCOL.md, report to user in plain words.
+1. `bash cluster/sel_pull.sh` (needs `ssh fir` + Duo). Resubmit failed folds, then the average that depends on them (afterok).
+2. r8cos seeds 0-3 against r8 seeds 0-3 (r8, r8_s1, r8_corr_s2, r8_corr_s3): mean, spread and bootstrap interval with seed_ci.py; then r8cosens4, r8c384, mix6, r12add.
+3. Pick ONE candidate and its (t, a) on the work fields, write it in the protocol, then the single held-back test against r8 seeds 0/1 (four-seed mean beside it).
+4. Report in plain words; update the email to Dr. Wang if the model changes (due Friday Dec 18).
