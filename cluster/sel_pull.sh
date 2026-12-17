@@ -28,7 +28,7 @@ for a in v4 r9lab r9neg r10rev r10auto r11ves r12micro r12add r12addM r12addE r8
   # one seed against two is not a fair pairing: wait for both
   if [[ "$p" == *,* ]]; then ARMS+=(--arm "$a=$p"); CAND+=(--cand "$a=$p"); else PENDING+=($a); fi
 done
-for e in r8ens r9negens r10autoens r8ens_tta4; do
+for e in r8ens r9negens r10autoens r8ens_tta4 r8ens4 r8bf48ens r8c384ens mix4 mix6 r11vesens r12microens r12addens r12addMens r12addEens; do
   if [[ -f $S/$e.pkl ]]; then CAND+=(--cand "$e=$S/$e.pkl"); else PENDING+=($e); fi
 done
 t=$(seeds r8 _tta4); [[ "$t" == *,* ]] && CAND+=(--cand "r8_tta4=$t")

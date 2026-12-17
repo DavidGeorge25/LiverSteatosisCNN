@@ -211,3 +211,17 @@ nonliver / artifact, since she counts small droplets as fat):
 - r12add: the r12micro labels with the plain r8 recipe (no not-fat masks, no empty-crop term, no oversampling).
 - r12addE: the r12micro labels with the empty-crop term and oversampling only (r9neg's loss).
 Inference candidates on r8: seed ensemble, seed ensemble + TTA 4.
+
+**Also in wave 1** (r8 data and labels, only the named thing changed): r8bf48
+(48 base filters instead of 32), r8c384 (384 px crops instead of 256), and r8
+seeds 2 and 3.
+
+**Wave 2, averaged models (fixed 2026-12-17 00:10 EST, before any wave-1 arm was
+graded).** Mean probability over runs, graded like every other candidate:
+- one seed pair per arm: r8bf48ens, r8c384ens, r11vesens, r12microens, r12addens, r12addMens, r12addEens
+- r8ens4: r8 seeds 0-3
+- mix4: r8 + r8bf48 (2 seeds each); mix6: mix4 + r8c384
+Together with the single arms that is about 20 candidates on 69 fields, so the
+best work-field score will be optimistic. An average is preferred over a single
+run only if its interval against r8 excludes 0, and only one candidate goes to
+the held-back test.
