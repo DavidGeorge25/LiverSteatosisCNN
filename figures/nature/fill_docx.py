@@ -110,7 +110,7 @@ SUPP = [
          "10,000 bootstrap resamples of slides in brackets. Rows with 35 fields leave out one field that turned out to be lung. Differences are paired by slide, "
          "in percentage points for missed and wrong fat. U-Net values are the mean of two training runs. Each field was scored by a U-Net or pixel classifier "
          "that had not seen its staining batch.", before=240, keep=True),
-    table([(r.split(" | ") + [""] * 5)[:5] for r in (HERE / "legends/tableS1.md").read_text().strip().split("\n")], [3560, 700, 1650, 1725, 1725]),
+    table([(r.split(" | ") + [""] * 5)[:5] for r in (HERE / "legends/tableS1.md").read_text().strip().split("\n")], [3260, 640, 1760, 1850, 1850]),
 ]
 
 

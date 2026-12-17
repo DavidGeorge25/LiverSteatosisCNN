@@ -6,7 +6,7 @@
 
 **c**, The label of the same field before and after correction. Percentages are the fat area of the whole field. The lower 86% of the field is shown.
 
-**d**, The slide page, showing the NASH-diet slide of Figure 4**a**. Left, the whole section with the fat found by the final U-Net in @COLOR@. Right, two of the side panels: fat area as % of tissue (@TILES@ fields, @MM2@ mm² of tissue) and where the fat is. Black box, field shown in **e**.
+**d**, The slide page, showing the NASH-diet slide of Figure 4**a**. Left, the whole section with the fat found by the final U-Net in yellow. Right, two of the side panels: fat area as % of tissue (1,485 fields, 95.7 mm² of tissue) and where the fat is. Black box, field shown in **e**.
 
 **e**, The field marked in **d**, with the fat overlay on (left) and off (right). This U-Net was not trained on slides from this staining batch.
 

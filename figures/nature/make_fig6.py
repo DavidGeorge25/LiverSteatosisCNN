@@ -147,7 +147,7 @@ for i, n in enumerate(("viewer_on.png", "viewer_off.png")):
     if i:
         L = 50 / MPP * 250 / zw; ax.plot([238 - L, 238], [431, 431], color=INK, lw=1.5, solid_capstyle="butt")
 
-s = json.loads((ROOT / "share/viewer_site/R22-354_23_ACLY656-NASH4/meta.json").read_text())
+s = json.loads((ROOT / "outputs/viewer_final/R22-354_23_ACLY656 NASH4/meta.json").read_text())
 pd.DataFrame([(round(s["fat_percent"], 3), s["fat_px"], s["tissue_px"], s["tissue_mm2"], s["tiles"],
                s["distribution"]["tile_fat_percent"]["p10"], s["distribution"]["tile_fat_percent"]["p90"])],
              columns=["fat_percent_of_tissue", "fat_px", "tissue_px", "tissue_mm2", "tiles", "tile_fat_p10", "tile_fat_p90"]
