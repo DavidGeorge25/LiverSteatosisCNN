@@ -54,13 +54,13 @@ def heading(text):
     return para(f"**{text}**", before=240, after=80, keep=True, size=24, color=BLUE)
 
 
-def image(n, width_in=6.5):
+def image(n, width_in=6.5, px=2600):
     global rels
     _n[0] += 1
     k, rid, name = _n[0], f"rIdSteatosis{_n[0]}", f"steatosis_fig{n}.jpg"
     im = Image.open(HERE / f"out/fig{n}.png").convert("RGB")
     w, h = im.size
-    im.resize((2600, round(2600 * h / w)), Image.LANCZOS).save(U / "word/media" / name, quality=93, subsampling=0, dpi=(400, 400))
+    im.resize((px, round(px * h / w)), Image.LANCZOS).save(U / "word/media" / name, quality=93, subsampling=0, dpi=(400, 400))
     rels = rels.replace("</Relationships>", f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/{name}"/></Relationships>')
     cx = int(width_in * 914400)
     cy = int(cx * h / w)
@@ -75,7 +75,9 @@ def image(n, width_in=6.5):
 
 
 def legend(n):
-    return [para(p) for p in (HERE / f"legends/fig{n}.md").read_text().strip().split("\n\n")]
+    text = (HERE / f"legends/fig{n}.md").read_text().strip()
+    assert "@" not in text, f"legend {n} has an empty slot"
+    return [para(p) for p in text.split("\n\n")]
 
 
 def table(rows, widths):
@@ -102,6 +104,16 @@ FIG4_NOTE = para("**Still needed for this figure: **TN-MASH, FAT-MASH and the tr
                  "The slides are already measured. I need the list of which slides belong to which group.", before=60)
 
 
+SUPP = [
+    heading("Steatosis, supplementary"), image("S1", 3.5, 1500), *legend("S1"),
+    para("**Supplementary Table 1. Accuracy of every method on the test fields.** Pooled over all pixels of the fields, with 95% confidence intervals from "
+         "10,000 bootstrap resamples of slides in brackets. Rows with 35 fields leave out one field that turned out to be lung. Differences are paired by slide, "
+         "in percentage points for missed and wrong fat. U-Net values are the mean of two training runs. Each field was scored by a U-Net or pixel classifier "
+         "that had not seen its staining batch.", before=240, keep=True),
+    table([(r.split(" | ") + [""] * 5)[:5] for r in (HERE / "legends/tableS1.md").read_text().strip().split("\n")], [3560, 700, 1650, 1725, 1725]),
+]
+
+
 def start_of(snippet):
     return x.rfind("<w:p ", 0, x.index(snippet))
 
@@ -111,7 +123,7 @@ anchors = [start_of("The results of pseudo-labeling"), x.index('<w:p w14:paraId=
 assert anchors == sorted(anchors)
 blocks = [[heading("Steatosis model"), image(1), *legend(1)], [heading("Steatosis"), image(2), *legend(2)],
           [heading("Steatosis"), image(3), *legend(3), *FIG3_TABLE], [heading("Steatosis"), image(4), *legend(4), FIG4_NOTE],
-          [heading("Steatosis"), image(6), *legend(6)]]
+          [heading("Steatosis"), image(6), *legend(6), *SUPP]]
 for pos, content in sorted(zip(anchors, blocks), key=lambda t: -t[0]):
     x = x[:pos] + "".join(content) + x[pos:]
 DOC.write_text(x, encoding="utf-8")

@@ -266,7 +266,7 @@ class MaskTileSource:
         return src
 
     def tile_rgba(self, level: int, col: int, row: int,
-                  colour: tuple[int, int, int] = (255, 32, 32)) -> np.ndarray:
+                  colour: tuple[int, int, int] = (255, 212, 0)) -> np.ndarray:
         """The overlay tile OpenSeadragon draws: colour where fat, clear where not.
 
         Alpha carries the mask, so opacity is a property of the layer and the

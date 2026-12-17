@@ -1,0 +1,13 @@
+**Figure 6. A pathologist can correct the training labels and inspect whole-slide fat maps in a web browser, with no software to install.**
+
+**a**, The web application and how it connects to the analysis. It has two pages, one for correcting labels and one for viewing whole slides. Each page is run by a small Python server or exported as static files for an ordinary web host. The review server checks each correction and adds it to the end of a file, so earlier records are never overwritten, and a pathologist who returns continues from the saved records. On a static host, the records are kept in the browser and downloaded as a file. This study used the static version of the review page: one pathologist reviewed 70 fields in round 1 and 40 in round 2, five of them repeats, and sent back the downloaded files. Fields to correct were chosen mainly where the U-Net and the pseudo-labels disagreed, with a smaller number of fat-free and random fields, and some fields were held out for testing. The corrected labels, and the other training labels updated from these corrections, were used to train the next U-Net. The server has no login, so by default it accepts connections only from the computer it runs on.
+
+**b**, The review page, showing a training field from round 1 (254 µm wide) with the pathologist's saved corrections. A rule-based program drew the outlines. Yellow, fat; red, vessel; dashed, not fat according to the program and left unchanged; white dots, outlines the pathologist gave a class. This was done for 77 of the 92 outlines: 62 that the program had not called fat were set to fat, 7 were marked as vessel and 8 were confirmed as fat. Fat can also be drawn by hand, but this was not used in either round. The slide name is not shown on the page.
+
+**c**, The label of the same field before correction (pseudo-label) and after correction (used for retraining). Yellow, outline of the fat label. Percentages are the fat area of the whole field; the lower 86% of the field is shown.
+
+**d**, The slide page, showing the liver of a mouse fed a NASH diet. Left, the whole section with the predicted fat in red. Right, two of the side panels: fat area as a percentage of tissue (1,485 tiles, 95.7 mm² of tissue) and a map of the fat percentage across the section. Black box, field shown in **e**.
+
+**e**, The field marked in **d**, with the fat overlay on (left) and off (right). The fat in **d** and **e** was predicted by an earlier U-Net, trained on pseudo-labels before any pathologist correction and not trained on slides from this staining batch. These panels show the interface and are not a test of accuracy; some droplets are missed.
+
+Parts of the pages are cropped. Scale bars, 50 µm (**c**, **e**) and 2 mm (**d**).

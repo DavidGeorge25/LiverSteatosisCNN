@@ -342,7 +342,7 @@ class Handler(BaseHTTPRequestHandler):
 
         import base64
         rgba = np.zeros((h, w, 4), np.uint8)
-        rgba[..., 2] = 255; rgba[..., 3] = fat.astype(np.uint8) * 255
+        rgba[..., 1] = 212; rgba[..., 2] = 255; rgba[..., 3] = fat.astype(np.uint8) * 255
         self._json({
             "x": x, "y": y, "w": w, "h": h,
             "fat_percent": 100.0 * fat_px / tis_px if tis_px else 0.0,

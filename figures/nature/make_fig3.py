@@ -1,10 +1,10 @@
 """Figure 3: agreement with the pathologist, and comparison with Liver-Quant.
 
   a,b  fat area per held-out field, U-Net / Liver-Quant against the pathologist
-  c    signed difference per field, both methods
+  c    share of the pathologist's fat found, by droplet diameter (grey bars: where the fat is)
   d    three held-out fields with vessels (two where only Liver-Quant takes the
        vessel for fat, one where both do)
-  e    pooled Dice, missed, wrong with slide-bootstrap intervals
+  e    pooled Dice, missed, wrong with slide-bootstrap intervals, fields above and below 5% fat
   f    fat called on the 37 CCl4 slides, paired by slide
 a to d use training run 1 (the run whose masks are drawn), e and f the mean of the
 two runs. Vessel objects come from make_fig2.py masks, so run that first.
@@ -132,8 +132,41 @@ for m in ("unet", "run2", *[k for k in BY if k != "unet"]):
     print(f"  per-field Dice: mean {D.mean():.3f} (empty = 1), fields with fat {D[x > 0].mean():.3f}, at 5% or more {D[~low].mean():.3f}")
 
 
+# the same three scores for fields with at least 5% and under 5% fat; slides are resampled within each group
+strata_rows = []
+for tag, ix in (("at least 5% fat", np.flatnonzero(~low)), ("under 5% fat", np.flatnonzero(low))):
+    b = ix[np.random.default_rng(0).integers(0, len(ix), (NB, len(ix)))]
+    for m in BY:
+        e_, b_ = pooled_mean(m, ix), pooled_mean(m, b)
+        for j, s in enumerate(("Dice", "missed (%)", "wrong (%)")):
+            strata_rows.append((m, tag, len(ix), s, *show(f"{m}, {tag}, {s}", e_[j], b_[:, j])))
+    d_, db = pooled_mean("unet", ix) - pooled("lq", ix), pooled_mean("unet", b) - pooled("lq", b)
+    for j, s in enumerate(("Dice", "missed (%)", "wrong (%)")):
+        strata_rows.append(("unet minus lq", tag, len(ix), s, *show(f"U-Net minus LQ, {tag}, {s}", d_[j], db[:, j])))
+
+
 def mask(folder, i):
     return cv2.imread(str(folder / f"{i}.png"), 0) > 127
+
+
+# The pathologist's objects by diameter of the circle of equal area: share of their area that each method called.
+EDGES = [0, np.sqrt(4 * 150 * N.MPP ** 2 / np.pi), 10, 15, 20, 1e9]       # first edge: the 150 px minimum object size
+ZN = [f"<{EDGES[1]:.0f}", f"{EDGES[1]:.0f}–10", "10–15", "15–20", ">20"]
+za = np.zeros((n, len(ZN), 4))                     # objects, area, called by the U-Net, called by Liver-Quant
+for f, i in enumerate(T.index):
+    _, l, s, _ = cv2.connectedComponentsWithStats(mask(REF / "labels", i).astype("uint8"), connectivity=8)
+    a = s[:, 4]
+    b = np.digitize(np.sqrt(4 * a * N.MPP ** 2 / np.pi), EDGES) - 1
+    q = [np.ones(len(a)), a] + [np.bincount(l[mask(DATA / f"{m}36", i)], minlength=len(a)) for m in ("unet", "lq")]
+    for j, v in enumerate(q):
+        za[f, :, j] = np.bincount(b[1:], np.asarray(v, float)[1:], len(ZN))
+Z = pd.DataFrame({"objects": za[..., 0].sum(0), "share": 100 * za[..., 1].sum(0) / za[..., 1].sum()}, index=ZN)
+for j, m in ((2, "unet"), (3, "lq")):
+    Z[m] = 100 * za[..., j].sum(0) / za[..., 1].sum(0)
+    with np.errstate(invalid="ignore"):
+        Z[m + "_lo"], Z[m + "_hi"] = ci(100 * za[B][..., j].sum(1) / za[B][..., 1].sum(1))
+print(Z.round(1).to_string(), f"\nobjects in {(za[..., 0].sum(1) > 0).sum()} fields")
+Z.rename_axis("diameter_um").rename(columns={"share": "share_of_pathologist_fat_area_pct", "unet": "unet_found_pct", "lq": "liverquant_found_pct"}).to_csv(DATA / "source_fig3_c.csv")
 
 
 def untouched(m):
@@ -197,6 +230,8 @@ nm |= {k + ", 35 liver fields": v + ", 35 liver fields" for k, v in nm.items() i
 nm |= {m: BY[m][0] for m in BY if m not in nm} | {f"{m} minus lq": f"{BY[m][0]} minus Liver-Quant" for m in BY if f"{m} minus lq" not in nm}
 pd.DataFrame(kappa_rows, columns=["method", "weights", "kappa", "ci_low", "ci_high", "fields", "same_grade", "both_grade_0", "undefined_resamples"]
              ).replace({"method": nm}).to_csv(DATA / "source_fig3_kappa.csv", index=False)
+SR = pd.DataFrame(strata_rows, columns=["method", "fields_with", "fields", "statistic", "estimate", "ci_low", "ci_high"])
+SR.replace({"method": nm}).to_csv(DATA / "source_fig3_e_by_fat_level.csv", index=False)
 for rows, f in ((agree_rows, "abc_statistics"), (metric_rows, "e")):
     pd.DataFrame(rows, columns=col).replace({"method": nm}).to_csv(DATA / f"source_fig3_{f}.csv", index=False)
 C[["tiles", "unet", "r8_run1", "r8_run2", "liverquant"]].rename(columns={"unet": "unet_mean_fat_pct", "r8_run1": "unet_run1_fat_pct", "r8_run2": "unet_run2_fat_pct", "liverquant": "liverquant_fat_pct"}).to_csv(DATA / "source_fig3_f.csv")
@@ -211,10 +246,6 @@ ticks, lim = [0, 1, 5, 10, 20, 30, 40], 41
 for px, letter, (name, m, c, mk) in zip(XS, "ab", (BY["unet"], BY["lq"])):
     ax = axes_mm(fig, px, TOP, S, S)
     ax.set_xscale("function", functions=SQ); ax.set_yscale("function", functions=SQ)
-    for lo, hi in ((0, 5), (5, 33), (33, lim)):                        # same steatosis grade
-        ax.add_patch(Rectangle((lo, lo), hi - lo, hi - lo, fc=PALE, ec="none", zorder=0))
-        ax.text(((lo ** .5 + hi ** .5) / 2) ** 2, lim * 1.02, {0: "0", 5: "1", 33: "2"}[lo], ha="center", va="bottom", fontsize=6, color=N.MID)
-    ax.text(-0.02, 1.013, "Grade", transform=ax.transAxes, ha="right", va="bottom", fontsize=6, color=N.MID)
     ax.plot([0, lim], [0, lim], color=INK, lw=0.5, ls=(0, (4, 3)), zorder=1)
     ax.scatter(P.pathologist, P[m], s=13, marker=mk, color=c, ec="white", lw=0.35, zorder=3, clip_on=False)
     for (i, _), off in zip(EX, (((4, -5), (4, -5), (4, 1)) if m == "unet" else ((-5, 3), (-5, 2), (4, 1)))):
@@ -225,17 +256,18 @@ for px, letter, (name, m, c, mk) in zip(XS, "ab", (BY["unet"], BY["lq"])):
     panel(fig, letter, px - 10.5, 1)
 
 ax = axes_mm(fig, XS[2], TOP, S, S)
-ax.set_xscale("function", functions=SQ)
-ax.axhline(0, color=INK, lw=0.5, ls=(0, (4, 3)), zorder=1)
-for xi, a, b in zip(x, P.unet - x, P.lq - x):
-    ax.plot([xi, xi], [a, b], color=N.RULE, lw=0.5, zorder=1)
+k = np.arange(len(Z))
+ax.bar(k, Z.share, width=0.72, color="#dcdcdc", ec="none", zorder=0)
 for name, m, c, mk in (BY["lq"], BY["unet"]):
-    ax.scatter(x, P[m] - x, s=13, marker=mk, color=c, ec="white", lw=0.35, zorder=3, clip_on=False, label=name)
-ax.set_xlim(0, lim); ax.set_xticks(ticks); ax.set_ylim(-12, 8); ax.set_yticks(range(-12, 9, 4))
-ax.set_yticklabels([str(v).replace("-", "−") for v in range(-12, 9, 4)])
-ax.set_xlabel("Pathologist, fat area (%)"); ax.set_ylabel("Method minus pathologist\n(percentage points)")
-h, l = ax.get_legend_handles_labels()
-ax.legend(h[::-1], l[::-1], loc="lower left", handletextpad=0.1, borderaxespad=0.2, labelspacing=0.3)
+    ax.plot(k, Z[m], color=c, lw=0.9, zorder=2)
+    ax.vlines(k, Z[m + "_lo"], Z[m + "_hi"], color=c, lw=0.6, zorder=2)
+    ax.scatter(k, Z[m], s=15, marker=mk, color=c, ec="white", lw=0.35, zorder=3, label=name, clip_on=False)
+ax.set_xlim(-0.6, len(Z) - 0.4); ax.set_xticks(k, Z.index); ax.tick_params(axis="x", length=0)
+ax.set_ylim(0, 100); ax.set_yticks(range(0, 101, 25))
+ax.set_xlabel("Droplet diameter (µm)"); ax.set_ylabel("Pathologist's fat found (%)")
+ax.text(0.78, 70, "U-Net", color=UNET, ha="right", va="center")
+ax.text(2.2, 49, "Liver-Quant", color=LQ, ha="left", va="center")
+ax.text(len(Z) - 1, 2, "share of\nall fat", color=N.MID, ha="center", va="bottom", fontsize=5.5, linespacing=1.05)
 panel(fig, "c", XS[2] - 10.5, 1)
 
 # d: tissue
@@ -280,22 +312,26 @@ for kx, c, s in ((0, HIT, "Matched"), (15, MISS, "Missed"), (29, WRONG, "Wrong")
     ky.add_patch(Rectangle((kx, 0.4), 2.2, 2.2, fc=c, ec="none"))
     ky.text(kx + 3, 1.4, s, va="center", fontsize=6)
 
-# e: pooled accuracy
-RX, RW = 146, 35
-M = pd.DataFrame(metric_rows, columns=col).set_index(["method", "statistic"])
-for k, (s, lab, lm, tk) in enumerate((("Dice", "Dice coefficient (pooled)", (0.3, 0.9), (0.3, 0.5, 0.7, 0.9)),
-                                      ("missed (%)", "Missed fat (%)", (0, 60), (0, 20, 40, 60)),
-                                      ("wrong (%)", "Wrong fat (%)", (0, 80), (0, 20, 40, 60, 80)))):
-    ax = axes_mm(fig, RX, Y0 + k * 18, RW, 10)
-    for y, (name, m, c, mk) in enumerate(METHODS):
-        e, lo, hi = M.loc[(m, s)]
-        ax.plot([lo, hi], [y, y], color=c, lw=1, solid_capstyle="butt")
-        ax.scatter(e, y, s=20 if mk == "^" else 16, marker=mk, color=c, ec="white", lw=0.35, zorder=3)
-        if m in RUNS:
-            ax.scatter([pooled(q, every)[k] for q in RUNS[m]], [y - 0.4] * len(RUNS[m]), s=5, fc="white", ec=c, lw=0.5, zorder=4, clip_on=False)
-    ax.set_ylim(len(METHODS) - 0.4, -0.75); ax.set_yticks(range(len(METHODS)), [a[0] for a in METHODS]); ax.tick_params(axis="y", length=0)
-    ax.spines["left"].set_visible(False)
-    ax.set_xlim(*lm); ax.set_xticks(tk); ax.set_xlabel(lab, labelpad=1)
+# e: pooled accuracy, fatty fields and low-fat fields side by side
+RX, RW, EW = 146, 35, 15
+M = SR.set_index(["method", "fields_with", "statistic"])[["estimate", "ci_low", "ci_high"]]
+for q, (tag, head) in enumerate((("at least 5% fat", "≥5% fat"), ("under 5% fat", "<5% fat"))):
+    nf = SR.fields[SR.fields_with == tag].iloc[0]
+    for k, (s, lab) in enumerate((("Dice", "Dice"), ("missed (%)", "Missed fat (%)"), ("wrong (%)", "Wrong fat (%)"))):
+        ax = axes_mm(fig, RX + q * (RW - EW), Y0 + k * 18 + 1.5, EW, 9.5)
+        sc = 100 if s == "Dice" else 1
+        for y, (name, m, c, mk) in enumerate(METHODS):
+            e, lo, hi = M.loc[(m, tag, s)] * sc
+            ax.plot([lo, hi], [y, y], color=c, lw=1, solid_capstyle="butt", clip_on=False)
+            ax.scatter(e, y, s=18 if mk == "^" else 14, marker=mk, color=c, ec="white", lw=0.35, zorder=3, clip_on=False)
+        ax.set_ylim(len(METHODS) - 0.4, -0.6); ax.set_yticks(range(len(METHODS)), [a[0] for a in METHODS] if q == 0 else []); ax.tick_params(axis="y", length=0)
+        ax.spines["left"].set_visible(False)
+        ax.set_xlim(0, 100); ax.set_xticks([0, 50, 100], ["0", "0.5", "1"] if s == "Dice" else ["0", "50", "100"])
+        ax.tick_params(axis="y", pad=3)
+        if q == 0:
+            fig.text((RX + RW / 2) / 183, 1 - (Y0 + k * 18 + 14.1) / 159, lab, ha="center", va="top")
+        if k == 0:
+            ax.set_title(f"{head}\n({nf} fields)", pad=1.5, fontsize=6, linespacing=1.05)
 panel(fig, "e", 129, Y0 - 4.5)
 
 # f: CCl4 slides, foot of the axis on the foot of the images

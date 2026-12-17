@@ -23,7 +23,7 @@ PATH = "#1a1a1a"                  # pathologist
 UNET = "#1f5f99"                  # U-Net (this study)
 UNET_L = "#9dbfdc"                # U-Net, earlier stage or single run
 PSEUDO = "#9a9a9a"                # pseudo-labels
-LQ = "#d08a2e"                    # Liver-Quant
+LQ = "#6f8a2f"                    # Liver-Quant
 # mouse groups
 CHOW, CCL4, NASH, MASH = "#7fa7a0", "#3f7f76", "#c9785d", "#93402f"
 # pixel agreement with the pathologist, drawn on a greyscale H&E

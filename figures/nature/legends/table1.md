@@ -1,5 +1,5 @@
 Software | Measures | Slides it needs | Tested on | Agreement with pathologists for fat | Run on our slides
-This study | Fat area, with every region outlined | H&E | Mouse, 36 held-out fields | Dice 0.79, r = 0.98 for fat area | Yes
+This study | Fat area, with every region outlined | H&E | Mouse, 36 held-out fields | Dice 0.79 (0.88 in fields with at least 5% fat); r = 0.98 for fat area, driven by seven fatty fields | Yes
 Liver-Quant (Farzi 2025) | Fat area; collagen area | H&E; collagen stains | Human, 414 and 109 slides | ρ = 0.92 with pathologist scores | Yes, open source (Fig. 3)
 QuPath-type pixel classifier (Lee 2026) | Fat, vessel and inflammation area | H&E | Mouse MASH diet and control | Fat area rises with NAS score | Yes, our own version of the method (Fig. 3)
 PathAI [15] | Area of fat, inflammation and ballooning; fibrosis stage | H&E and trichrome | Human biopsies, STELLAR and ATLAS trials | ρ = 0.60, fat area against steatosis grade | No. Company software, code not public
