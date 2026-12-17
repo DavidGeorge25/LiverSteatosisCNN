@@ -30,6 +30,10 @@ Select on her 69 work fields (`--set work`); held-back 36 fields only for the fi
 - Work-field grades of the existing runs pulled (sel_pull.sh). Pooled Dice, two seeds averaged: r8 .722, r9neg .714, r9lab .712 (fails the CCl4 gate), r10auto .647, v4 .628, r10rev .613. Same order as on the held-back fields, so the selection set is usable. CIs of r9neg and r9lab vs r8 include 0.
 - Inference only: r8 seed ensemble .721 at the default rule, .733 at its best gated (t, a); with TTA4 .723 / .734; r9neg ensemble .717 / .739 (t 0.3, a 0). Best-of-grid values are optimistic. No meaningful gain over r8 yet; decide after wave 1.
 
+- 22:20 MST: 24 training folds and both builds done, 0 failures (r8bf48 both seeds complete; r8c384_s0 4/8 done, 1 running; r8_corr_s2 4/8). A fold takes 17-33 min even on 3g, so training limits are now 1:20 and grading 1:10 to backfill sooner.
+- Averaged candidates fixed in docs/VESSEL_ROUND_PROTOCOL.md before any wave-1 grade and queued with `cluster/ens_submit.sh`: r8bf48ens 11252453, mix4 11252454, r8c384ens 11252455, mix6 11252456, r8ens4 11252457, r11vesens 11252458, r12microens 11252459, r12addens 11252460, r12addEens 11252461, r12addMens 11252462. `sel_pull.sh` includes them.
+- 00:24 EST: Fir login dropped (control socket gone; port 22 answers). Queued jobs carry on by themselves. Needs the user's `ssh fir` + Duo, then `bash cluster/sel_pull.sh`. A failed fold makes its averaged job never start (afterok): resubmit the fold, then the average.
+
 ## NEXT (resume here)
 0. Once `ssh -O check fir` works: `bash cluster/sel_pull.sh` does steps 2-5 and the finished part of 6 (r8_corr_s2/s3 are not in it).
 1. `ssh -O check fir` (user must `ssh fir` + Duo if not).
