@@ -258,8 +258,13 @@ seeds), and their four-seed average r8cosens4 as one more candidate. Same gates.
 **Final test.** Baseline on the held-back fields: r8 seeds 0 and 1 as in the r9
 rule, with the four-seed mean reported beside it.
 
-**Small-droplet rule (added 2026-12-17 16:00 EST, found on the work fields,
-before any held-back look).** Objects under 150 px (37 µm², about 7 µm across)
+**Small-droplet rule (added 2026-12-17, about 15:15 EST; settings chosen on the
+work fields only).** Not fully blind to the held-back fields: minutes before, a
+figure review had reported the current model's missed fat by droplet size on
+those 36 fields (2% of objects under 7 µm found), and that may have prompted the
+idea. No version of the rule had been scored on them when it was fixed. The
+held-back result for the rule is therefore reported as confirmatory with this
+caveat, and the candidate without the rule is reported beside it. Objects under 150 px (37 µm², about 7 µm across)
 are dropped to keep false fat low on lean liver, but the pathologist counts
 them. Rule: where the standard call (p ≥ 0.5, ≥ 150 px) covers at least c = 2%
 of a 254 µm field's tissue, recount that field with p ≥ t2 and no minimum size;
