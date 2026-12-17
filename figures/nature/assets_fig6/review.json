@@ -1,0 +1,17 @@
+{
+ "review": {
+  "pos": 14,
+  "n": 92,
+  "changed": 77,
+  "server": true,
+  "view": {
+   "s": 0.7275,
+   "ox": 43.75999999999999,
+   "oy": 5.759999999999991
+  },
+  "hover": null,
+  "coach": "none",
+  "pill": "done earlier ✓",
+  "prog": "70 / 70 done · ~0 min left at your pace (155 s/field)"
+ }
+}
