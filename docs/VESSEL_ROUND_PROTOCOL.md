@@ -275,7 +275,10 @@ hold, and c from 1 to 5% gives the same. The gain is in fields with at least 5%
 fat (mean field Dice .767 to .835); fields below that do not change (.283 to
 .285). The grid's edge was t2 = 0.3, so 0.1 to 0.25 are counted as well
 (`T_LOW`). Choice fixed on the work fields: c = 2%, no minimum size, t2 with the
-best pooled Dice for the chosen candidate.
+best pooled Dice for the chosen candidate. (Amended 16:30 EST, before any
+held-back look at the rule: the regrade shows Dice is flat for t2 from 0.1 to
+0.3, r8ens .757 .758 .757 .756 .755, while wrong fat rises from 30 to 33% as t2
+drops. So: the highest t2 within .005 of the best.)
 
 **Dropped untrained to free GPU time:** r12addE and r12addM (same labels as
 r12micro, which failed).
