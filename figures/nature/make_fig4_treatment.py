@@ -137,7 +137,7 @@ def main(a):
                 v, name = g.fat.to_numpy(), g.group.iloc[0]
                 r = reps[study, name]
                 m, *_ = section_map(fig, tiles[r], x + axis_w + j * cell, y + 10, cell, h_map, scale, vmax)
-                fig.text((x + axis_w + (j + 0.5) * cell) / 183, 1 - (y + 7) / H, f"{slide_fat(tiles[r]):.1f}% fat", ha="center",
+                fig.text((x + axis_w + (j + 0.5) * cell) / 183, 1 - (y + 7) / H, f"{slide_fat(tiles[r]):.1f}% steatosis", ha="center",
                          va="center", fontsize=6, color=ns.MID)
                 if k == 0 and j == 0:
                     bar_mm(m, 2, 0.02, 0.0)
@@ -152,10 +152,10 @@ def main(a):
             ax.set_xticks(range(n), [f"{g.group.iloc[0]}\n$n$ = {len(g)}" for _, g in d.groupby("order")])
             ax.tick_params(axis="x", length=0)
             if x == 0:
-                ax.set_ylabel("Fat per slide (% of tissue area)")
+                ax.set_ylabel("Steatosis area per slide (% of tissue)")
             x += axis_w + n * cell + gap
             k += 1
-    colorbar(fig, 177.5, 12, 1.6, h_map - 4, vmax, [0, vmax // 2, vmax], "Fat (%)")
+    colorbar(fig, 177.5, 12, 1.6, h_map - 4, vmax, [0, vmax // 2, vmax], "Steatosis\narea (%)")
     a.out.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(a.out / f"fig4_treatment.{ext}", dpi=450)

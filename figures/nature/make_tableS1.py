@@ -21,7 +21,7 @@ def cell(e, lo, hi, m, sign=False):
     return f"{f(e, m, sign)} [{f(lo, m)}, {f(hi, m)}]"
 
 
-out = ["Comparison | Fields | Dice | Missed fat (%) | Wrong fat (%)"]
+out = ["Comparison | Fields | Dice coefficient | False-negative rate (%) | False-discovery rate (%)"]
 add = lambda name, n, cells: out.append(" | ".join([name, str(n), *cells]))
 for n in (36, 35):
     for s, nm in STAGE.items():
@@ -31,7 +31,7 @@ for n in (36, 35):
         for nm in ("Liver-Quant", "Pixel classifier"):
             q = E[E.method == nm].set_index("statistic")
             add(nm, n, [cell(*q.loc[m, ["estimate", "ci_low", "ci_high"]], m) for m in KEY.values()])
-for tag, lab in (("at least 5% fat", "≥5% fat"), ("under 5% fat", "<5% fat")):
+for tag, lab in (("at least 5% fat", "≥5% steatosis"), ("under 5% fat", "<5% steatosis")):
     q = S[S.fields_with == tag]
     for nm, show in (("U-Net", "U-Net after round 2"), ("pseudo-labels", "Pseudo-labels"), ("Liver-Quant", "Liver-Quant"), ("pixclf", "Pixel classifier"), ("Pixel classifier", "Pixel classifier")):
         r = q[q.method == nm].set_index("statistic")
@@ -45,7 +45,7 @@ for n in (36, 35):
 for nm, n in (("U-Net minus Liver-Quant", 36), ("U-Net minus Liver-Quant, 35 liver fields", 35)):
     q = E[E.method == nm].set_index("statistic")
     add("U-Net minus Liver-Quant", n, [cell(*q.loc[m, ["estimate", "ci_low", "ci_high"]], m, True) for m in KEY.values()])
-for tag, lab in (("at least 5% fat", "≥5% fat"), ("under 5% fat", "<5% fat")):
+for tag, lab in (("at least 5% fat", "≥5% steatosis"), ("under 5% fat", "<5% steatosis")):
     r = S[(S.fields_with == tag) & (S.method == "U-Net minus Liver-Quant")].set_index("statistic")
     add(f"U-Net minus Liver-Quant, fields with {lab}", r.fields.iloc[0], [cell(*r.loc[m, ["estimate", "ci_low", "ci_high"]], m, True) for m in KEY.values()])
 (N.HERE / "legends/tableS1.md").write_text("\n".join(out) + "\n")

@@ -36,6 +36,6 @@ for g, c, mk in (("CCl4", CCL4, "o"), ("MASH", MASH, "o"), ("Chow", CHOW, "s"), 
 ax.set_xlim(*lim); ax.set_ylim(*lim)
 t = [0.1, 1, 10]
 ax.set_xticks(t, [f"{v:g}" for v in t]); ax.set_yticks(t, [f"{v:g}" for v in t]); ax.minorticks_off()
-ax.set_xlabel("Liver-Quant, fat per slide (%)"); ax.set_ylabel("U-Net, fat per slide (%)")
+ax.set_xlabel("Liver-Quant, steatosis area per slide (%)"); ax.set_ylabel("U-Net, steatosis area per slide (%)")
 ax.legend(loc="lower right", handletextpad=0.1, borderaxespad=0.2, labelspacing=0.3)
 N.save(fig, "figS1")

@@ -205,7 +205,7 @@ def main():
         r = representative(S[S.group == g])
         t = tiles[r.slide]
         fig.text((x + C / 2) / 183, 1 - 2.2 / 149, LABEL.get(g, g), ha="center", va="center", fontsize=7)
-        fig.text((x + C / 2) / 183, 1 - 5.6 / 149, f"{r.fat:.1f}% fat", ha="center", va="center", fontsize=6, color=ns.MID)
+        fig.text((x + C / 2) / 183, 1 - 5.6 / 149, f"{r.fat:.1f}% steatosis", ha="center", va="center", fontsize=6, color=ns.MID)
         ax, x0, y0 = section_map(fig, t, x, y_map, C, h_map, scale, 30)
         fx, fy = FIELD[g][1] / 512 - x0 + 0.5, FIELD[g][2] / 512 - y0 + 0.5
         ax.plot(fx, fy, "s", ms=3.6, mfc="none", mec=ns.INK, mew=0.7)
@@ -227,7 +227,7 @@ def main():
             ax.plot([20, 20 + 50 / 0.4953], [492, 492], color="white", lw=1.5, solid_capstyle="butt")
         src.append(t.assign(group=g, slide=r.slide)[["group", "slide", "tile_x", "tile_y", "tissue_px", "fat_px", "fat"]])
     pd.concat(src).to_csv(DATA / "source_fig4_a.csv", index=False)
-    colorbar(fig, 177.5, y_map + 4, 1.6, h_map - 8, 30, [0, 10, 20, 30], "Fat (%)")
+    colorbar(fig, 177.5, y_map + 4, 1.6, h_map - 8, 30, [0, 10, 20, 30], "Steatosis\narea (%)")
 
     # b ------------------------------------------------------------------
     y3, h3 = 92, 50
@@ -237,7 +237,7 @@ def main():
         v = S[S.group == g].fat.to_numpy()
         ax.scatter(i + swarm(np.log10(v), 0.078, 0.05), v, s=4.5, color=COLOR[g], lw=0, zorder=3)
         ax.plot([i - 0.36, i + 0.36], [np.median(v)] * 2, color=ns.INK, lw=1, zorder=4)
-    ax.set(yscale="log", ylim=(0.03, 40), xlim=(-0.6, 3.6), ylabel="Fat per slide (% of tissue area)")
+    ax.set(yscale="log", ylim=(0.03, 40), xlim=(-0.6, 3.6), ylabel="Steatosis area per slide (% of tissue)")
     ax.set_yticks([0.1, 1, 10], ["0.1", "1", "10"])
     ax.set_xticks(range(4), [f"{LABEL.get(g, g)}\n$n$ = {(S.group == g).sum()}" for g in GROUPS])
     ax.tick_params(axis="x", length=0)
@@ -259,7 +259,7 @@ def main():
             rows.append(pd.DataFrame(dict(group=g, slide=s, fat_above=q, liver_area_pct=e)))
         ax.plot(q, np.median(E, 0), color=COLOR[g], lw=1.6, ls=STYLE[g], zorder=4, label=LABEL.get(g, g))
     pd.concat(rows).to_csv(DATA / "source_fig4_c.csv", index=False)
-    ax.set(xscale="log", xlim=(0.1, 50), ylim=(0, 100), xlabel="Local fat level (% of field)", ylabel="Liver area above this level (%)")
+    ax.set(xscale="log", xlim=(0.1, 50), ylim=(0, 100), xlabel="Local steatosis area (% of field)", ylabel="Tissue area above threshold (%)")
     ax.set_xticks([0.1, 1, 10], ["0.1", "1", "10"])
     H, L = ax.get_legend_handles_labels()
     k = [L.index(LABEL.get(g, g)) for g in GROUPS]
@@ -272,11 +272,11 @@ def main():
     y = y3 - 4.5
     for s in SAME_FAT:
         h = fat_grid(tiles[s])[0].shape[0] * TILE_MM * sc + 0.4
-        fig.text((135 + C / 2) / 183, 1 - (y + 1.4) / 149, f"MASH, {slide_fat(tiles[s]):.1f}% fat", ha="center", va="center", fontsize=6, color=ns.MID)
+        fig.text((135 + C / 2) / 183, 1 - (y + 1.4) / 149, f"MASH, {slide_fat(tiles[s]):.1f}% steatosis", ha="center", va="center", fontsize=6, color=ns.MID)
         ax, *_ = section_map(fig, tiles[s], 135, y + 3.4, C, h, sc, 15)
         y += h + 5
     bar_mm(ax, 2, 0.0, 0.03)
-    colorbar(fig, 177.5, y3 + 11, 1.6, 24, 15, [0, 5, 10, 15], "Fat (%)")
+    colorbar(fig, 177.5, y3 + 11, 1.6, 24, 15, [0, 5, 10, 15], "Steatosis\narea (%)")
     pd.concat([tiles[s].assign(slide=s)[["slide", "tile_x", "tile_y", "tissue_px", "fat_px", "fat"]] for s in SAME_FAT]).to_csv(
         DATA / "source_fig4_d.csv", index=False)
     save(fig, "fig4")

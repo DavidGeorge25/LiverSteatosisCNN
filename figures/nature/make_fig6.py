@@ -74,13 +74,13 @@ def arrow(p, q, label=None, dy=-1.0, two=False):
 BH = 6.3; R = [4.4 + i * (BH + 2.6) for i in range(4)]     # four rows
 tall = R[1] + BH - R[0]; tall2 = R[3] + BH - R[2]
 box(0, R[0], tall, "Review page", "outlines to accept, reclass", "or draw, one field at a time", fc=PALE)
-box(0, R[2], tall2, "Slide page", "pan, zoom, fat overlay,", "fat share and fat map", fc=PALE)
+box(0, R[2], tall2, "Slide page", "pan, zoom, steatosis overlay,", "steatosis area and map", fc=PALE)
 box(1, R[0], tall, "Review server", "checks and appends records;", "or a static host, records", "downloaded at the end")
 box(1, R[2], tall2, "Tile server", "cuts image tiles on request;", "or a static host, tiles", "exported beforehand")
 box(2, R[0], BH, "Review package", "images, program's outlines")
 box(2, R[1], BH, "Correction records", "one line of JSON per field")
 box(2, R[2], BH, "Whole-slide images", "0.495 µm per pixel")
-box(2, R[3], BH, "Fat masks and summaries", "PNG, CSV and JSON")
+box(2, R[3], BH, "Steatosis masks, summaries", "PNG, CSV and JSON")
 box(3, R[0], BH, "Field selection", "by disagreement, plus a random part")
 box(3, R[1], BH, "Label update, retraining", "U-Net on corrected labels")
 box(3, R[2], tall2, "Whole-slide prediction", "U-Net on every tissue tile,", "full resolution, GPU cluster")
@@ -101,7 +101,7 @@ ax, w, h = shot("review.png", 3.5, YB, frame=False)
 c = axes_mm(fig, 3.5 + w, YB, 36, h); c.set_xlim(0, 36); c.set_ylim(h, 0); c.axis("off")
 for y, t in ((3.2, "Progress; each field\nis saved when finished"),
              (15, "Every outline has a\nclass, set by click\nor number key"),
-             (52.6, "Fat that has no outline\ncan be drawn by hand")):
+             (52.6, "Lipid droplets with no\noutline can be drawn by hand")):
     c.plot([0.6, 3.0], [y, y], color=INK, lw=0.5)
     c.text(3.8, y, t, fontsize=6, va="center", linespacing=1.15)
 
@@ -120,7 +120,7 @@ for i, (head, root) in enumerate(labels.items()):
     ax.set_xlim(-0.5, 511.5); ax.set_ylim(511.5, y0c - 0.5); image_axes(ax)
     d2 = 100 * m.mean(); rows.append((head.lower(), int(m.sum()), m.size, round(d2, 2)))
     ax.text(0, 1.025, head, transform=ax.transAxes, va="bottom")
-    ax.text(1, 1.025, f"{d2:.1f}% fat", transform=ax.transAxes, va="bottom", ha="right")
+    ax.text(1, 1.025, f"{d2:.1f}% steatosis", transform=ax.transAxes, va="bottom", ha="right")
     if i:
         scalebar(ax, 50, 512, color="white")
 DATA.mkdir(exist_ok=True)

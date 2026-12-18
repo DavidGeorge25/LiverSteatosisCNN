@@ -105,10 +105,10 @@ FIG4_NOTE = para("**Still needed for this figure: **TN-MASH, FAT-MASH and the tr
 
 
 SUPP = [
-    heading("Steatosis, supplementary"), image("S1", 3.5, 1500), *legend("S1"),
+    heading("Steatosis, supplementary"), image("S1", 3.5, 1500), *legend("S1"), image("S2"), *legend("S2"),
     para("**Supplementary Table 1. Accuracy of every method on the test fields.** Pooled over all pixels of the fields, with 95% confidence intervals from "
          "10,000 bootstrap resamples of slides in brackets. Rows with 35 fields leave out one field that turned out to be lung. Differences are paired by slide, "
-         "in percentage points for missed and wrong fat. U-Net values are the mean of two training runs. Each field was scored by a U-Net or pixel classifier "
+         "in percentage points for the false-negative rate (1 − I/R) and the false-discovery rate (1 − I/F), where I is the area called steatosis by both the method and the pathologist, R the pathologist's area and F the method's area. U-Net values are the mean of two training runs. Each field was scored by a U-Net or pixel classifier "
          "that had not seen its staining batch.", before=240, keep=True),
     table([(r.split(" | ") + [""] * 5)[:5] for r in (HERE / "legends/tableS1.md").read_text().strip().split("\n")], [3260, 640, 1760, 1850, 1850]),
 ]

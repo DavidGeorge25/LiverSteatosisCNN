@@ -88,7 +88,7 @@ T["pct"] = 100 * T.pathologist / T.tissue
 RUNS = {"pseudo": ["teacher"], "unet": ["v4_run1", "v4_run2"], "round1": ["corr_run1", "corr_run2"],
         "round2": ["r8_run1", "r8_run2"]}
 TICKS = ["Pseudo-\nlabels", "U-Net\n ", "Round 1\n ", "Round 2\n "]
-METRICS = [("dice", "Dice coefficient", (0.3, 1)), ("missed", "Missed fat (%)", (0, 80)), ("wrong", "Wrong fat (%)", (0, 50))]
+METRICS = [("dice", "Dice coefficient", (0.3, 1)), ("missed", "False-negative\nrate (%)", (0, 80)), ("wrong", "False-discovery\nrate (%)", (0, 50))]
 X = np.arange(4)
 
 
@@ -174,7 +174,8 @@ for i, (t, name) in enumerate(pick):
     img, ref = rgb(REF / "images" / f"{t}.png"), mask(REF / "labels" / f"{t}.png") & mask(REF / "tissue" / f"{t}.png")
     y = Y0 + i * (IM + GAP)
     pct = f"{T.pct[t]:.{0 if T.pct[t] > 10 else 1}f}%"
-    txt(3.2 + 1.6, y + IM / 2, f"{name} ({pct})" if "fat" in name else f"{name} ({pct} fat)", rotation=90)
+    show = {"Most fat": "Highest steatosis", "Median fat": "Median steatosis"}.get(name, name)
+    txt(3.2 + 1.6, y + IM / 2, f"{show} ({pct})" if show != name else f"{show} ({pct} steatosis)", rotation=90)
     for j, h in enumerate(HEADS):
         ax = axes_mm(fig, X0 + j * (IM + GAP), y, IM, IM)
         st = [None, None, "pseudo", "unet", "round2"][j]
@@ -196,10 +197,10 @@ for i, (t, name) in enumerate(pick):
 pd.DataFrame(src).to_csv(DATA / "source_fig2_a.csv", index=False)
 print(pd.DataFrame(src).round(3).to_string())
 xk = X0 + 2 * (IM + GAP)
-for c, s, dx in ((HIT, "Matched", 0), (MISS, "Missed", 15), (WRONG, "Wrong", 29)):
-    k = axes_mm(fig, xk + 32 + dx, 1.0, 2.2, 2.2)
+for c, s, dx in ((HIT, "True positive", 0), (MISS, "False negative", 19), (WRONG, "False positive", 39)):
+    k = axes_mm(fig, xk + 15 + dx, 1.0, 2.2, 2.2)
     k.set_facecolor(c); image_axes(k)
-    txt(xk + 35 + dx, 2.1, s, ha="left")
+    txt(xk + 18 + dx, 2.1, s, ha="left")
 panel(fig, "a", 0, 0.4)
 
 # ------------------------------------------------------------ b, c
@@ -249,7 +250,7 @@ for x, s in zip(X, STAGES):
     ax.plot([x - 0.3, x + 0.3], [V[s].median()] * 2, color=INK, lw=1.0, zorder=3)
 stage_axis(ax)
 ax.set_ylim(0, 0.35)
-ax.set_ylabel("Fat called on\nCCl$_4$ liver (%)")
+ax.set_ylabel("Steatosis called in\nCCl$_4$ liver (% of tissue)")
 panel(fig, "c", PX[3] - 10.5, PY - 4.2)
 
 # ------------------------------------------------------------ d, vessels
@@ -277,7 +278,7 @@ CX0, CY, N, HALF = 17.5, 150.8, len(G), 64
 cg, sep = 0.7, 2.6
 cs = (W - 1 - CX0 - cg * (N - 1) - 2 * sep) / N
 cxs = [CX0 + j * (cs + cg) + g * sep for j, g in enumerate(group)]
-for g, name in enumerate(("Dropped by the U-Net", "Still called", "Newly called")):
+for g, name in enumerate(("Removed by training", "Persisting", "Introduced by training")):
     js = [cxs[j] for j in range(N) if group[j] == g]
     txt((js[0] + js[-1] + cs) / 2, CY - 1.9, name)
 for j, r in enumerate(G.itertuples()):

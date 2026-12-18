@@ -252,7 +252,7 @@ for px, letter, (name, m, c, mk) in zip(XS, "ab", (BY["unet"], BY["lq"])):
         ax.annotate(str([e[0] for e in EX].index(i) + 1), (x[T.index.get_loc(i)], P[m][i]), xytext=off, textcoords="offset points",
                     ha="center", va="center", fontsize=6, fontweight="bold")
     ax.set_xlim(0, lim); ax.set_ylim(0, lim); ax.set_xticks(ticks); ax.set_yticks(ticks)
-    ax.set_xlabel("Pathologist, fat area (%)"); ax.set_ylabel(f"{name}, fat area (%)")
+    ax.set_xlabel("Pathologist, steatosis area (%)"); ax.set_ylabel(f"{name}, steatosis area (%)")
     panel(fig, letter, px - 10.5, 1)
 
 ax = axes_mm(fig, XS[2], TOP, S, S)
@@ -264,10 +264,10 @@ for name, m, c, mk in (BY["lq"], BY["unet"]):
     ax.scatter(k, Z[m], s=15, marker=mk, color=c, ec="white", lw=0.35, zorder=3, label=name, clip_on=False)
 ax.set_xlim(-0.6, len(Z) - 0.4); ax.set_xticks(k, Z.index); ax.tick_params(axis="x", length=0)
 ax.set_ylim(0, 100); ax.set_yticks(range(0, 101, 25))
-ax.set_xlabel("Droplet diameter (µm)"); ax.set_ylabel("Pathologist's fat found (%)")
+ax.set_xlabel("Droplet diameter (µm)"); ax.set_ylabel("Sensitivity (%)")
 ax.text(0.78, 70, "U-Net", color=UNET, ha="right", va="center")
 ax.text(2.2, 49, "Liver-Quant", color=LQ, ha="left", va="center")
-ax.text(len(Z) - 1, 2, "share of\nall fat", color=N.MID, ha="center", va="bottom", fontsize=5.5, linespacing=1.05)
+ax.text(len(Z) - 1, 2, "share of\nreference\narea", color=N.MID, ha="center", va="bottom", fontsize=5.5, linespacing=1.05)
 panel(fig, "c", XS[2] - 10.5, 1)
 
 # d: tissue
@@ -308,16 +308,16 @@ for r, (i, head) in enumerate(EX):
 panel(fig, "d", 0.5, Y0 - 4.5)
 ky = axes_mm(fig, X0 + 2 * (IM + G), Y0 + 3 * (IM + G) + 0.8, 2 * IM + G, 3)
 ky.set_xlim(0, 2 * IM + G); ky.set_ylim(0, 3); image_axes(ky)
-for kx, c, s in ((0, HIT, "Matched"), (15, MISS, "Missed"), (29, WRONG, "Wrong")):
+for kx, c, s in ((0, HIT, "True positive"), (19.5, MISS, "False negative"), (39.5, WRONG, "False positive")):
     ky.add_patch(Rectangle((kx, 0.4), 2.2, 2.2, fc=c, ec="none"))
     ky.text(kx + 3, 1.4, s, va="center", fontsize=6)
 
 # e: pooled accuracy, fatty fields and low-fat fields side by side
 RX, RW, EW = 146, 35, 15
 M = SR.set_index(["method", "fields_with", "statistic"])[["estimate", "ci_low", "ci_high"]]
-for q, (tag, head) in enumerate((("at least 5% fat", "≥5% fat"), ("under 5% fat", "<5% fat"))):
+for q, (tag, head) in enumerate((("at least 5% fat", "≥5% steatosis"), ("under 5% fat", "<5% steatosis"))):
     nf = SR.fields[SR.fields_with == tag].iloc[0]
-    for k, (s, lab) in enumerate((("Dice", "Dice"), ("missed (%)", "Missed fat (%)"), ("wrong (%)", "Wrong fat (%)"))):
+    for k, (s, lab) in enumerate((("Dice", "Dice coefficient"), ("missed (%)", "False-negative rate (%)"), ("wrong (%)", "False-discovery rate (%)"))):
         ax = axes_mm(fig, RX + q * (RW - EW), Y0 + k * 18 + 1.5, EW, 9.5)
         sc = 100 if s == "Dice" else 1
         for y, (name, m, c, mk) in enumerate(METHODS):
@@ -329,7 +329,7 @@ for q, (tag, head) in enumerate((("at least 5% fat", "≥5% fat"), ("under 5% fa
         ax.set_xlim(0, 100); ax.set_xticks([0, 50, 100], ["0", "0.5", "1"] if s == "Dice" else ["0", "50", "100"])
         ax.tick_params(axis="y", pad=3)
         if q == 0:
-            fig.text((RX + RW / 2) / 183, 1 - (Y0 + k * 18 + 14.1) / 159, lab, ha="center", va="top")
+            fig.text((RX + RW / 2) / 183, 1 - (Y0 + k * 18 + 14.5) / 159, lab, ha="center", va="top")
         if k == 0:
             ax.set_title(f"{head}\n({nf} fields)", pad=1.5, fontsize=6, linespacing=1.05)
 panel(fig, "e", 129, Y0 - 4.5)
@@ -345,6 +345,6 @@ for k, (c, (name, _, colr, mk)) in enumerate((("unet", BY["unet"]), ("liverquant
     ax.plot([k + o - 0.13, k + o + 0.13], [C[c].median()] * 2, color=INK, lw=1.2, solid_capstyle="butt")
 ax.set_xlim(-0.5, 1.5); ax.set_xticks([0, 1], ["U-Net", "Liver-Quant"]); ax.tick_params(axis="x", length=0)
 ax.set_ylim(0, 1.2); ax.set_yticks([0, 0.4, 0.8, 1.2])
-ax.set_ylabel("Fat called on\nCCl$_4$ liver (%)")
+ax.set_ylabel("Steatosis called in\nCCl$_4$ liver (% of tissue)")
 panel(fig, "f", 129, FT - 4.5)
 N.save(fig, "fig3")
