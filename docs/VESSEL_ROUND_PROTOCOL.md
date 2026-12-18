@@ -330,3 +330,22 @@ missed fat, the four-seed r8 mean, the candidate without the rule, and fields
 above and below 5% fat. Expected risk, stated before looking: the rule raises
 wrong fat on the work fields (28 to 30%), so (a) may fail even if Dice rises. If
 it does, the verdict is "r8 stays" and is reported as it is.
+
+# Final test result (run once, 2026-12-17 20:35 EST; `outputs/autorun_1216/final_test.py`, output in final_test.txt)
+
+**r8 stays.** The candidate fails (a): wrong fat 16.4% against r8 seeds 0/1 13.3 / 14.8%.
+(b) and (c) pass: per-field Dice Δ +.007 [+.002, +.014] (14 fields better, 3 worse), worst CCl4 slide 0.23%.
+
+| 36 held-back fields | field Dice | pooled Dice | missed % | wrong % | ≥5% fat (7 fields) pooled | <5% (29) pooled |
+|---|---|---|---|---|---|---|
+| r8 seeds 0 / 1 | .392 / .388 | .802 / .782 | 25.4 / 27.8 | 13.3 / 14.8 | .890 / .875 | .269 / .254 |
+| r8 seeds 0-3 mean | .386 | .781 | 27.7 | 15.0 | | |
+| r8ens, no rule | .391 | .793 | 26.4 | 14.1 | .884 | .260 |
+| r8ens + small-droplet rule | .398 | .812 | 21.1 | 16.4 | .914 | .240 |
+
+Pooled Δ against r8 seeds 0/1 +.019 [−.007, +.036]; against the four-seed mean +.030 [+.006, +.049].
+As on the work fields, the rule trades wrong fat for found fat: missed falls 5.5 points, wrong rises 2.4.
+The gain is in fields with at least 5% fat; below 5% the pooled Dice drops slightly. The rule was possibly
+prompted by the figure review's droplet-size table on these same fields (see above), so even the Dice gain
+is confirmatory with that caveat. The averaging alone does nothing (+.001). Figures stay on r8; the trade-off
+is put to Dr. Wang.

@@ -1,0 +1,16 @@
+held-back fields: 36, slides: 36
+                     field  pooled missed wrong  CCl4 | >=5% fat field/pooled (7) | <5% (29)
+r8 seed 0            0.392 0.802  25.4  13.3 0.25 | 0.859 0.890 | 0.280 0.269
+r8 seed 1            0.388 0.782  27.8  14.8 0.23 | 0.845 0.875 | 0.278 0.254
+r8 seed 2            0.385 0.774  28.0  16.3 0.22 | 0.842 0.874 | 0.274 0.230
+r8 seed 3            0.381 0.767  29.7  15.6 0.20 | 0.818 0.863 | 0.275 0.235
+candidate, no rule   0.391 0.793  26.4  14.1 0.20 | 0.853 0.884 | 0.279 0.260
+CANDIDATE (rule)     0.398 0.812  21.1  16.4 0.23 | 0.887 0.914 | 0.279 0.240
+r8 seeds 0-1 mean    0.390 0.792  26.6  14.0
+r8 seeds 0-3 mean    0.386 0.781  27.7  15.0
+candidate (rule)     vs r8 seeds 0-1: field Δ +0.007 [+0.002,+0.014] (14 better, 3 worse)  pooled Δ +0.019 [-0.007,+0.036]
+candidate (rule)     vs r8 seeds 0-3: field Δ +0.011 [+0.003,+0.021] (14 better, 4 worse)  pooled Δ +0.030 [+0.006,+0.049]
+candidate, no rule   vs r8 seeds 0-1: field Δ +0.001 [-0.001,+0.002] (11 better, 6 worse)  pooled Δ +0.001 [-0.004,+0.005]
+candidate, no rule   vs r8 seeds 0-3: field Δ +0.004 [-0.001,+0.010] (13 better, 5 worse)  pooled Δ +0.012 [+0.004,+0.021]
+
+Decision rule: (a) wrong fat below both r8 seeds False; (b) field Δ lower bound > -0.01 True; (c) CCl4 <= 0.35 True  ->  r8 STAYS

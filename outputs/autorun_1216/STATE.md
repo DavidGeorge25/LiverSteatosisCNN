@@ -56,3 +56,9 @@ Select on her 69 work fields (`--set work`); held-back 36 fields only for the fi
 - Cosine seeds: each above every r8 single seed with the rule (r8 singles mean .731), and CCl4/chow false fat lower (.17-.19 vs .23-.27).
 - Waiting on r8cos_s3 folds 3-8 -> graders 11373841 (four singles) + 11373842 (r8cosens4). Then apply the candidate rule as written (tie within .005 -> more r8-recipe seeds).
 - final_r8 s3 and final_r8cos s0-3 (all-batch) running.
+
+## 20:40 EST Dec 17: DONE with the model search
+- Pick (protocol "The pick", commit 1ad5e48): r8ens + small-droplet rule t2 0.3. Cut-off moved to 20:20 (r8c384_s1 never started; it and mix6/r8c384ens cancelled).
+- Held-back test, once: Dice up (pooled .792 -> .812, field +.007 [+.002,+.014]), missed 26.6 -> 21.1, wrong 14.0 -> 16.4 -> fails rule (a). **r8 stays; figures/docx v4 stay as they are.**
+- Email in ~/Downloads/AI-MASH_steatosis_2026-12-16/ updated with this result (old copy in scratchpad email_before_final.txt). User sends it.
+- No more training queued. Fir queue empty.
