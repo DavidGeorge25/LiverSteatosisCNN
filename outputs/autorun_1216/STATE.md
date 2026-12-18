@@ -50,3 +50,9 @@ Select on her 69 work fields (`--set work`); held-back 36 fields only for the fi
 2. r8cos seeds 0-3 against r8 seeds 0-3 (r8, r8_s1, r8_corr_s2, r8_corr_s3): mean, spread and bootstrap interval with seed_ci.py; then r8cosens4, r8c384, mix6, r12add.
 3. Pick ONE candidate and its (t, a) on the work fields, write it in the protocol, then the single held-back test against r8 seeds 0/1 (four-seed mean beside it).
 4. Report in plain words; update the email to Dr. Wang if the model changes (due Friday Dec 18).
+
+## 19:10 EST Dec 17
+- Graded with rule (t2 0.3 / 0.15): r8ens4 .738/.744, mix8 .743/.749, r12add pair .727, r12addens .731, r8cos_s0 .746/.753, r8cos_s1 .751/.757, r8cos2ens (early look, not a planned candidate) .752/.759. r8ens still .755/.758.
+- Cosine seeds: each above every r8 single seed with the rule (r8 singles mean .731), and CCl4/chow false fat lower (.17-.19 vs .23-.27).
+- Waiting on r8cos_s3 folds 3-8 -> graders 11373841 (four singles) + 11373842 (r8cosens4). Then apply the candidate rule as written (tie within .005 -> more r8-recipe seeds).
+- final_r8 s3 and final_r8cos s0-3 (all-batch) running.
