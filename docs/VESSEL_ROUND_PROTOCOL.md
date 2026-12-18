@@ -291,3 +291,42 @@ candidate without the rule, and fields above and below 5% fat beside it.
 
 **Cut-off:** the candidate is chosen from whatever has been graded by Friday
 2026-12-18 08:00 EST, then tested once.
+
+# The pick (written 2026-12-17 20:20 EST, before any held-back look at it)
+
+**Cut-off moved forward to now.** Everything is graded except r8c384ens and mix6,
+which wait on r8c384_s1; that run has not started in 30 h of queue and will not
+be graded by Friday 08:00. They are cancelled. The parts already graded give no
+sign they would lead (mix4, which holds r8c384_s0's partner arm, is .749).
+
+**Averages with the small-droplet rule, work fields** (t2 = the highest within
+.005 of each one's best; Δ against r8 seeds 0 and 1):
+
+| average | t2 | pooled Dice | Δ vs r8 [95% CI] | worst CCl4 % | top chow % |
+|---|---|---|---|---|---|
+| r8ens (r8 seeds 0, 1) | 0.3 | .755 | +.033 [+.011, +.050] | .23 | .27 |
+| r8cosens4 (cosine, seeds 0-3) | 0.25 | .752 | +.030 [−.003, +.057] | .18 | .15 |
+| mix4 | 0.3 | .749 | +.027 [−.003, +.052] | .25 | .22 |
+| mix8 | 0.3 | .743 | +.020 [−.012, +.047] | .22 | .12 |
+| r9negens | 0.3 | .742 | +.019 [−.017, +.052] | | |
+| r8ens4 (r8 seeds 0-3) | 0.3 | .738 | +.016 [−.013, +.040] | .23 | .16 |
+| r12addens | 0.3 | .731 | +.009 [−.025, +.036] | .22 | .27 |
+
+All pass the gates. **Candidate: r8ens with the small-droplet rule (t2 = 0.3,
+no minimum size, c = 2%).** It has the highest score, wins the tie with
+r8cosens4 under the tie rule, and is the only average whose interval against r8
+excludes 0 (the wave-2 rule). Said plainly: r8ens is the two best of four r8
+seeds, so part of its lead is luck. The cosine schedule (each of its four seeds
+.746 to .751 with the rule, against r8 single seeds .676 to .733 before the
+rule; less false fat on CCl4 and chow livers) is the steadier recipe and is
+reported as the runner-up; it is not tested on the held-back fields.
+
+**Final test, as fixed above (r9 decision rule).** On the 36 held-back fields,
+against r8 seeds 0 and 1 at the standard call: (a) the candidate's wrong-fat %
+is below that of r8 seed 0 and of r8 seed 1; (b) the 95% slide-bootstrap lower
+bound of the per-field Dice Δ (candidate minus the r8 seed mean) is above −0.01;
+(c) worst CCl4 slide ≤ 0.35%. All three, or r8 stays. Beside it: pooled Dice,
+missed fat, the four-seed r8 mean, the candidate without the rule, and fields
+above and below 5% fat. Expected risk, stated before looking: the rule raises
+wrong fat on the work fields (28 to 30%), so (a) may fail even if Dice rises. If
+it does, the verdict is "r8 stays" and is reported as it is.
