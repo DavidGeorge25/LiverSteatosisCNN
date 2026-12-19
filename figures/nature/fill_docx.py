@@ -100,9 +100,6 @@ FIG3_TABLE = [
     table([r.split(" | ") for r in (HERE / "legends/table1.md").read_text().strip().split("\n")], [1500, 1750, 1500, 1650, 1600, 1360]),
     para((HERE / "legends/table1_note.md").read_text().strip(), before=80),
 ]
-FIG4_NOTE = para("**Still needed for this figure: **TN-MASH, FAT-MASH and the treatment groups (GDF15, semaglutide, resmetirom, EVT185). "
-                 "The slides are already measured. I need the list of which slides belong to which group.", before=60)
-
 
 SUPP = [
     heading("Steatosis, supplementary"), image("S1", 3.5, 1500), *legend("S1"), image("S2"), *legend("S2"),
@@ -118,17 +115,12 @@ def start_of(snippet):
     return x.rfind("<w:p ", 0, x.index(snippet))
 
 
-FIG5_NOTE = [heading("Steatosis"),
-             para("**Not started. **We have no human slides yet. Once a set with pathologist steatosis grades is in hand, the final U-Net can be run on it "
-                  "as it is, and the agreement analysis of Figure 3 repeated on those slides. The model has only been tested on mouse liver, so this needs "
-                  "its own held-out check before any human result is reported.", before=60)]
-
 anchors = [start_of("The results of pseudo-labeling"), x.index('<w:p w14:paraId="7607BE45"'), start_of("Test in different experiments"),
-           start_of("Extended to human liver"), x.index('<w:p w14:paraId="72143060"'), x.rindex("<w:sectPr")]
+           start_of("Extended to human liver"), x.rindex("<w:sectPr")]
 assert anchors == sorted(anchors)
 blocks = [[heading("Steatosis model"), image(1), *legend(1)], [heading("Steatosis"), image(2), *legend(2)],
-          [heading("Steatosis"), image(3), *legend(3), *FIG3_TABLE], [heading("Steatosis"), image(4), *legend(4), FIG4_NOTE],
-          FIG5_NOTE, [heading("Steatosis"), image(6), *legend(6), *SUPP]]
+          [heading("Steatosis"), image(3), *legend(3), *FIG3_TABLE], [heading("Steatosis"), image(4), *legend(4)],
+          [heading("Steatosis"), image(6), *legend(6), *SUPP]]
 for pos, content in sorted(zip(anchors, blocks), key=lambda t: -t[0]):
     x = x[:pos] + "".join(content) + x[pos:]
 DOC.write_text(x, encoding="utf-8")
