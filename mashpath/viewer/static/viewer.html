@@ -143,14 +143,14 @@ details summary { cursor: pointer; color: var(--ink-3); font-size: 11.5px; }
   <aside>
 
     <div class="card hero">
-      <h2>Fat area, continuous</h2>
+      <h2>Steatosis area</h2>
       <div class="n"><span id="pct">—</span><small>% of tissue</small></div>
       <div class="cap" id="herocap">—</div>
       <div class="badge" id="cov">—</div>
     </div>
 
     <div class="card">
-      <h2>Predicted fat overlay</h2>
+      <h2>Predicted steatosis overlay</h2>
       <button class="toggle" id="ov" aria-pressed="true">
         <span class="dot"></span><span>Overlay on</span><span class="k">space</span>
       </button>
@@ -174,7 +174,7 @@ details summary { cursor: pointer; color: var(--ink-3); font-size: 11.5px; }
     </div>
 
     <div class="card">
-      <h2>Where the fat is</h2>
+      <h2>Steatosis distribution</h2>
       <canvas id="zonal" height="220"></canvas>
       <div class="legend"><span id="zlo">0%</span><span class="ramp"></span><span id="zhi">—</span></div>
       <div class="row" style="margin-top:6px"><span>Tile spread (p10–p90)</span><span id="zspread">—</span></div>
@@ -182,7 +182,7 @@ details summary { cursor: pointer; color: var(--ink-3); font-size: 11.5px; }
     </div>
 
     <div class="card">
-      <h2>Fat per tile</h2>
+      <h2>Steatosis per tile</h2>
       <canvas id="thist" height="130"></canvas>
       <div class="note">Each 512 px tile measured separately. A narrow peak is
         even infiltration; a long tail means some regions carry far more than
@@ -191,7 +191,7 @@ details summary { cursor: pointer; color: var(--ink-3); font-size: 11.5px; }
 
     <div class="card">
       <h2>Model certainty</h2>
-      <div class="row"><span>Mean probability of called fat</span><span id="cmp">—</span></div>
+      <div class="row"><span>Mean probability of called steatosis</span><span id="cmp">—</span></div>
       <div class="row"><span>Ambiguous pixels (p 0.35–0.65)</span><span id="camb">—</span></div>
       <div class="note" id="cnote"></div>
     </div>
@@ -335,7 +335,7 @@ function zonal(cv, d) {
     const r = cv.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
     const hit = cells.find(q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
-    hit ? showTip(e, `<b>${fmt(hit.v)}%</b> fat of tissue<br><span style="color:var(--ink-3)">in this region</span>`) : hideTip();
+    hit ? showTip(e, `<b>${fmt(hit.v)}%</b> steatosis of tissue<br><span style="color:var(--ink-3)">in this region</span>`) : hideTip();
   };
   cv.onmouseleave = hideTip;
 }
@@ -355,7 +355,7 @@ function redraw() {
   const th = M.distribution.tile_histogram, te = th.edges;
   bars($('#thist'), th.counts,
     i => i === 0 ? '0%' : (i === th.counts.length - 1 ? fmt(te[te.length - 1], 1) + '%' : ''),
-    i => `<b>${int(th.counts[i])}</b> tiles<br><span style="color:var(--ink-3)">${fmt(te[i])}–${fmt(te[i + 1])}% fat</span>`);
+    i => `<b>${int(th.counts[i])}</b> tiles<br><span style="color:var(--ink-3)">${fmt(te[i])}–${fmt(te[i + 1])}% steatosis</span>`);
 }
 
 // ---- load a slide ----
@@ -366,7 +366,7 @@ async function load(name) {
 
   $('#pct').textContent = fmt(m.fat_percent, 2);
   $('#herocap').textContent =
-    `${int(m.fat_px)} fat pixels over ${int(m.tissue_px)} tissue pixels · ${fmt(m.tissue_mm2, 1)} mm² of tissue`;
+    `${int(m.fat_px)} steatosis pixels over ${int(m.tissue_px)} tissue pixels · ${fmt(m.tissue_mm2, 1)} mm² of tissue`;
   $('#cov').textContent = m.coverage === 'complete'
     ? `census · all ${int(m.tiles)} tissue tiles measured`
     : `${m.coverage} — a sample, not a census`;
@@ -383,8 +383,8 @@ async function load(name) {
   $('#zspread').textContent = `${fmt(tf.p10)}% – ${fmt(tf.p90)}%`;
   const spread = tf.p90 - tf.p10;
   $('#znote').textContent = spread > Math.max(1.5, tf.median * 0.9)
-    ? 'Fat is unevenly distributed across this section — the map, not the average, carries that.'
-    : 'Fat is distributed fairly evenly across this section.';
+    ? 'Steatosis is unevenly distributed across this section; the map, not the average, carries that.'
+    : 'Steatosis is distributed fairly evenly across this section.';
   redraw();
 
   $('#cmp').textContent = fmt(m.certainty.mean_probability_of_called_fat, 3);
@@ -475,7 +475,7 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(red
   const slides = await (await fetch('/api/slides')).json();
   const pick = $('#pick');
   pick.innerHTML = slides.map(s =>
-    `<option value="${s.name}">${s.name} — ${fmt(s.fat_percent)}% fat</option>`).join('');
+    `<option value="${s.name}">${s.name} — ${fmt(s.fat_percent)}% steatosis</option>`).join('');
   pick.onchange = () => {
     // Each slide gets its own URL, so a demo can be walked in a fixed order
     // from bookmarks rather than from a dropdown nobody can find under
