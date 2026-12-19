@@ -1,0 +1,4882 @@
+[
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_12_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_12_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027209",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:48:39",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "0ac2a1516c3d426923f1cae640903c7d2804c91d45a146c99c17d4dde53a47e8"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_20_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_20_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027160",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:29:34",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "1303b83a6dc97d3735229f51dfd482cdaae767ce38f5a277d87e54162c3aa28a"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_25_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_25_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027230",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "19:42:50",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "e98fa0a0c441c299175654aa16129e7e0a77acd4713f141540b75c12200c0955"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_27_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_27_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027236",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "20:16:06",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "05a44115797f544f66dc9e15827e829563f0fccba469879dee36327878c283f0"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_19_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_19_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027157",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:17:09",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_7_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_7_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027195",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "16:35:01",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_22_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_22_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027166",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:05:11",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_29_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_29_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027242",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "20:53:15",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_18_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_18_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027227",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "19:27:31",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_15_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_15_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027218",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:40:47",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "30cb5cba19597e3bbe62dd5b674eb9712902cfa44e56fb479582cf153e40d604"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_8_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_8_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027198",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "16:47:37",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "113e2b78279f11a1cd5dc3417062940fd7ce35880e650397810e432fece74e94"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_6_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_6_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027192",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "16:17:57",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "3f71b43647382cbaec0308c63d2a06ea68e16e914cc31958462a54ed7dcd086b"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_3_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_3_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027181",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:24:04",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "b4203bd912126a30f5fa769f99ba91d123044018ec082fd352faf155922e2699"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_5_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_5_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027189",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "16:04:47",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_14_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_14_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027215",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:23:00",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "33161adcc34cdc2c48cdb27542fb6dc5a3a72254aca501d320e4d42c47f4c98b"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_21_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_21_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027163",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:46:57",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_26_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_26_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027233",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "20:01:09",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_24_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_24_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027172",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:37:51",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_17_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_17_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027224",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "19:16:39",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_4_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_4_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027186",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:49:57",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_16_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_16_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027221",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:59:14",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "f22c54fb0623e5494ad6f2639c646d8b9a46917259b529a5075ed885c6bfdcb9"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_9_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_9_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027201",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:05:26",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_28_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_28_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027239",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "20:32:44",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "d450ce91e760d2e3a8755f05d2c30f0bf0536c5e602738e3d3daa44ca33c16f0"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_2_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_2_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027178",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:08:05",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_11_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_11_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027206",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:33:23",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_23_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_23_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027169",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:22:43",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_13_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_13_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027212",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:07:04",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_10_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_10_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027203",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:16:18",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "3b73698fba2c5dd8c64d4ae1f0ea2c82c583d0db653e4b6b55a6b1ebe572ea34"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-07_Jaya HE/R25-079_1_HE.svs",
+  "batch": "2025-03-07_Jaya HE",
+  "slide": "R25-079_1_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/07/25",
+  "aperio.ImageID": "1027175",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:55:58",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-19.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-19",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030505",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:18:14",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-18.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-18",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030504",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:13:11",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-29.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-29",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030515",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "16:01:22",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "0a5ced133b2b3ef6ba337b03b76f66c19095c5841996c80d061fefaea811d655"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-27.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-27",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030513",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:53:45",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "2af60a860deb06a3ee08c94ffb3ff285b943b57ee418d85eaab17d0ddfedd226"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-20.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-20",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030506",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:22:35",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-28.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-28",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030514",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:57:17",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-16.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-16",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030502",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:04:57",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-1.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-1",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030487",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:55:51",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-2.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-2",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030488",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:59:54",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-8.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-8",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030494",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:31:34",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-6.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-6",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030492",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:21:20",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-26.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-26",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030512",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:49:41",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-15.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-15",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030501",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:01:09",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "b25837d7bcd0a3125bf4b0b0a6b20fbb68036dbda49893423864a0ea30938d42"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-17.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-17",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030503",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:09:18",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "b0613965c2549239ea41bff8b38799c94af013bda85d19a692af110f294cda9c"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-5.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-5",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030491",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:16:04",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-21.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-21",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030507",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:27:37",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-11.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-11",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030497",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:44:53",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "7e79acbe8cba3bed68408741f7685f81439c004107167a15ffcc4695635516a8"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-10.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-10",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030496",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:40:29",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-3.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-3",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030489",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:06:06",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-12.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-12",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030498",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:48:42",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-9.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-9",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030495",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:36:14",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-13.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-13",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030499",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:52:53",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-24.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-24",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030510",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:40:57",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-22.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-22",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030508",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:31:51",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "e98583d39683351091d537904dba218a9a656f722635aa0fc9a9658b83ce02c6"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-30.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-30",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030516",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "16:05:07",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-4.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-4",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030490",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:11:02",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-23.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-23",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030509",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:35:49",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-14.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-14",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030500",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:57:09",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "0d80638942f95109c467739623d40aa34f34a2e878161871c67146666fbf5ea7"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-25.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-25",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030511",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:45:25",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/P273-2026-02-13_Christina HE/R26-041-7.svs",
+  "batch": "P273-2026-02-13_Christina HE",
+  "slide": "R26-041-7",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "02/13/26",
+  "aperio.ImageID": "1030493",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:26:34",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-15_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-15_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028769",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:33:48",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "232497944e463df7aafbb07e5c36238ee55934be48062ed17dfd4bc50124a31d"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-12_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-12_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028763",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:14:18",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "62e55b79d9ef88772361c016393778dbf22721faec1bd7de43fe2ccb7e9de100"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-22_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-22_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028783",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:18:29",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "f40c1b4292668e263b3f4b114942b40fd3010c50aa43409fd6ede99298f759df"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-7_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-7_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028753",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:37:50",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "8edc982ac8eca07b53bcee2f49d9660fc5cdcc7a48564c59192323e1c0e6fb08"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-18_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-18_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028775",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:54:09",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "26e1e4e95e6234bedc58af1d2e7143685d16ba638159a8be6c728138cd7e0d98"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-13_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-13_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028765",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:20:59",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "37eaeb039fafa2a37666ab65be6deec7b1ae760008aa6c165d661bf517521ede"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-6_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-6_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028751",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:31:05",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "c3eb19646ef6fbf678e3900bde81ab1807eefbaef6da5911a9d273cdcdb6b0a9"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-20_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-20_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028779",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:07:05",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "ba7b8d9183a705a7d2f43d8573b9542571632267151fc5cf821a549742082d2c"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-19_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-19_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028777",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:59:57",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9ade17551ffc88f8bb98f0e3eca6e4c4f5f3dee1361ac26ef0bc38855b08a329"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-14_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-14_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028767",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:27:12",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "0cca91d21bdcc3414c36632452ab02830505f329430a2471fa118921278b2fe1"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-11_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-11_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028761",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:08:22",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "d8ec11d43d2471f243c43ffc0ce121f4343ad6d6f3cb4a1949f096e21dd554f4"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-8_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-8_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028755",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:44:53",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "764b24f9209ab1bb384ab4112ca26fb3bde9932e11ab893d946bb75302db0aa1"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-2_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-2_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028743",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:59:59",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "0695ab88b6de1dad117eb50a86007e46323bb0054cf3ef75fe4db584b147f9b0"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-9_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-9_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028757",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:54:13",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "c5ddbf43265f15920e0d0be60cca60ce4a82245cc33d7d00eeaa09f3f3c99755"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-23_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-23_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028785",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:22:46",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "81e05e4a42d069c711e8f903cceb8ea56679c26b667815c3fd6a35d7f00ddb26"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-1_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-1_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028741",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:53:18",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "a5e2186ac382ad3974c80128ab6ad6aa68c98d6cd04ad10c73239bd96a0c221c"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-21_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-21_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028781",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:13:55",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9daad7a1a32548768baa822a46a0510d235cf74a7e7f27e69fd5b2840cc5f675"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-16_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-16_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028771",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:40:48",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "34a441173c4cc6b96925ea01851eca2735e51ca8a1ef9b7182e6aa0efe86b935"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-4_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-4_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028747",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:14:56",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "6819eda095ebc97dbae5140dc8b1ce3ff36b0c8f1b1135036f7572e7cab9a32e"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-17_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-17_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028773",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:46:56",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-5_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-5_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028749",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:23:51",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "feff8c1138e8c3a871045875323b1655ae95f76569c325863ddddbf8e8863c11"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-10_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-10_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028759",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:01:00",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9fbcc543ee21fd8ad5c9eb86f927b0be08578e65b3cfda0cee00cb06a7093df0"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-07-09_Evelyn_HE/R25-223-3_HE.svs",
+  "batch": "2025-07-09_Evelyn_HE",
+  "slide": "R25-223-3_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "07/09/25",
+  "aperio.ImageID": "1028745",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:07:32",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-26.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-26",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029025",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:17:27",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "7703edfe5179117a9ce70825d8619aead29390cf934ebfa58b7c8ba4edd88348"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-23.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-23",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029022",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:05:19",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "5a5db90ba1958778dc7e1495ea3c1d674f18cb4aa62676e73abe9a534b124f1e"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-15.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-15",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029014",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:31:51",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "36c7a4930d89cbfa874be3468e2ddfbf582253f3a72652298de0287b79e82be7"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-14.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-14",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029013",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:28:34",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-5.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-5",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029004",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:54:27",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-22.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-22",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029021",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:00:55",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "406c06463ed00fa5e5bee7a174f6bda83e12cd113aa9515ea25ae928456d2953"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-28.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-28",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029027",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:24:41",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-1.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-1",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029000",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:39:09",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-2.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-2",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029001",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:42:24",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-37.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-37",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029036",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:56:20",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "2fa32334049902d6173b3f477a70f0155def94dde4ae7cc44a935d0fe09fcce8"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-11.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-11",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029010",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:16:52",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-6.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-6",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029005",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:58:41",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-39.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-39",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029038",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:02:27",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-19.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-19",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029018",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:50:56",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "2a56fbecfd0e7037af16b8d5cf1b507d44ef8e01f9d2ab870d6e2ce1a4d780d2"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-34.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-34",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029033",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:47:04",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "f3c303572fd182f18f146826860aeb92b9bb865ea9c9e009384b62d22593564a"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-33.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-33",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029032",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:44:19",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "761e269abf299aa9fe04f37137832494df5a080ebe5376ef734efe2789d07181"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-12.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-12",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029011",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:20:38",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-4.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-4",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029003",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:50:36",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-16.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-16",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029015",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:34:54",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-27.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-27",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029026",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:20:17",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-25.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-25",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029024",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:14:23",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9cefe82db7f33d2ba3a143de7b439add691a2b12e4cdd5434abe388087ce706a"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-17.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-17",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029016",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:40:44",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "bda362ce92d586ff8e6ca31365e5f07d06c4ec4e54429cf73c78ae37403e7990"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-30.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-30",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029029",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:33:38",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-32.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-32",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029031",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:40:43",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-36.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-36",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029035",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:53:19",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "936b148c64e54743757706d664227fecc41ea28041648e3ece3b52e059563390"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-9.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-9",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029008",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:10:30",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-29.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-29",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029028",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:29:27",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-7.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-7",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029006",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:02:34",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-21.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-21",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029020",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:57:11",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-38.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-38",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029037",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:59:12",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-40.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-40",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029039",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:05:41",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "f6743a61aac8c38ec8b31cd9de79a9930028c65bad7ccfe3efe519f18acca4bf"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-3.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-3",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029002",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:45:51",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-20.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-20",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029019",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:54:04",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-18.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-18",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029017",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:47:49",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "2bdc5eb4794462ab02de91c73361f39379ea2ed994b9f2ed7462645e60eff150"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-10.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-10",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029009",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:14:01",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "aaf89faa5dd7136f52089419db4439902c161316bfb106142a1e7082513e1d51"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-35.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-35",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029034",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:50:01",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "e0e9a073e73300627137f905301d666f41cd53468503f6eb184a6bb39f737aed"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-24.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-24",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029023",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:11:44",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "dc0eb1365829aebb5b538a59db2986ec890faedc3502f68252edf1d289b9b9dc"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-8.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-8",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029007",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:07:08",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-13.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-13",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029012",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:24:34",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-08-25HE/R25-264-31.svs",
+  "batch": "2025-08-25HE",
+  "slide": "R25-264-31",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029030",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:37:47",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "ff7f38f7ebf518708bf55c486993265e6d51f5f45ee03fb12e2bb1f731463d85"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-1.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-1",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029850",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:21:03",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "a7b4f8186f75e85ce9293becc77615318ecc15d2a8d54508f3934acef256eaac"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-15.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-15",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029840",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:54:09",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-5.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-5",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029830",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:15:02",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "3d52db6d8d2104346d8e7a6bcf16db4b1fd1a8867d76eeac47244ab2749d8bc1"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-20.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-20",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029845",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:13:38",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-3.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-3",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029828",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:07:25",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9290c43020de7833757b4e53786a352e5b76b030e2c2383c2481aa8cec531928"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-18.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-18",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029843",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:05:39",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "3b54f2548da14a74fc7d1c3c70562ca24fcf7a9f942427cad699ecaca3ca9132"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-16.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-16",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029841",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:58:21",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "7ef01746095533a213d3dbf79e7ff1bbd8ae730dbe93334612ba34cd69f6cf50"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-17.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-17",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029842",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:02:07",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "dfd95f4f050f32b1f92f7445b3cfbc60ab1350ab5034f5eaa2888bc38b743bff"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-24.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-24",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029849",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:28:49",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-10.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-10",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029835",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:34:42",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "847da2fc8ce9d4812dff361840b36a8028d6faf95a71ef07c984a906cc37e921"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-21.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-21",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029846",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:17:53",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-11.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-11",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029836",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:38:41",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-22.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-22",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029847",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:21:29",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "a39a56c88ea54d7454165d352e409dbbe86069e68cefbcec42fcb2e22500a259"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-19.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-19",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029844",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:09:20",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-7.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-7",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029832",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:21:59",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-6.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-6",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029831",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:18:24",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "aa26594de11eaec1be100c519a64dbbf937a9e355ecb0e2101013f4d5a7bf60e"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-12.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-12",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029837",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:42:53",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "61b0d1044953753623b7843e16a6cee436ae3251cb3c4c5c816364120b273348"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-2.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-2",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029827",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:03:47",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "e4c05c6acae9aa1fcbb8fa90d7a1386f74f0aeaa65fbe30f208463cff9b3b115"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-14.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-14",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029839",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:50:08",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-9.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-9",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029834",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:30:31",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-8.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-8",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029833",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:26:10",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-23.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-23",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029848",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:25:08",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "eb69b22c947209c5ab8bfbd7a3ea32688a158380c063ec219e28fb25cf4a5b79"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-13.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-13",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029838",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:46:27",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "8b098e2ef9dee0965a0a7a13abd040834a00e71783b419828faee486e20a7251"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-11-14HE/R25-345-4.svs",
+  "batch": "2025-11-14HE",
+  "slide": "R25-345-4",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "11/14/25",
+  "aperio.ImageID": "1029829",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:11:11",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-12_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-12_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029429",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:54:45",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "569d8a60da869692d2d95f4aa466d6d5fc40b140d5553017d7a3517edf61017c"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-13_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-13_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029431",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:01:15",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "482f0cd741d11ddd62263e9eb38c53d76470eba6db473c89bcc542e76f0342c3"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-20_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-20_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029446",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:46:19",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "99c21de2ebef5745ef77537f796b3c766c1069923d4fc7ce603d68a5f7040de8"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-22_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-22_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029449",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:52:55",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "710d6741a6eb64c2d4cc6e1bbcee45a800d1d33dddb6ae0ace685c96446aaa2a"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-19_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-19_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029443",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:37:12",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "fa41baf53d3ef8508179bf8b8fb27509e88b2fae33d4ff462959931d697d4e27"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-1_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-1_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029457",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:17:05",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "6b76f3089c2c208f4f5d9f2cdec2423376b6d2203efd6e7158029100ab9d6057"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-4_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-4_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029463",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:33:28",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "c2701b0877bcc7765b44d9ed6812a6ae6e868f50c98e3adc4e68fcaacc6332ff"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-17_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-17_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029439",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:22:40",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-3_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-3_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029461",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:28:10",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "8cd5244d3a2d1ad3e31e5d97ffac7e06c5d9c914251537eb9b169be47f5c0125"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-5_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-5_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029465",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:38:30",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "709eed68e1b871b18592f469776fe6a26873c0e42fa2c15148bafaab3614a2ec"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-2_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-2_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029459",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:22:49",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "7b651e95de2da91642369a698faac2863f134f84082d8995360bdb593f95af2d"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-25_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-25_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029455",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:11:21",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9d83cdabae49cdf0366729d6d404ad82fe4157e2ce90e29543936e3cf025c8a8"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-9_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-9_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029423",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:35:43",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "fad1c7a1081b9ee4f97ccee0c8bfc8b5fd3113218cffc3b3786cdd75b7bb2b50"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-18_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-18_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029441",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:31:05",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "fdb1b4d066a0ac810f9e18000f28554b6fdefc52cf7f977c817d7c57590fefc6"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-24_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-24_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029453",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:04:22",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "8473e31b3349c8552f1c54fed4d67f8206378af987ddb5f3e380fe005930a4b3"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-7_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-7_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029469",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:50:40",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "8258b207eb7de208f511024104bc3fb7da48bbd7540a0ccf904616fdd23ad475"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-8_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-8_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029471",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:55:28",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "b3443cd5036fe3c1dfa7f70bba3b8110b4e549b2b902ff5b33938c4c53fee42d"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-15_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-15_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029435",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:10:31",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "d461f28da0f58b7a76f5bb47fbb7b7bd8a0063af12b692cd5e7bb3d6e3ae08d3"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-10_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-10_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029425",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:41:19",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "8d509d6fe8219c201b5f9e99ba307564f8aecd4f4b1944b2637df834ee932665"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-16_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-16_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029437",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:15:32",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "5bb71753a7f6376db855602a170f27e17eee02b7d3ffda93391c899ab31c2965"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-23_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-23_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029451",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:58:16",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "e6f750c778453593da847fc7bd09f7f77c5bc7c2509b6cc3644a26a989ae1dff"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22-063-14_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22-063-14_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/26/25",
+  "aperio.ImageID": "1029472",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:41:56",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "b3c259a60a9f92f92d2f0cbafa7ef6c33e04b107b6c79d45bd19092ae7eca232"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-11_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-11_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029427",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:48:01",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "fcec6ccdc06a1779ec9bdec9ad168a04dcff332ee47b33699c540b017149a3c8"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-21_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-21_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029447",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:48:54",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "2b4d4019b3b5bcc42bc475408dd6556992b763e057bdcb1ff5dce946d63d97b6"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-09-24HE/R22--063-6_HE.svs",
+  "batch": "2025-09-24HE",
+  "slide": "R22--063-6_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "09/24/25",
+  "aperio.ImageID": "1029467",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:45:19",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "08e33dcb86e06de137d27ef6ae9818d33c8c42cd27fe29ed2dc6f6e138fe4be1"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151-40_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151-40_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/30/25",
+  "aperio.ImageID": "1028307",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:06:17",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "45df6ed17e07849374855d8b239e96267757ab5d6a99332cf3432e6692b64324"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_33_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_33_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028272",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "19:13:20",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "ac802dad79751cc89bb9d48de926467da3e55a7e991acb33c4e278c0d9c078ef"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_12_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_12_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028230",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:41:23",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "64b524142433a9b14421a60ff78085b18810a0193f5522dda854c9198b00e355"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_8_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_8_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028222",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:22:51",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "4e55ce5744cdbfd5504037aefca131cbd8bfc36c5c56d502389c506bf4ad82a6"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_7_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_7_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028220",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:18:34",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "e9662d05b4a48513f400e606602148bca800f6e371e7d62d4349ec09dc2835b4"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151-42_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151-42_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/30/25",
+  "aperio.ImageID": "1028317",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:45:39",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_4_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_4_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028214",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:01:33",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "718523c868b62c29dbaa695541bc92d7b8bf18ee7532538d1dee82b6346def10"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_23_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_23_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028252",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:32:41",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "96ea8adf4c346e39629646f4eb4d9546a1e9d8a044a8ae6287a7c02b54688b79"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_29_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_29_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028264",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:57:16",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "dbfbfeefc6694ee197cac3a51e0c4a9871b61e62d9c5f18eb026399cd5967878"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151-41_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151-41_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/30/25",
+  "aperio.ImageID": "1028335",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:24:59",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "2af1fba8ee8606b98f431008d0205e58a92ebabe7f81215a5628b86a8ab94545"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_19_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_19_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028244",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:14:06",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "fd1bbee82c1214b7b7fbc5690992e70e011c8dd910a64db43cac11974ab2d7b9"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_17_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_17_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028240",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:05:02",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "6c6636c3f466268339f29cc1953c0a082f532c134bda0cc29d42696263319595"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_5_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_5_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028216",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:07:11",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_11_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_11_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028228",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:37:14",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "b20fc16a247d010eea4d186e228e7e5b978aaee62a241839bc31f872861858f1"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_2_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_2_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028210",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "16:51:29",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "0b082d76b9b40d10c77b2b2cd18586a9c68d14b6ea0382dd7d6aa6e5b762183d"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_30_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_30_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028266",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "19:01:08",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "21e7e00c46e05e802d2c28e0695033da75f2469e711ed5ca282054ef1fe470ec"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_25_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_25_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028256",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:41:05",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "5aad9b95b8ef4faa22cee5291c5ac10491d72840cb9ffed6313997ab55deb9f6"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_34_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_34_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028274",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "19:18:07",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9699d1c1a55af33afa5ccca1bc984fd5e0b1c74553529dbf5aafd55f58db29bf"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_22_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_22_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028250",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:29:05",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "c5997bc4bd42641956f27b791d0b2d66ed76231f1e31de9334eedcbf62754183"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_21_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_21_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028248",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:24:35",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "bf73d78496ea4eea3a56528d001411fd7566aaa3311c957849fbe48963cf6522"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151-37_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151-37_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/30/25",
+  "aperio.ImageID": "1028328",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:09:10",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "3d6b4d5fdf3ecd367a19ad58bb60037381a6922f38db04099d3b69e7b874b850"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151-44_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151-44_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/30/25",
+  "aperio.ImageID": "1028321",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:52:56",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "3e0bff34ed5b0f37f58642c940e5abd91f10c1e82eade5d5227ae5edcd5aa3c7"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151-43_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151-43_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/30/25",
+  "aperio.ImageID": "1028319",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "14:49:42",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "ae4d1a57cf2420a843e1aa6acbcd3129cc30efaaa819dc4168cd49de4e8c8d13"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_35_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_35_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028276",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "19:21:54",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "0775b3949cdb72fbf800db7fa7cce0ccb1f3c8551f4eae02e26ed8f88221a952"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_28_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_28_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028262",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:53:16",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "d432615e476edca36d771a8e91725280f2c6536276e10b511fe3807b665a6089"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_18_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_18_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028242",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:09:42",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "c804017946bd006667dc97fe504cea72474fb8074b93b8a4fc953b554d763df8"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_14_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_14_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028234",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:51:19",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9907a61ab26719ea74c9caf1713785f3251449543e9afcfa49c8305d6ee2ec1e"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151-36_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151-36_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/30/25",
+  "aperio.ImageID": "1028326",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:04:57",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "ffd26d498d4c0ccd50bbb321c93a26b3a82898b5875c28aa22cd7ecdde4721cc"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_13_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_13_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028232",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:46:24",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "4179c54fcb1c6e416d94737812b06451fa66f51195786bb2daeb33e830c97a08"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_16_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_16_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028238",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:01:11",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "be00226bf43a01c427197c991097238a28e7cb5c005c0f1f8532aff30f030f86"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_24_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_24_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028254",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:36:07",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "e126c34a40f8f9517b49318ef18a2d5ace32e8f886cd06dd6696bc44ecbcb196"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_20_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_20_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028246",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:18:24",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "942e45127d0763c60dc9b7edd4c3235589d28674f774ccdc38ad6b2f0dde26ec"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_10_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_10_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028226",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:32:20",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "2354292932945950ca59a6f7406640c09e9b611e41994ba8cdafe60a5666c1ad"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_31_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_31_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028268",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "19:05:05",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "e6e7c18c4364029836d1d19ecf4c6b2cca74e0c63958f73521fb3bf169e2ffd0"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_32_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_32_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028270",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "19:09:33",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "8492e87297ee35144aea09556ed3566135a911a1e4094d7d85f5775cedc0d805"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_26_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_26_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028258",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:45:34",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "8b0d6c4a80e4a2fc9093126f396606be755e37bf459f5e650ac7de93affbbf9d"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_6_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_6_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028218",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:13:49",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "50a52695fd7aa69b14a8e4d07a62e8a92240e1ba877bee73939e7ba216cf7687"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_9_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_9_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028224",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:26:58",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "80a05154d09a2cf87eabb16fbb7cd6b6d25388855370842880cf6b95e0ad0461"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_15_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_15_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028236",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "17:55:30",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "3117a554844cff8416564ff327f80cb60730827dfeb23c44693caacf36953ffa"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_3_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_3_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028212",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "16:56:22",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "c1b04feb1da9aad5afe1d1a050083c99838386ae1b7ceb7fe764ee3ba430edf3"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_1_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_1_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028208",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "16:45:59",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "de6f438a3e1f6327784e52dc2eda807264b409b6f16024a59890a4711c90fa42"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151_27_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151_27_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/29/25",
+  "aperio.ImageID": "1028260",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "18:49:14",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "91f1e6435cf62496f2f2b7d443e9fd80ecd80ec152891500494742f5403939f5"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-04-29HE/R25-151-39_HE.svs",
+  "batch": "2025-04-29HE",
+  "slide": "R25-151-39_HE",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/30/25",
+  "aperio.ImageID": "1028332",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "15:18:03",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "132ca826157dbf2f3afa4b816b377be490814a26046dd26602029dd7cebec49b"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-28_Celina 656D H&E/R22-354_8_WT-NASH2.svs",
+  "batch": "2025-03-28_Celina 656D H&E",
+  "slide": "R22-354_8_WT-NASH2",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/28/25",
+  "aperio.ImageID": "1027649",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:54:54",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "e4cbb0c0f47a43672730d1f661c87d8e0bd0c2bc81729bc5389d893d7b11fdcd"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-28_Celina 656D H&E/R22-354_19_ACLY656 CHOW4.svs",
+  "batch": "2025-03-28_Celina 656D H&E",
+  "slide": "R22-354_19_ACLY656 CHOW4",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/28/25",
+  "aperio.ImageID": "1027651",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:59:56",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-28_Celina 656D H&E/R22-354_1_WT-CHOW1.svs",
+  "batch": "2025-03-28_Celina 656D H&E",
+  "slide": "R22-354_1_WT-CHOW1",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/28/25",
+  "aperio.ImageID": "1027646",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:48:19",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-28_Celina 656D H&E/R22-354_7_WT-NASH1.svs",
+  "batch": "2025-03-28_Celina 656D H&E",
+  "slide": "R22-354_7_WT-NASH1",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/28/25",
+  "aperio.ImageID": "1027648",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:52:10",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "1cee0d8a28cb01bc411f000a13b4dfdbe19d02303cea733d16e0ac8a54f96bfc"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-28_Celina 656D H&E/R22-354_23_ACLY656 NASH4.svs",
+  "batch": "2025-03-28_Celina 656D H&E",
+  "slide": "R22-354_23_ACLY656 NASH4",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/28/25",
+  "aperio.ImageID": "1027652",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:01:52",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "efc1de0b4e7c0fb6b1e03fd13bd9a20e328bb5ae0943bf3687d83f1ae03a0ce5"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-28_Celina 656D H&E/R22-354_25_ACLY656 NASH 6.svs",
+  "batch": "2025-03-28_Celina 656D H&E",
+  "slide": "R22-354_25_ACLY656 NASH 6",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/28/25",
+  "aperio.ImageID": "1027653",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:04:05",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9386719c98840fe8cb42cf9a33886542d28d81bbf457ed53afab08635926ff35"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-28_Celina 656D H&E/R22-354_3_WT-CHOW3.svs",
+  "batch": "2025-03-28_Celina 656D H&E",
+  "slide": "R22-354_3_WT-CHOW3",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/28/25",
+  "aperio.ImageID": "1027647",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:50:07",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "7add6ecfb8f5b72ef786fb93ed1548bc8282c6a551a887ca1be2159bec9fc2f5"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2025-03-28_Celina 656D H&E/R22-354_16_ACLY656 CHOW1.svs",
+  "batch": "2025-03-28_Celina 656D H&E",
+  "slide": "R22-354_16_ACLY656 CHOW1",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "03/28/25",
+  "aperio.ImageID": "1027650",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:57:45",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "0846e96592d908a08b3d1b020fdc8d355a19156cae2b8e7e15261b72316bae1b"
+ },
+ {
+  "path": "/scratch/davidg25/slides/R26-122-1_HE_70.svs",
+  "batch": "slides",
+  "slide": "R26-122-1_HE_70",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030978",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:43:03",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9c61df6a3cf2c56f3c023fc51206205970f2e1cf073606b466da9b1dc4f314b4"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-34_HE_93.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-34_HE_93",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031044",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:59:22",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "8ed3b309779f7d38ae8939ae46acbbae70eae1bfd206b629a64e731c463c8a23"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-4_HE_73.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-4_HE_73",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030984",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:55:17",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "d0fe11cdea626f79fded0bdbc13082870cc8e05b64cb78181a29c3fe73241a3e"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-17_HE_101.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-17_HE_101",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031010",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:48:57",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "87c4aa75935cda646ef193e23a29ec20c9810b3a946c67dad0b74a5529f06e2f"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-12_HE_81.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-12_HE_81",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031000",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:28:00",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "11a5fca7e93fcdd839c0ed132da39af3a3de8a1471f745e01a9edce7a319ed50"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-20_HE_104.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-20_HE_104",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031016",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:01:22",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "83a5484b55559c486a6e375b2932aa67077a691e90089ecdb2dcddd796c51f96"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-6_HE_75.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-6_HE_75",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030988",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:02:49",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "2f14ee0e3137d120b2bec02775a6f3444b1930317e14123cea4cabcc7eb061b9"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-26_HE_107.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-26_HE_107",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031028",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:26:17",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "dd2bb62a4ed0c0573476f8bfcf1976ecad09ee7cbec9f0c25e7cbb6e3b083b1b"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-18_HE_102.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-18_HE_102",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031012",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:53:32",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "03e7a7808ffa159c69e180b55728864948833f30d7c2340e9405d231dd36f29c"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-33_HE_92.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-33_HE_92",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031042",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:55:18",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "1eb29491fc9d6ff9776ef6cd2e3262023ba2742fd195748867b1c0b98cba7ac7"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-25_HE_100.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-25_HE_100",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031026",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:22:18",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "addf6b2150dad160d2e48c912e120375f293009ec64bddfab41467c1bedc69c9"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-36_HE_95.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-36_HE_95",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031048",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:07:42",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "fe40b58dc9fb2c429bd721da7bb97cbb0ddd8d1c6ee324bccfb57e603d1032a1"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-16_HE_86.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-16_HE_86",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031008",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:44:35",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "ebdf4fda05a19af41ba945d9353f98d643a19113768f5d27922269a325677f3b"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-11_HE_80.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-11_HE_80",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030998",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:23:31",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "63fba6e0092699ce37c41ae0f4a70be485866b762c49938cf4a2f1815e62d475"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-9_HE_78.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-9_HE_78",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030994",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:15:30",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "b212a5f9d422f0ef7149eac3050dee010adbee477a05535893bd3a68624386d9"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-7_HE_76.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-7_HE_76",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030990",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:07:06",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "7656b1e24d6be96a86a16c1fdfbbf5f8ae1bb37cdfc6be6f8fe6f320ca160e3a"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-28_HE_111.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-28_HE_111",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031032",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:34:08",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "867c3111830248391095beac4a3d1d0115f663fc84d4e74666ecd4d1604d4643"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-19_HE_103.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-19_HE_103",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031014",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:57:26",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "d0838dd90d3ab05618f167ef9de07be248f7c017a0a286dea0e54404e614d79c"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-32_HE_99.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-32_HE_99",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031040",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:51:00",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "d3a00a5d209de217c9b838360858d0ac64822e92d102473288fcb839f9b4deba"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-29_HE_82.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-29_HE_82",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031034",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:38:44",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "0437bf5bce8e03767f4ff5dd06b11fe395e0c98205334d87696cc32afc6c8dd5"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-1_HE_70.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-1_HE_70",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030978",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:43:03",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9c61df6a3cf2c56f3c023fc51206205970f2e1cf073606b466da9b1dc4f314b4"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-15_HE_85.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-15_HE_85",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031006",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:40:29",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "633c265894b57a652cff099d5ab9b13cb50f5b1cb5e029354faadfbc5e5c7051"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-21_HE_105.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-21_HE_105",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031018",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:05:43",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "5ce10cf42d7b9e0eba3751e42ac8298c5557b65ea4d36e286bfa7083d1128860"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-27_HE_110.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-27_HE_110",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031030",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:30:05",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "44b862793de32af1586bbf292671f0696d53cb6e283f2f0ef62954495b9bb36b"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-5_HE_117.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-5_HE_117",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030986",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:59:11",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "9f8c597fb9ec4c34e6dba69bd3aa960a5b402b3b5397fcc425369db95a02edcb"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-37_HE_96.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-37_HE_96",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031050",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:12:06",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "ac0b0261bb5fbdbc2348f7aea04cdaf538f764a5bf64855086ad2b9fa9ea5bab"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-22_HE_106.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-22_HE_106",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031020",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:09:38",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "7c159140b3355db244d08d2b5be307602cfb288e710ba1cea36f181c7dcc37a6"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-14_HE.svs"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-13_HE_83.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-13_HE_83",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031002",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:32:13",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "fc57d4fe068d28ff7a5a2d8e84f031430d97e4fbc7a5eb12e8c0bb90eb98f9a8"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-38_HE_97.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-38_HE_97",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031052",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:16:09",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "8228ad037e8fc46b7228c237bd8c088034a38bbd5654a648e7f959d2c910f7a0"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-8_HE_77.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-8_HE_77",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030992",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:11:18",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "133b7e9403a810d0e72e4df598dac89e74a103a148b38081edc078041aea24f6"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-24_HE_87.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-24_HE_87",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031024",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:18:09",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "26c922664360a88bd307201e190fdc72fe3e4a4dff977e72d10fecffe3f9600f"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-10_HE_79.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-10_HE_79",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030996",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "11:19:28",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "5e1652e440e983fa6928992e671fc6f14b17f49160b00bc6ae4ea155595e3373"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-30_HE_89.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-30_HE_89",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031036",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:42:58",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "86f76a3aa9c10692c15bec8764f0615b52a9267a94006461e3a2ba3c84f57e4a"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-23_HE_91.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-23_HE_91",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031022",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:13:54",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "4cc3455513f5c531b57139a7cb4ee876a4205780981b344bcd842ecdaef03499"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-35_HE_94.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-35_HE_94",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031046",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "13:03:13",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "438e491a46ab34290c180d19fef2d43f06d1c2de8fac4a2201aae1c7669ac364"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-3_HE_72.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-3_HE_72",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030982",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:51:24",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "886f7722f2d3cf8e4d63b4617cebc822bf551311d042d0246a9de3cddfe9b4ae"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-31_HE_98.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-31_HE_98",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1031038",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "12:46:55",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "5497ae98b681b2fdc89ec6834ab082cd0e0fa2055658424de371f9d3b744ffb8"
+ },
+ {
+  "path": "/scratch/davidg25/slides/2026-04-20_CCl4_HE/R26-122-2_HE_71.svs",
+  "batch": "2026-04-20_CCl4_HE",
+  "slide": "R26-122-2_HE_71",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "04/20/26",
+  "aperio.ImageID": "1030980",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:47:21",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20",
+  "openslide.quickhash-1": "8f56408a7a1f98ef223d260e18df60ebdf108a6d749ac8d4a4991ec8a83857c5"
+ },
+ {
+  "path": "/scratch/davidg25/slides_regression/R25-264-1.svs",
+  "batch": "slides_regression",
+  "slide": "R25-264-1",
+  "assoc": [
+   "label",
+   "macro",
+   "thumbnail"
+  ],
+  "aperio.AppMag": "20",
+  "aperio.Date": "08/25/25",
+  "aperio.ImageID": "1029000",
+  "aperio.MPP": "0.4953",
+  "aperio.ScanScope ID": "SS1479",
+  "aperio.Time": "10:39:09",
+  "openslide.mpp-x": "0.49530000000000002",
+  "openslide.objective-power": "20"
+ }
+]

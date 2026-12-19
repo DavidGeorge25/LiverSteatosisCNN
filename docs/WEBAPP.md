@@ -21,22 +21,23 @@ A whole slide takes about 0.25 s per field on an M4 laptop: 1,485 fields in unde
 
 ## Which model it runs
 
-`mashpath/webapp/models.json` lists the models in order of preference, and the app uses the first one whose weights are on the computer. The final model (trained on batches 1 to 8) is first. Its weights are on Fir only, so until they are copied the app uses cross-validation network 1. The model's name and checksum are on every result and report.
+`mashpath/webapp/models.json` lists the models in order of preference, and the app uses the first one whose weights are on the computer. The final model (trained on batches 1 to 8) is first, and it is the one the app runs: its weights were copied from Fir on 19 December 2026 to `models/steatosis_final/best.keras` (sha256 `c30d542d…c555e80`). The model's name and checksum are on every result and report.
 
-To switch to the final model, log in to Fir and then:
+If that file is ever missing, the app falls back to cross-validation network 1 and says so. To put it back:
 
 ```bash
 mkdir -p models/steatosis_final && scp fir:/scratch/davidg25/outputs/unet/final_r8/seed0/best.keras models/steatosis_final/
 ```
 
-Restart the app. Results already there keep the model they were made with until "Run again".
+Restart the app. Results already there keep the model they were made with until "Run again". `models/` is not in git, so the weights do not travel with the repository.
 
 ## What it was checked against
 
 | Check | Result |
 |---|---|
 | 36 held-out fields, each with the network that had not seen its batch | 321,401 steatosis pixels against 321,443 in the published run; largest field difference 25 pixels |
-| Slide `R22-354_23_ACLY656 NASH4`, cross-validation network 1 | 13.39%, against 13.59% published for the final model; same 1,485 fields and 93.9 mm² of tissue |
+| Slide `R22-354_23_ACLY656 NASH4`, final model | 13.584%, against 13.59% published; same 1,485 fields and 93.9 mm² of tissue |
+| The same slide, cross-validation network 1 | 13.39% |
 | Eight cross-validation networks against the final model, 160 fields of that slide | Dice 0.971 to 0.983; network 1 is the closest |
 
 `tests/test_webapp.py` covers the arithmetic, regions, signing, stopping and restarting, and refused requests, with a stand-in model.

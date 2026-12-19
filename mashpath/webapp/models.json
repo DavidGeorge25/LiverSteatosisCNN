@@ -2,7 +2,8 @@
  {
   "name": "Steatosis U-Net, final",
   "detail": "Trained on staining batches 1 to 8 after two rounds of pathologist correction. The model behind the published slide measurements.",
-  "weights": "models/steatosis_final/best.keras"
+  "weights": "models/steatosis_final/best.keras",
+  "sha256": "c30d542dea0d4ea60690cb5a49fd26265b0e9d8540c14f6fffef3ff39c555e80"
  },
  {
   "name": "Steatosis U-Net, cross-validation network 1",
