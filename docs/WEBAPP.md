@@ -1,0 +1,57 @@
+# Steatosis web app
+
+Upload an H&E slide, measure steatosis area with the U-Net, check the outlines, sign, and print a report. It runs on one computer and needs nothing beyond the project's own environment.
+
+## Start it
+
+```bash
+.venv/bin/python -m mashpath.webapp.server
+```
+
+Open http://127.0.0.1:8080. Options:
+
+| Option | Meaning |
+|---|---|
+| `--slides FOLDER` | list the slides in a folder, so they can be analysed without being copied |
+| `--data FOLDER` | where uploads and results are kept (default `outputs/webapp`) |
+| `--model FILE` | use this weights file |
+| `--port N` | default 8080 |
+
+A whole slide takes about 0.25 s per field on an M4 laptop: 1,485 fields in under 7 minutes.
+
+## Which model it runs
+
+`mashpath/webapp/models.json` lists the models in order of preference, and the app uses the first one whose weights are on the computer. The final model (trained on batches 1 to 8) is first. Its weights are on Fir only, so until they are copied the app uses cross-validation network 1. The model's name and checksum are on every result and report.
+
+To switch to the final model, log in to Fir and then:
+
+```bash
+mkdir -p models/steatosis_final && scp fir:/scratch/davidg25/outputs/unet/final_r8/seed0/best.keras models/steatosis_final/
+```
+
+Restart the app. Results already there keep the model they were made with until "Run again".
+
+## What it was checked against
+
+| Check | Result |
+|---|---|
+| 36 held-out fields, each with the network that had not seen its batch | 321,401 steatosis pixels against 321,443 in the published run; largest field difference 25 pixels |
+| Slide `R22-354_23_ACLY656 NASH4`, cross-validation network 1 | 13.39%, against 13.59% published for the final model; same 1,485 fields and 93.9 mm² of tissue |
+| Eight cross-validation networks against the final model, 160 fields of that slide | Dice 0.971 to 0.983; network 1 is the closest |
+
+`tests/test_webapp.py` covers the arithmetic, regions, signing, stopping and restarting, and refused requests, with a stand-in model.
+
+## How it measures
+
+- **Slides** go through `viewer/precompute.py`, the code behind the published numbers: 0.4953 µm per pixel, 512 px fields with at least half tissue, probability 0.5, areas under 150 px dropped.
+- **Single images** (PNG, JPEG, flat TIFF) have no glass to find the tissue against, so the whole image is the denominator.
+- **Scale** is read from the file. If the file has none the app asks, and does not guess.
+- **Excluded areas** leave both the steatosis and the tissue. A droplet is dropped when its centre is excluded.
+- **Warnings** (stain, focus, certainty) compare a slide with the training slides. The ranges are in `reference.json`.
+
+## Limits
+
+- Research use only. It is not a medical device.
+- There are no user accounts, and a signature is a typed name. It answers only on the computer it runs on. Do not put it on a network without adding a login and HTTPS.
+- Below 5% steatosis the outlines agree poorly with the pathologist (Dice 0.26). The app says so on those slides.
+- Mouse liver H&E from one scanner. Lung and other organs have to be excluded by hand.

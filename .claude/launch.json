@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "steatosis-app",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["-m", "mashpath.webapp.server"],
+      "port": 8080
+    }
+  ]
+}

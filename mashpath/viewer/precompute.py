@@ -205,8 +205,18 @@ def precompute_slide(
     write_tile_masks: bool = True,
     context: float = 0.0,
     context_threshold: float = 0.3,
+    slide=None,
+    tissue=None,
+    tiler=None,
+    model=None,
+    progress=None,
 ) -> PrecomputeResult:
     """Run the model over every tissue tile and write the viewer's artifact.
+
+    The last five are for a caller that stays running (`mashpath.webapp`): an
+    already open slide, its tissue mask, `tiler(native_tile) -> [Tile]` in place
+    of the tissue grid, a loaded model, and `progress(done, total)`, which may
+    raise to stop the run.
 
     `record_path` is the location written into meta.json, when that differs
     from where the pixels were actually read. On a cluster the slide is staged
@@ -222,8 +232,9 @@ def precompute_slide(
     (out_dir / "mask" / "l0").mkdir(parents=True, exist_ok=True)
 
     t_start = time.time()
-    sl = Slide(str(slide_path), cfg.slide)
-    tissue = detect_tissue(sl, cfg.tissue)
+    sl = slide if slide is not None else Slide(str(slide_path), cfg.slide)
+    if tissue is None:
+        tissue = detect_tissue(sl, cfg.tissue)
 
     W, H = sl.dimensions
     mpp = float(sl.mpp_x)
@@ -244,7 +255,7 @@ def precompute_slide(
     # plausible while covering the wrong fraction of the section.
     from dataclasses import replace
     tiling = replace(cfg.tiling, tile_size=native_tile, stride=native_tile)
-    tiles = list(iter_tiles(sl, tissue, tiling, limit=limit))
+    tiles = tiler(native_tile) if tiler else list(iter_tiles(sl, tissue, tiling, limit=limit))
     if not tiles:
         raise RuntimeError(f"{slide_path.name}: no tissue tiles found")
 
@@ -257,7 +268,8 @@ def precompute_slide(
                   f"(reading {native_tile} px, model sees {model_tile} px)",
                   flush=True)
 
-    model = _load_model(checkpoint)
+    if model is None:
+        model = _load_model(checkpoint)
     um2_per_px = mpp * mpp
 
     rows: list[dict] = []
@@ -335,6 +347,8 @@ def precompute_slide(
         if len(batch) >= batch_size:
             flush(batch)
             batch = []
+            if progress:
+                progress(i + 1, len(tiles))
         if verbose and progress_every and (i + 1) % progress_every == 0:
             el = time.time() - t_start
             print(f"  {i + 1}/{len(tiles)} tiles  {el:.0f}s  "
@@ -415,7 +429,8 @@ def precompute_slide(
         print(f"  DONE {slide_path.name}: {100 * fat_fraction:.2f}% fat of tissue, "
               f"{len(tiles)} tiles, {seconds:.0f}s "
               f"({1000 * seconds / len(tiles):.0f} ms/tile)", flush=True)
-    sl.close()
+    if slide is None:
+        sl.close()
     return PrecomputeResult(slide_path.stem, fat_fraction, total_tissue,
                             total_fat, len(tiles), seconds, meta)
 

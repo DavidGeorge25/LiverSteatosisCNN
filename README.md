@@ -493,6 +493,8 @@ mashpath/viewer/    the whole-slide viewer: exhaustive native-resolution
                     and the overlay share (dzi.py), and a stdlib server
                     (server.py). OpenSeadragon is vendored in static/ because
                     compute nodes have no outbound network.
+mashpath/webapp/    the steatosis web app: upload, measure, review, sign, report
+                    (docs/WEBAPP.md)
 tests/
   test_core.py            unit tests incl. the review contract
   test_tileset.py         the tile-set draw: caps, split, repeats, leak
