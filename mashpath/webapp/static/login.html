@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Steatosis</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+<style>
+  body { display: grid; place-items: center; padding: 24px; }
+  .signin { width: 100%; max-width: 330px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 26px 24px; }
+  .signin .brand { display: flex; align-items: center; gap: 9px; margin-bottom: 4px; }
+  .signin .brand img { width: 26px; height: 26px; }
+  .signin label { display: block; margin: 14px 0 5px; font-size: 13px; font-weight: 600; }
+  .signin input { width: 100%; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line2); border-radius: var(--r); background: #fff; }
+  .signin .btn { width: 100%; margin-top: 18px; }
+  .signin .err { margin-top: 14px; padding: 8px 10px; border-radius: var(--r); background: var(--bad-bg); color: var(--bad); font-size: 13px; }
+  .signin .foot { margin-top: 18px; font-size: 12.5px; color: var(--ink3); text-align: center; }
+</style>
+</head>
+<body>
+<form class="signin" id="form" autocomplete="on">
+  <div class="brand"><img src="/static/icon.svg" alt=""><h1>Steatosis</h1></div>
+  <p class="muted small">Sign in to measure and review slides.</p>
+  <label for="user">User name</label>
+  <input id="user" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button class="btn main" type="submit" id="go">Sign in</button>
+  <p class="err" id="err" hidden></p>
+  <p class="foot">For research use. Not for diagnosis.</p>
+</form>
+<script src="/static/login.js"></script>
+</body>
+</html>

@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from mashpath.viewer import precompute  # noqa: E402
 from mashpath.webapp import analysis as an  # noqa: E402
+from mashpath.webapp import auth  # noqa: E402
 from mashpath.webapp import server as srv  # noqa: E402
 from mashpath.webapp.store import Store  # noqa: E402
 
@@ -218,3 +219,95 @@ def test_excluded_steatosis_is_not_outlined(app):
     assert blue(get(1)) > 100
     call(app, f"/api/cases/{cid}/regions", "POST", {"kind": "exclude", "label": "x", "points": [[50, 50], [200, 50], [200, 200], [50, 200]]})
     assert blue(get(2)) == 0
+
+
+# ---------- the sign-in, for the server on mashai.org ----------
+
+@pytest.fixture
+def guarded(tmp_path, monkeypatch):
+    """The same app, but asking everyone to sign in, as it runs on a server."""
+    weights = tmp_path / "w.keras"
+    weights.write_bytes(b"x")
+    monkeypatch.setattr(precompute, "_load_model", lambda p: WhiteIsFat())
+    creds_file = tmp_path / "auth.json"
+    auth.set_password(creds_file, "mashai", "a-long-enough-password")
+    creds = auth.load(creds_file)
+    a = srv.App(tmp_path / "data", None, str(weights))
+    s = srv.make_server(a, 0, "127.0.0.1", creds, srv.LOCAL_HOSTS + ("steatosis.mashai.org",), True)
+    Thread(target=s.serve_forever, daemon=True).start()
+    a.url, a.creds = f"http://127.0.0.1:{s.server_port}", creds
+    yield a
+    a.stop.set()
+    a.wake()
+    s.shutdown()
+    s.server_close()
+
+
+def test_signed_out_gets_the_sign_in_page_not_the_app(guarded):
+    code, body = call(guarded, "/")
+    assert code == 200 and b"<title>Sign in" in body            # the app itself is not served
+    assert call(guarded, "/api/cases")[0] == 401
+    assert call(guarded, "/api/status")[0] == 401
+
+
+def test_sign_in_page_and_its_script_load_without_a_session(guarded):
+    assert call(guarded, "/login")[0] == 200
+    assert call(guarded, "/static/login.js")[0] == 200
+    assert call(guarded, "/api/session")[1] == {"signin": True, "user": None}
+
+
+def test_the_right_password_opens_the_app_and_a_wrong_one_does_not(guarded):
+    assert call(guarded, "/api/login", "POST", {"user": "mashai", "password": "wrong"})[0] == 401
+    assert call(guarded, "/api/login", "POST", {"user": "ghost", "password": "a-long-enough-password"})[0] == 401
+    code, _ = call(guarded, "/api/login", "POST", {"user": "mashai", "password": "a-long-enough-password"})
+    assert code == 200
+    jar = f"{srv.COOKIE}={auth.issue(guarded.creds, 'mashai')}"
+    assert call(guarded, "/api/cases", Cookie=jar)[0] == 200
+    assert b"<title>Steatosis" in call(guarded, "/", Cookie=jar)[1]
+
+
+def test_an_altered_or_stale_cookie_is_refused(guarded):
+    good = auth.issue(guarded.creds, "mashai")
+    assert call(guarded, "/api/cases", Cookie=f"{srv.COOKIE}={good[:-4]}AAAA")[0] == 401
+    assert call(guarded, "/api/cases", Cookie=f"{srv.COOKIE}={auth.issue(guarded.creds, 'mashai', -1)}")[0] == 401
+    assert call(guarded, "/api/cases", Cookie=f"{srv.COOKIE}=not-a-token")[0] == 401
+
+
+def test_it_only_answers_to_the_names_it_was_given(guarded):
+    assert call(guarded, "/api/session", Host="steatosis.mashai.org")[0] == 200
+    assert call(guarded, "/api/session", Host="mashai.org.attacker.test")[0] == 403
+
+
+def test_guessing_the_password_gets_shut_out(guarded):
+    for _ in range(srv.TRIES):
+        assert call(guarded, "/api/login", "POST", {"user": "mashai", "password": "wrong"})[0] == 401
+    code, body = call(guarded, "/api/login", "POST", {"user": "mashai", "password": "a-long-enough-password"})
+    assert code == 429 and "Too many wrong passwords" in body["error"]
+    srv.Handler.lockout.right("127.0.0.1")                      # leave it as it was found
+
+
+def test_the_laptop_still_needs_no_sign_in(app):
+    assert call(app, "/api/status")[1]["signin"] is False
+    assert call(app, "/api/cases")[0] == 200
+    assert call(app, "/api/login", "POST", {"user": "mashai", "password": "x"})[0] == 404
+
+
+def test_it_will_not_start_on_a_reachable_address_without_a_sign_in(capsys):
+    assert srv.main(["--allow-host", "steatosis.mashai.org", "--port", "0"]) == 2
+    assert "Refusing to start" in capsys.readouterr().out
+
+
+def test_a_second_request_on_the_same_connection_is_understood(guarded):
+    """Every handler has to read the body it was sent, or the next request on
+    the same kept-alive connection starts part-way through the last one."""
+    import http.client
+    jar = f"{srv.COOKIE}={auth.issue(guarded.creds, 'mashai')}"
+    host, port = guarded.url.removeprefix("http://").split(":")
+    c = http.client.HTTPConnection(host, int(port), timeout=30)
+    for path, method in [("/api/logout", "POST"), ("/api/session", "GET"), ("/api/login", "POST")]:
+        c.request(method, path, b"{}" if method == "POST" else None,
+                  {"X-MASHPath": "1", "Cookie": jar, "Content-Type": "application/json"})
+        r = c.getresponse()
+        r.read()
+        assert r.status != 501, f"{path} left its body on the socket"
+    c.close()

@@ -1,6 +1,6 @@
 # Steatosis web app
 
-Upload an H&E slide, measure steatosis area with the U-Net, check the outlines, sign, and print a report. It runs on one computer and needs nothing beyond the project's own environment.
+Upload an H&E slide, measure steatosis area with the U-Net, check the outlines, sign, and print a report. It runs on one computer and needs nothing beyond the project's own environment. To put it on a server instead, see [DEPLOY.md](DEPLOY.md).
 
 ## Start it
 
@@ -16,8 +16,19 @@ Open http://127.0.0.1:8080. Options:
 | `--data FOLDER` | where uploads and results are kept (default `outputs/webapp`) |
 | `--model FILE` | use this weights file |
 | `--port N` | default 8080 |
+| `--auth FILE` | ask everyone to sign in; needed before it will answer to anything but localhost |
+| `--allow-host NAME` | a host name to answer to, as well as localhost; repeat for more |
+| `--behind-proxy` | trust `X-Forwarded-For` and `X-Forwarded-Proto` from the proxy in front |
 
 A whole slide takes about 0.25 s per field on an M4 laptop: 1,485 fields in under 7 minutes.
+
+On a laptop there is no sign-in: the server answers only on 127.0.0.1, so whoever is at the keyboard is already the owner. Give it `--auth FILE` and it asks for a user name and password instead, and it refuses to start on a reachable address without one. Set a password with:
+
+```bash
+.venv/bin/python -m mashpath.webapp.auth auth.json mashai
+```
+
+The password is never written down, only a scrypt hash of it. A session is a signed cookie that lasts a week; five wrong passwords from one address shut it out for five minutes.
 
 ## Which model it runs
 

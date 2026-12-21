@@ -1,0 +1,52 @@
+# Reverse proxy for the MASH-AI apps.
+#
+# Caddy gets and renews the certificates by itself, so nothing here holds a key.
+# Each app listens on 127.0.0.1 only; Caddy is the one thing open to the world.
+#
+#   /etc/caddy/Caddyfile       on the server
+#   systemctl reload caddy     after any change
+
+# Let's Encrypt writes here when a certificate is about to run out.
+# Put the lab address in before copying this to the server.
+{
+	email ADMIN_EMAIL
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+	request_body {
+		max_size 8GB                 # whole-slide files are large
+	}
+}
+
+steatosis.mashai.org {
+	import common
+	reverse_proxy 127.0.0.1:8081 {
+		transport http {
+			read_timeout 30m         # a slide can take a long time on a CPU
+			write_timeout 30m
+		}
+	}
+}
+
+inflammation.mashai.org {
+	import common
+	reverse_proxy 127.0.0.1:8082
+}
+
+ballooning.mashai.org {
+	import common
+	reverse_proxy 127.0.0.1:8083
+}
+
+mashai.org, www.mashai.org {
+	import common
+	root * /srv/mashai/landing
+	file_server
+}

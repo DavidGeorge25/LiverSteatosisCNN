@@ -3,10 +3,17 @@
     python -m mashpath.webapp.server                       # http://127.0.0.1:8080
     python -m mashpath.webapp.server --slides /path/to/slides --data /path/to/app-data
 
-Standard library only, like the other servers here, and reachable only from
-this computer: there are no accounts, so it must not be put on a network as it
-is. Every request has to name a local host, and every change has to carry a
-header a page from another site cannot send.
+Standard library only, like the other servers here. On a laptop it answers only
+on 127.0.0.1 and needs no sign-in, because whoever is at the keyboard is the
+owner. To put it on a server, give it --auth and the host name it will answer
+to, and it then asks everyone to sign in:
+
+    python -m mashpath.webapp.server --auth /srv/mashai/auth.json \
+        --allow-host steatosis.mashai.org --behind-proxy
+
+Keep it bound to 127.0.0.1 even there and let a reverse proxy hold the
+certificate; see docs/DEPLOY.md. Every change still has to carry a header a
+page from another site cannot send.
 """
 
 from __future__ import annotations
@@ -20,8 +27,10 @@ import platform
 import re
 import shutil
 import threading
+import time
 import traceback
 from collections import OrderedDict
+from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
@@ -32,6 +41,7 @@ import numpy as np
 from .. import __version__
 from ..viewer.dzi import MaskTileSource, SlideTileSource
 from . import analysis as an
+from . import auth
 from .store import Store, new_id, now
 
 HERE, REPO = Path(__file__).parent, Path(__file__).resolve().parents[2]
@@ -40,6 +50,9 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 CSP = ("default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; "
        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
 KEEP_FREE = 2 << 30
+COOKIE = "mashai_session"
+LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
+TRIES, LOCKOUT = 5, 300          # wrong passwords allowed from one address, then seconds shut out
 BLUE = (0, 96, 255)      # reads on white droplets and on pink tissue
 
 
@@ -47,6 +60,30 @@ class Refused(Exception):
     def __init__(self, code: int, text: str):
         super().__init__(text)
         self.code = code
+
+
+class Lockout:
+    """Counts wrong passwords per address, so the sign-in page cannot be guessed at."""
+
+    def __init__(self):
+        self.lock, self.fails = threading.Lock(), {}
+
+    def locked(self, who: str) -> int:
+        with self.lock:
+            n, until = self.fails.get(who, (0, 0))
+            return max(0, int(until - time.time()))
+
+    def wrong(self, who: str) -> None:
+        with self.lock:
+            n, _ = self.fails.get(who, (0, 0))
+            n += 1
+            self.fails[who] = (n, time.time() + LOCKOUT if n >= TRIES else 0)
+            if len(self.fails) > 10000:                  # do not grow without end
+                self.fails = {k: v for k, v in self.fails.items() if v[1] > time.time()}
+
+    def right(self, who: str) -> None:
+        with self.lock:
+            self.fails.pop(who, None)
 
 
 def sha256(path: Path) -> str:
@@ -211,17 +248,28 @@ def outline(gray: np.ndarray, width: int) -> np.ndarray:
     return (on & ~cv2.erode(on, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * width + 1,) * 2)) & 1) * 255
 
 
+def FREE(p: list[str]) -> bool:
+    """Paths that work before signing in: the sign-in page itself and what it needs."""
+    return p[0] in ("login", "static") or p[:2] == ["api", "login"] or p[:2] == ["api", "session"]
+
+
 class Handler(BaseHTTPRequestHandler):
     app: App = None  # type: ignore[assignment]
+    creds: dict | None = None          # None on a laptop: no sign-in at all
+    hosts: tuple = LOCAL_HOSTS         # Host headers this server answers to
+    proxied: bool = False              # a reverse proxy in front holds the certificate
+    lockout = Lockout()
     protocol_version, server_version, sys_version = "HTTP/1.1", "mashpath", ""
 
     def log_message(self, *a):
         pass
 
-    def send(self, body, ctype="application/json", code=200, cache=False, name=None):
+    def send(self, body, ctype="application/json", code=200, cache=False, name=None, cookie=None):
         if not isinstance(body, bytes):
             body = json.dumps(body, default=float).encode()
         self.send_response(code)
+        if cookie:
+            self.send_header("Set-Cookie", cookie)
         for k, v in {"Content-Type": ctype, "Content-Length": len(body), "Content-Security-Policy": CSP,
                      "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
                      "Cache-Control": "private, max-age=3600" if cache else "no-store"}.items():
@@ -232,15 +280,58 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(body)
 
+    def caller(self) -> str:
+        """The address this request came from, as well as it can be known."""
+        if self.proxied:
+            fwd = self.headers.get("X-Forwarded-For", "")
+            if fwd.strip():
+                return fwd.split(",")[0].strip()
+        return self.client_address[0]
+
+    def over_https(self) -> bool:
+        return self.proxied and self.headers.get("X-Forwarded-Proto", "").lower() == "https"
+
+    def who(self) -> str | None:
+        """The signed-in user, or None. Always None when there is no sign-in file."""
+        if self.creds is None:
+            return None
+        jar = SimpleCookie(self.headers.get("Cookie", ""))
+        return auth.verify(self.creds, jar[COOKIE].value if COOKIE in jar else None)
+
+    def cookie(self, token: str | None) -> str:
+        """A Set-Cookie line that starts a session, or ends one when token is None."""
+        bits = [f"{COOKIE}={token or ''}", "Path=/", "HttpOnly", "SameSite=Lax",
+                f"Max-Age={auth.SESSION_DAYS * 86400 if token else 0}"]
+        if self.over_https():
+            bits.append("Secure")
+        return "; ".join(bits)
+
+    def sign_in(self) -> None:
+        """Check a user name and password, and start a session if they are right."""
+        here = self.caller()
+        if wait := self.lockout.locked(here):
+            raise Refused(429, f"Too many wrong passwords. Try again in {wait // 60 + 1} minutes.")
+        b = self.body()
+        user, password = str(b.get("user", "")), str(b.get("password", ""))
+        if not auth.check(self.creds, user, password):
+            self.lockout.wrong(here)
+            raise Refused(401, "That user name and password do not match.")
+        self.lockout.right(here)
+        self.send({"user": user}, cookie=self.cookie(auth.issue(self.creds, user)))
+
     def handle_any(self):
         self.read_body = False
         try:
             host = urlparse("//" + self.headers.get("Host", "")).hostname
-            if host not in ("127.0.0.1", "localhost", "::1"):
-                raise Refused(403, "This app only answers on this computer.")
+            if host not in self.hosts:
+                raise Refused(403, "This app does not answer to that address.")
             u = urlparse(self.path)
             parts = [unquote(p) for p in u.path.strip("/").split("/")]
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            if self.creds is not None and not self.who() and not FREE(parts):
+                if parts[0] == "api":
+                    raise Refused(401, "Please sign in.")
+                return self.send((HERE / "static" / "login.html").read_bytes(), TYPES[".html"])
             if self.command in ("GET", "HEAD"):
                 return self.get(parts, q)
             origin = self.headers.get("Origin")
@@ -277,6 +368,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def get(self, p, q):
         app = self.app
+        if p[0] == "login":
+            return self.send((HERE / "static" / "login.html").read_bytes(), TYPES[".html"])
+        if p[:2] == ["api", "session"]:
+            return self.send({"signin": self.creds is not None, "user": self.who()})
         if p[0] in ("", "case", "report", "about"):
             return self.send((HERE / "static" / "index.html").read_bytes(), TYPES[".html"])
         if p[0] == "static":
@@ -293,7 +388,8 @@ class Handler(BaseHTTPRequestHandler):
             cs = app.store.cases()
             return self.send({"model": {k: v for k, v in app.model.items() if k != "path"}, "state": app.model_state,
                               "waiting": sum(c["status"] == "queued" for c in cs), "groups": an.REFERENCE.get("groups", []),
-                              "library": bool(app.slides), "types": an.SLIDE_TYPES + an.FIELD_TYPES, "machine": platform.node()})
+                              "library": bool(app.slides), "types": an.SLIDE_TYPES + an.FIELD_TYPES, "machine": platform.node(),
+                              "signin": self.creds is not None, "user": self.who()})
         if p[1:] == ["library"]:
             return self.send(app.library())
         if p[1:] == ["cases"]:
@@ -372,6 +468,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def change(self, p, q):
         app, st = self.app, self.app.store
+        if p == ["api", "login"] and self.command == "POST":
+            if self.creds is None:
+                raise Refused(404, "This app has no sign-in.")
+            return self.sign_in()
+        if p == ["api", "logout"] and self.command == "POST":
+            self.body()                        # read it, or it is left on a kept-alive socket
+            return self.send({"ok": True}, cookie=self.cookie(None))
         who = unquote(self.headers.get("X-Reviewer", ""))[:80]
         if p == ["api", "upload"] and self.command == "POST":
             return self.upload(q.get("name", ""), who)
@@ -486,24 +589,46 @@ class Handler(BaseHTTPRequestHandler):
         self.send(public(c), code=201)
 
 
-def make_server(app: App, port: int) -> ThreadingHTTPServer:
-    H = type("BoundHandler", (Handler,), {"app": app})
-    s = ThreadingHTTPServer(("127.0.0.1", port), H)
+def make_server(app: App, port: int, host: str = "127.0.0.1", creds: dict | None = None,
+                hosts: tuple = LOCAL_HOSTS, proxied: bool = False) -> ThreadingHTTPServer:
+    H = type("BoundHandler", (Handler,), {"app": app, "creds": creds, "hosts": hosts, "proxied": proxied})
+    s = ThreadingHTTPServer((host, port), H)
     s.daemon_threads = True
     return s
 
 
 def main(argv=None) -> int:
     import argparse
-    p = argparse.ArgumentParser(description="Steatosis web app, on this computer only.")
+    p = argparse.ArgumentParser(description="The steatosis web app.")
     p.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8080)))
     p.add_argument("--data", default=str(REPO / "outputs" / "webapp"), help="where uploads and results are kept")
     p.add_argument("--slides", help="a folder of slides that can be analysed without uploading them")
     p.add_argument("--model", help="weights file, instead of the one models.json picks")
+    p.add_argument("--host", default="127.0.0.1", help="address to listen on; leave it as it is and put a proxy in front")
+    p.add_argument("--allow-host", action="append", default=[], metavar="NAME",
+                   help="a host name the app answers to, as well as localhost; repeat for more")
+    p.add_argument("--auth", metavar="FILE", help="sign-in file; everyone has to sign in when this is given")
+    p.add_argument("--behind-proxy", action="store_true",
+                   help="trust X-Forwarded-For and X-Forwarded-Proto from the proxy in front")
     a = p.parse_args(argv)
+
+    creds = auth.load(a.auth) if a.auth else None
+    if creds is not None and not creds["users"]:
+        print(f"{a.auth} has no users yet. Set one with:\n"
+              f"  python -m mashpath.webapp.auth {a.auth} mashai", flush=True)
+        return 2
+    hosts = tuple(LOCAL_HOSTS) + tuple(a.allow_host)
+    reachable = a.host not in LOCAL_HOSTS or len(hosts) > len(LOCAL_HOSTS)
+    if reachable and creds is None:
+        print("Refusing to start: this app holds slides and signed reports, and anyone who can\n"
+              "reach it could read them. Give --auth FILE to ask people to sign in first.", flush=True)
+        return 2
+
     app = App(a.data, a.slides, a.model)
-    s = make_server(app, a.port)
-    print(f"Steatosis app: http://127.0.0.1:{a.port}\n  model: {app.model['name']}\n  data:  {app.data}", flush=True)
+    s = make_server(app, a.port, a.host, creds, hosts, a.behind_proxy)
+    where = f"http://{a.host}:{a.port}" + (f"  (also answers to {', '.join(a.allow_host)})" if a.allow_host else "")
+    print(f"Steatosis app: {where}\n  sign-in: {'on, ' + str(len(creds['users'])) + ' user(s)' if creds else 'off (this computer only)'}"
+          f"\n  model: {app.model['name']}\n  data:  {app.data}", flush=True)
     try:
         s.serve_forever()
     except KeyboardInterrupt:

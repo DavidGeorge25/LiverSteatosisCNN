@@ -1,0 +1,138 @@
+# Putting the app on mashai.org
+
+The app was written to run on one laptop, where whoever is at the keyboard is
+the owner and no sign-in is needed. A server anyone can reach is not that, so
+two things changed:
+
+- `--auth FILE` turns on a sign-in. Without it the server refuses to start on
+  anything but 127.0.0.1, so it cannot be put on the open internet by accident.
+- `--allow-host NAME` adds the host name it answers to. Anything else gets a 403.
+
+It still listens on 127.0.0.1. Caddy sits in front, holds the certificate, and
+passes requests through. Nothing else is open.
+
+## Before anything else: change both passwords
+
+The server password and the Namecheap password came by email in plain text and
+have been read by at least four people. Change both, and keep the new ones in a
+password manager rather than a message:
+
+- Namecheap: sign in, Profile → Security, change the password and switch on
+  two-factor. The domain is the one thing that cannot be rebuilt from a backup.
+  The confirmation address on the account is the lab gmail, so whoever reads
+  that mailbox can reset it; that is worth knowing.
+- The server: `passwd` over SSH, then turn off password logins entirely once a
+  key works (`PasswordAuthentication no` in `/etc/ssh/sshd_config`).
+
+The password the server shipped with is six digits. A scanner would find it
+within hours of the host being reachable, so change it before the DNS points
+anywhere.
+
+## DNS
+
+At Namecheap, Domain List → mashai.org → Advanced DNS. Five A records, all
+pointing at the server:
+
+| Host | Type | Value |
+|---|---|---|
+| `@` | A | the server's address |
+| `www` | A | the server's address |
+| `steatosis` | A | the server's address |
+| `inflammation` | A | the server's address |
+| `ballooning` | A | the server's address |
+
+**This repository is public.** The address, the user names and the passwords
+are in Dr. Wang's email of 14 December 2026 and in the lab's password manager.
+Do not put them in a file here, and do not paste them into an issue.
+
+A subdomain each, rather than `mashai.org/steatosis`. The app serves its own
+pages from `/`, so a path prefix would need every URL inside it rewritten; a
+subdomain needs nothing. `mashai.org` itself is a plain page listing the three.
+
+Give it an hour before expecting the certificates to work.
+
+## Folder layout on the server
+
+```
+/srv/mashai/
+├── landing/                 the page at mashai.org
+├── steatosis/
+│   ├── Liver/               this repository
+│   ├── venv/
+│   ├── models/              weights, copied from Fir
+│   ├── data/                uploads, results, the database
+│   └── auth.json            who may sign in
+├── inflammation/            same shape, when there is a model for it
+└── ballooning/
+```
+
+## Setting it up
+
+Run these on the server as a user with sudo. One app first; the other two are
+the same with different ports.
+
+```
+sudo adduser --system --group --home /srv/mashai mashai
+sudo apt update && sudo apt install -y python3-venv python3-dev build-essential \
+    libopenslide0 libgl1 libglib2.0-0 caddy
+sudo -u mashai mkdir -p /srv/mashai/steatosis/data
+cd /srv/mashai/steatosis
+sudo -u mashai git clone https://github.com/DavidGeorge25/LiverSteatosisCNN.git Liver
+sudo -u mashai python3 -m venv venv
+sudo -u mashai venv/bin/pip install -r Liver/requirements.txt
+```
+
+`libopenslide0` is the native library behind `openslide-python`; without it the
+import fails at startup. TensorFlow pulls in about 600 MB, so watch the disk —
+there are 40 GB in total and slides are large.
+
+Copy the weights and the model list across (from a machine that has them):
+
+```
+rsync -av models/steatosis_final/ mashai@SERVER:/srv/mashai/steatosis/models/steatosis_final/
+```
+
+Set the sign-in password. It is never stored, only a scrypt hash of it:
+
+```
+sudo -u mashai venv/bin/python -m mashpath.webapp.auth \
+    /srv/mashai/steatosis/auth.json mashai
+```
+
+Then the service and the proxy:
+
+```
+sudo cp Liver/deploy/mashai-steatosis.service /etc/systemd/system/
+sudo cp Liver/deploy/Caddyfile /etc/caddy/Caddyfile
+sudo cp -r Liver/deploy/landing /srv/mashai/landing
+sudo systemctl daemon-reload
+sudo systemctl enable --now mashai-steatosis
+sudo systemctl reload caddy
+```
+
+Check it:
+
+```
+curl -s https://steatosis.mashai.org/api/session       # {"signin": true, "user": null}
+journalctl -u mashai-steatosis -f
+```
+
+## What to expect once it is up
+
+- **A slide takes much longer than on a laptop.** There is no GPU on this box,
+  and inference runs field by field. Time one real slide before telling anyone
+  the app is ready; if it is bad, the answer is a queue people come back to
+  rather than a faster server.
+- **Uploads are large.** Caddy is set to accept 8 GB and to wait 30 minutes.
+- **One password for everybody** is what this is. It says who signed in, not
+  who did what — the reviewer name on a report is still typed by hand. If the
+  lab needs real per-person accounts, that is a different piece of work.
+- **Back up `data/`.** It holds the database, the uploads and every signed
+  report. Nothing else on the box matters; all of it can be rebuilt.
+
+## What is deliberately not here
+
+No patient data, and no claim of clinical use. The pages say research use only
+in both places a reader will look. If human slides ever go on this server, the
+sign-in above is not enough on its own and it needs a conversation with whoever
+handles research data at McMaster first.

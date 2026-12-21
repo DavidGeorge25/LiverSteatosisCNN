@@ -40,6 +40,7 @@ async function api(path, method = 'GET', body) {
   try {
     r = await fetch('/api/' + path, {method, headers: {'X-MASHPath': '1', 'X-Reviewer': encodeURIComponent(me.name)}, body: method === 'GET' ? undefined : JSON.stringify(body || {})});
   } catch { throw new Error('The app\'s server is not answering. Check that it is still running.'); }
+  if (r.status === 401) { location.reload(); throw new Error('Your session has ended. Please sign in again.'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || 'The request failed.');
   return j;
@@ -69,7 +70,11 @@ async function status() {
     h('nav', {'aria-label': 'Main'}, [['/', 'Slides'], ['/about', 'Method and limits']].map(([u, t]) => link(u, {'aria-current': (u === '/' ? !location.pathname.startsWith('/about') : location.pathname === u) ? 'page' : null}, t))),
     h('div', {cls: 'grow'}), h('div', {cls: 'ruo'}, 'Research use only'),
     h('div', {cls: 'state ' + (st === 'ready' ? 'ready' : st === 'loading' ? '' : 'failed'), title: STATUS ? STATUS.model.name : ''},
-      h('span', null, {ready: 'Model ready', loading: 'Loading model', failed: 'Model failed to load', offline: 'Server not answering'}[st])));
+      h('span', null, {ready: 'Model ready', loading: 'Loading model', failed: 'Model failed to load', offline: 'Server not answering'}[st])),
+    ...(STATUS && STATUS.signin ? [
+      h('span', {cls: 'muted small', style: 'margin-left:14px'}, STATUS.user || ''),
+      h('button', {cls: 'btn small quiet', style: 'margin-left:8px',
+        onclick: attempt(async () => { await api('logout', 'POST'); location.replace('/'); })}, 'Sign out')] : []));
 }
 
 /* ---------- adding slides ---------- */
