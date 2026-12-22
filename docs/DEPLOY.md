@@ -68,6 +68,23 @@ Give it an hour before expecting the certificates to work.
 
 ## Setting it up
 
+`deploy/bootstrap.sh` does all of this in one go and can be run twice without
+harm. As root on the server:
+
+```
+curl -fsSL https://raw.githubusercontent.com/DavidGeorge25/LiverSteatosisCNN/ballooning-study-9-batches/deploy/bootstrap.sh -o bootstrap.sh
+less bootstrap.sh          # read it before running it
+bash bootstrap.sh steatosis.mashai.org
+```
+
+It stops with instructions if the model weights are not there yet — they are
+89 MB, they are not in git, and the app will not start without them. It also
+makes a random 20-character password for the app and writes it to
+`/root/mashai-first-password.txt`, readable only by root.
+
+The rest of this section is what the script does, for when something goes wrong.
+
+
 Run these on the server as a user with sudo. One app first; the other two are
 the same with different ports.
 
