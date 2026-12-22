@@ -8,8 +8,20 @@ two things changed:
   anything but 127.0.0.1, so it cannot be put on the open internet by accident.
 - `--allow-host NAME` adds the host name it answers to. Anything else gets a 403.
 
-It still listens on 127.0.0.1. Caddy sits in front, holds the certificate, and
-passes requests through. Nothing else is open.
+It still listens on 127.0.0.1. A reverse proxy sits in front, holds the
+certificate, and passes requests through. Nothing else is open.
+
+**Check what is already on the server before installing anything.** A shared box
+may already run a web server with its own certificates and live sites, and Caddy
+would fight it for ports 80 and 443. Where something already holds those ports,
+add a site to it instead — `deploy/nginx-steatosis.conf` is that site for nginx.
+`deploy/Caddyfile` is for a server of our own. `bootstrap.sh` works out which
+case it is and leaves a running web server alone.
+
+```
+ss -lntp | grep -E ':(80|443) '      # who holds the ports
+ls /etc/nginx/sites-enabled/         # what is already served
+```
 
 ## Before anything else: change both passwords
 

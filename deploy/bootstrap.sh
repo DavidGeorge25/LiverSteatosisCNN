@@ -25,7 +25,14 @@ apt-get update -qq
 apt-get install -y -qq git python3-venv python3-dev build-essential \
     libopenslide0 libgl1 libglib2.0-0 curl ca-certificates
 
-if ! command -v caddy >/dev/null; then
+# The proxy. If something already holds 80/443, that box is serving somebody
+# else's live site: leave it alone and join it instead of installing Caddy.
+PROXY=caddy
+if ss -lnt 2>/dev/null | grep -qE ':(80|443) ' && ! command -v caddy >/dev/null; then
+  PROXY=existing
+  say "a web server already holds 80/443 -- not installing caddy"
+  ss -lntp 2>/dev/null | grep -E ':(80|443) ' | sed 's/^/    /'
+elif ! command -v caddy >/dev/null; then
   say "caddy"
   apt-get install -y -qq debian-keyring debian-archive-keyring apt-transport-https
   curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key \
@@ -87,9 +94,11 @@ sed "s/steatosis\.mashai\.org/$HOSTNAME/" "$APP/Liver/deploy/mashai-steatosis.se
 systemctl daemon-reload
 systemctl enable --now mashai-steatosis
 
-say "landing page"
-cp -r "$APP/Liver/deploy/landing/." "$ROOT/landing/"
-chown -R mashai:mashai "$ROOT/landing"
+if [ "$PROXY" = caddy ]; then
+  say "landing page"
+  cp -r "$APP/Liver/deploy/landing/." "$ROOT/landing/"
+  chown -R mashai:mashai "$ROOT/landing"
+fi
 
 say "waiting for the app"
 for i in $(seq 1 60); do
@@ -106,9 +115,13 @@ The app is running on 127.0.0.1:8081 and nothing is open to the internet yet.
 
 Still to do, in this order:
   1. Point the DNS A records at this server.
-  2. Once they resolve, install the proxy:
-       cp /srv/mashai/steatosis/Liver/deploy/Caddyfile /etc/caddy/Caddyfile
-       # put the lab address in place of ADMIN_EMAIL
-       systemctl reload caddy
+  2. Once they resolve, put the proxy in front. On a box that already runs
+     nginx, add a site rather than installing anything:
+       ln -s /srv/mashai/steatosis/Liver/deploy/nginx-steatosis.conf \
+             /etc/nginx/sites-available/steatosis
+       ln -s /etc/nginx/sites-available/steatosis /etc/nginx/sites-enabled/
+       nginx -t && systemctl reload nginx
+       certbot --nginx -d steatosis.mashai.org
+     On an empty box, use deploy/Caddyfile instead.
 Nothing else. The weights are already in place or this script would have stopped.
 NEXT
