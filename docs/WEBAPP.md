@@ -20,7 +20,7 @@ Open http://127.0.0.1:8080. Options:
 | `--allow-host NAME` | a host name to answer to, as well as localhost; repeat for more |
 | `--behind-proxy` | trust `X-Forwarded-For` and `X-Forwarded-Proto` from the proxy in front |
 
-A whole slide takes about 0.25 s per field on an M4 laptop: 1,485 fields in under 7 minutes.
+A whole slide takes about 0.25 s per field on an M4 laptop: 1,485 fields in under 7 minutes. On the lab server, which has no GPU, it is 1.16 s per field, so the same slide takes about half an hour. The numbers are the same to six decimal places on both: measured on 12 real H&E fields on 23 December 2026, identical steatosis area, droplet count and tissue area. The analysis runs in a queue, not during the request, so the browser is not waiting on it.
 
 On a laptop there is no sign-in: the server answers only on 127.0.0.1, so whoever is at the keyboard is already the owner. Give it `--auth FILE` and it asks for a user name and password instead, and it refuses to start on a reachable address without one. Set a password with:
 

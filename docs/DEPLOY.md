@@ -154,10 +154,12 @@ journalctl -u mashai-steatosis -f
 
 ## What to expect once it is up
 
-- **A slide takes much longer than on a laptop.** There is no GPU on this box,
-  and inference runs field by field. Time one real slide before telling anyone
-  the app is ready; if it is bad, the answer is a queue people come back to
-  rather than a faster server.
+- **A slide takes about five times longer than on a laptop.** Measured on the
+  lab server: 1.16 s a field against 0.25 s on an M4, so a 1,485-field slide is
+  about half an hour rather than seven minutes. The measurements themselves are
+  identical to six decimal places. Analysis runs in a queue and not during the
+  request, so nothing is waiting on an HTTP connection; the proxy timeouts are
+  for the upload of a large slide.
 - **Uploads are large.** Caddy is set to accept 8 GB and to wait 30 minutes.
 - **One password for everybody** is what this is. It says who signed in, not
   who did what — the reviewer name on a report is still typed by hand. If the
