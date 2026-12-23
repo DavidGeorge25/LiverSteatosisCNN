@@ -23,6 +23,12 @@ ss -lntp | grep -E ':(80|443) '      # who holds the ports
 ls /etc/nginx/sites-enabled/         # what is already served
 ```
 
+Give every name that resolves to the server a block of its own, even the ones
+with nothing behind them yet. A name with no block falls through to whatever
+nginx treats as the default site, which on a shared box is somebody else's
+app. `deploy/nginx-mashai.conf` keeps the domain and the two apps that do not
+exist yet on our own landing page.
+
 ## Before anything else: change both passwords
 
 The server password and the Namecheap password came by email in plain text and
