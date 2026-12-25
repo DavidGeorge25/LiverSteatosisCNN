@@ -154,10 +154,11 @@ journalctl -u mashai-steatosis -f
 
 ## What to expect once it is up
 
-- **A slide takes about five times longer than on a laptop.** Measured on the
-  lab server: 1.16 s a field against 0.25 s on an M4, so a 1,485-field slide is
-  about half an hour rather than seven minutes. The measurements themselves are
-  identical to six decimal places. Analysis runs in a queue and not during the
+- **A slide takes about ten minutes.** Measured on the lab server: 144 fields
+  in 61 seconds, 0.42 s a field, so a 1,485-field slide is around ten minutes.
+  Fields sent one at a time look worse, 1.16 s against 0.25 s on an M4, because
+  each pays the start-up cost alone. The measurements themselves are identical
+  to six decimal places. Analysis runs in a queue and not during the
   request, so nothing is waiting on an HTTP connection; the proxy timeouts are
   for the upload of a large slide.
 - **Uploads are large.** Caddy is set to accept 8 GB and to wait 30 minutes.
