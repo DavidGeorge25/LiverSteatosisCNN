@@ -60,7 +60,13 @@ dialog { border: 0; border-radius: 10px; padding: 0; width: min(560px, calc(100v
 
 .case { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 388px; }
 .head { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 9px 16px 9px 10px; background: var(--card); border-bottom: 1px solid var(--line); } .head h1 { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .head .who { min-width: 0; } 
-.stage { position: relative; background: #e6eaee; min-height: 0; overflow: hidden; } .stage > .osd { position: absolute; inset: 0; } .stage > svg.draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .stage.tool > svg.draw { pointer-events: all; cursor: crosshair; touch-action: none; }
+.stage { position: relative; background: #e6eaee; min-height: 0; overflow: hidden; } .stage > .osd { position: absolute; inset: 0; }
+.stage > .osd.right { display: none; }
+.stage.split > .osd.left { right: 50%; }
+.stage.split > .osd.right { display: block; left: 50%; box-shadow: -1px 0 0 rgba(0,0,0,.18); }
+.stage.split > svg.draw { width: 50%; }
+.cap { display: none; } .stage.split > .cap { display: block; position: absolute; bottom: 14px; z-index: 2; transform: translateX(-50%); background: rgba(255,255,255,.94); border-radius: 4px; padding: 4px 9px; font-size: 12.5px; pointer-events: none; }
+.stage.split > .cap.one { left: 25%; } .stage.split > .cap.two { left: 75%; } .stage > svg.draw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .stage.tool > svg.draw { pointer-events: all; cursor: crosshair; touch-action: none; }
 .tools { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; z-index: 2; max-width: calc(100% - 24px); }
 .grp { display: flex; align-items: center; background: rgba(255,255,255,.97); border: 1px solid var(--line2); border-radius: var(--r); box-shadow: 0 1px 4px rgba(20,35,50,.12); overflow: hidden; } .grp button { height: 32px; min-width: 32px; padding: 0 9px; border: 0; border-right: 1px solid var(--line); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; } .grp button:last-child { border-right: 0; } .grp button:hover { background: #eef2f5; } .grp button[aria-pressed=true] { background: var(--blue); color: #fff; } .grp button:focus-visible { outline-offset: -3px; } .grp button[aria-pressed=true]:focus-visible { outline-color: #fff; }
 .grp label { display: flex; align-items: center; gap: 7px; padding: 0 10px; height: 32px; font-size: 13px; color: var(--ink2); } .grp input[type=range] { width: 84px; accent-color: var(--blue); }

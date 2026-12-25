@@ -199,32 +199,69 @@ const checkRow = k => h('div', {cls: 'check' + (k.ok ? '' : ' no')}, icon(k.ok ?
 /* ---------- one slide ---------- */
 async function casePage(id, me_) {
   let c = await api('cases/' + id), tab = 'Results', viewer = null, layers = {}, mode = 'outline', alpha = 1, tool = null, path = null, map = null, order = 'high', stamp = '';
+  let split = false, viewer2 = null, layers2 = {}, syncing = false;
   if (me_ !== route) return;
   const head = h('div', {cls: 'head'}), stage = h('div', {cls: 'stage'}), side = h('aside', {cls: 'side', 'aria-label': 'Results'});
   $('#main').replaceChildren(h('div', {cls: 'case'}, head, stage, side));
-  const osd = h('div', {cls: 'osd'}), draw = s('svg', {cls: 'draw'}), scale = h('div', {cls: 'scale num', hidden: true}), mag = h('div', {cls: 'mag num', hidden: true}), tools = h('div', {cls: 'tools'}), mid = h('div', {cls: 'center', hidden: true}), hint = h('div', {cls: 'hint', hidden: true});
-  stage.append(osd, draw, tools, scale, mag, mid, hint);
+  const osd = h('div', {cls: 'osd left'}), osd2 = h('div', {cls: 'osd right'}), draw = s('svg', {cls: 'draw'}), scale = h('div', {cls: 'scale num', hidden: true}), mag = h('div', {cls: 'mag num', hidden: true}), tools = h('div', {cls: 'tools'}), mid = h('div', {cls: 'center', hidden: true}), hint = h('div', {cls: 'hint', hidden: true});
+  const cap1 = h('div', {cls: 'cap one'}, 'Original'), cap2 = h('div', {cls: 'cap two'}, 'What the model found');
+  stage.append(osd, osd2, draw, tools, scale, mag, cap1, cap2, mid, hint);
   const img = () => viewer.world.getItemAt(0), ready = () => viewer && img();
-  leave.push(() => { viewer?.destroy(); viewer = null; });
+  leave.push(() => { viewer?.destroy(); viewer2?.destroy(); viewer = viewer2 = null; });
 
   const load = async () => { c = await api('cases/' + id); paint(); };
   const act = (path_, method, body, then) => attempt(async () => { await api(`cases/${id}${path_}`, method, body); if (then) then(); else await load(); })();
   function jump(x, y, w, hh = w) { if (ready()) viewer.viewport.fitBoundsWithConstraints(img().imageToViewportRectangle(new OpenSeadragon.Rect(x - w * .15, y - hh * .15, w * 1.3, hh * 1.3))); }
 
+  function setSplit(on) {
+    split = on;
+    if (on && mode === 'off') mode = 'outline';
+    stage.classList.toggle('split', on);
+    if (on && !viewer2 && ready()) {
+      viewer2 = OpenSeadragon({element: osd2, tileSources: `/t/${id}/slide.dzi`, showNavigationControl: false, drawer: 'canvas',
+        maxZoomPixelRatio: 4, minZoomImageRatio: .7, visibilityRatio: .4, animationTime: .35,
+        gestureSettingsMouse: {clickToZoom: false, dblClickToZoom: true}, showNavigator: false, imageSmoothingEnabled: true});
+      viewer2.addHandler('open', () => { addOverlayTo(viewer2, layers2); follow(viewer, viewer2); });
+      viewer2.addHandler('update-viewport', () => follow(viewer2, viewer));
+    }
+    // Both panes have to redraw at their new width before they can be lined up.
+    viewer?.viewport?.resize?.(); viewer2?.viewport?.resize?.();
+    setTimeout(() => { if (viewer && viewer2) follow(viewer, viewer2); overlay(); }, 0);
+    setMode(mode);
+  }
+  function follow(from, to) {
+    if (syncing || !from || !to || !from.world.getItemAt(0) || !to.world.getItemAt(0)) return;
+    const z = from.viewport.getZoom(true), p = from.viewport.getCenter(true);
+    if (Math.abs(to.viewport.getZoom(true) - z) < 1e-9 && to.viewport.getCenter(true).distanceTo(p) < 1e-9) return;
+    syncing = true;
+    try { to.viewport.zoomTo(z, null, true); to.viewport.panTo(p, true); } finally { syncing = false; }
+  }
   function openViewer() {
     if (viewer || c.status === 'needs_scale') return;
     viewer = OpenSeadragon({element: osd, tileSources: `/t/${id}/slide.dzi`, showNavigationControl: false, drawer: 'canvas', maxZoomPixelRatio: 4, minZoomImageRatio: .7, visibilityRatio: .4, animationTime: .35, gestureSettingsMouse: {clickToZoom: false, dblClickToZoom: true}, showNavigator: c.kind === 'slide', navigatorPosition: 'TOP_RIGHT', navigatorSizeRatio: .16, navigatorAutoFade: false, imageSmoothingEnabled: true});
     viewer.addHandler('open', addLayers);
     viewer.addHandler('open-failed', () => toast('The image could not be opened. The file may have been moved.', true));
-    viewer.addHandler('update-viewport', overlay); viewer.addHandler('resize', overlay);
+    viewer.addHandler('update-viewport', () => { overlay(); follow(viewer, viewer2); }); viewer.addHandler('resize', overlay);
     viewer.addHandler('animation-finish', mapBox);
   }
   function addLayers() {
     overlay();
     if (c.status !== 'done' || layers.fill || !ready()) return;
-    for (const k of ['fill', 'outline']) { layers[k] = true; viewer.addTiledImage({tileSource: `/t/${id}/${k}.dzi?v=${encodeURIComponent(c.finished)}`, opacity: 0, success: e => { layers[k] = e.item; setMode(mode); }}); }
+    addOverlayTo(viewer, layers);
   }
-  function setMode(m) { mode = m; for (const k of ['fill', 'outline']) layers[k]?.setOpacity?.(k === m ? alpha : 0); drawTools(); }
+  function addOverlayTo(v, into) {
+    for (const k of ['fill', 'outline']) { into[k] = true; v.addTiledImage({tileSource: `/t/${id}/${k}.dzi?v=${encodeURIComponent(c.finished)}`, opacity: 0, success: e => { into[k] = e.item; setMode(mode); }}); }
+  }
+  function setMode(m) {
+    mode = m;
+    // Side by side keeps the left pane as the slide came off the scanner, so the
+    // overlay only ever goes on the right. One pane: it goes on the one there is.
+    for (const k of ['fill', 'outline']) {
+      layers[k]?.setOpacity?.(!split && k === m ? alpha : 0);
+      layers2[k]?.setOpacity?.(k === (m === 'off' ? 'outline' : m) ? alpha : 0);
+    }
+    drawTools();
+  }
   function overlay() {
     if (!ready()) return;
     const px = img().viewportToImageZoom(viewer.viewport.getZoom(true)), um = c.mpp / px, steps = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000], d = steps.filter(v => v / um < 130).pop() || 1;
@@ -264,7 +301,8 @@ async function casePage(id, me_) {
     const b = (i, t, f, on) => h('button', {type: 'button', title: t, 'aria-label': t, 'aria-pressed': on == null ? null : String(on), onclick: f}, icon(i));
     const done = c.status === 'done';
     tools.replaceChildren(...(c.status === 'needs_scale' ? [] : [h('div', {cls: 'grp'}, b('plus', 'Zoom in (+)', () => viewer.viewport.zoomBy(1.5)), b('minus', 'Zoom out (-)', () => viewer.viewport.zoomBy(1 / 1.5)), b('home', 'Whole image (0)', () => viewer.viewport.goHome()))]),
-      ...(done ? [h('div', {cls: 'grp', role: 'group', 'aria-label': 'Steatosis overlay'}, [['off', 'Off'], ['outline', 'Outline'], ['fill', 'Fill']].map(([m, t]) => h('button', {type: 'button', 'aria-pressed': String(mode === m), title: 'Steatosis overlay (O to turn off and on)', onclick: () => setMode(m)}, t)),
+      ...(done ? [h('div', {cls: 'grp'}, h('button', {type: 'button', 'aria-pressed': String(split), title: 'Show the original beside the labelled image', onclick: () => setSplit(!split)}, 'Side by side'))] : []),
+      ...(done ? [h('div', {cls: 'grp', role: 'group', 'aria-label': 'Steatosis overlay'}, (split ? [['outline', 'Outline'], ['fill', 'Fill']] : [['off', 'Off'], ['outline', 'Outline'], ['fill', 'Fill']]).map(([m, t]) => h('button', {type: 'button', 'aria-pressed': String(mode === m), title: 'Steatosis overlay (O to turn off and on)', onclick: () => setMode(m)}, t)),
         h('label', null, 'Opacity', h('input', {type: 'range', min: 10, max: 100, value: alpha * 100, 'aria-label': 'Overlay opacity', oninput: e => { alpha = e.target.value / 100; layers[mode]?.setOpacity?.(alpha); }})))] : []),
       ...(done && !c.signed ? [h('div', {cls: 'grp'}, [['measure', 'lasso', 'Measure area'], ['exclude', 'no', 'Exclude area']].map(([k, i, t]) => h('button', {type: 'button', 'aria-pressed': String(tool === k), onclick: () => setTool(k)}, icon(i), t)))] : []));
   }
