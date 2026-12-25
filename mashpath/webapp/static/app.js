@@ -298,8 +298,8 @@ async function casePage(id, me_) {
       : st === 'failed' ? [h('h2', null, 'The analysis did not finish'), h('p', {cls: 'muted'}, c.error), again] : [h('h2', null, 'Analysis stopped'), again])));
   }
   function scaleForm() {
-    const v = h('input', {type: 'number', step: 'any', min: .05, max: 4, placeholder: '0.50', 'aria-label': 'Micrometres per pixel'});
-    const f = h('form', {style: 'display:grid;gap:12px', onsubmit: e => { e.preventDefault(); act('/scale', 'POST', {mpp: parseFloat(v.value)}); }}, h('label', {cls: 'f'}, 'µm per pixel', v), h('button', {cls: 'btn main'}, 'Analyse')); return [f];
+    const v = h('input', {type: 'number', step: 'any', min: .05, max: 4, placeholder: '0.50', required: true, 'aria-label': 'Micrometres per pixel'});
+    const f = h('form', {style: 'display:grid;gap:12px', onsubmit: e => { e.preventDefault(); const m = parseFloat(v.value); if (!isFinite(m)) return v.reportValidity(); act('/scale', 'POST', {mpp: m}); }}, h('label', {cls: 'f'}, 'µm per pixel', v), h('button', {cls: 'btn main'}, 'Analyse')); return [f];
   }
 
   function results() {

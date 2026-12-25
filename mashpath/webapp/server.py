@@ -62,6 +62,18 @@ class Refused(Exception):
         self.code = code
 
 
+def number(body: dict, key: str, say: str) -> float:
+    """A number the request should hold. An empty or malformed one is the caller's
+    mistake, not ours: say what is wrong instead of failing with a 500."""
+    try:
+        v = float(body[key])
+    except (KeyError, TypeError, ValueError):
+        raise Refused(400, say) from None
+    if not np.isfinite(v):
+        raise Refused(400, say)
+    return v
+
+
 class Lockout:
     """Counts wrong passwords per address, so the sign-in page cannot be guessed at."""
 
@@ -507,7 +519,7 @@ class Handler(BaseHTTPRequestHandler):
                 names = {"name": "Name", "grp": "Group", "notes": "Notes"}
                 st.log(c, who, "Edited", "; ".join(f"{names[k]}: {c[k] or '(empty)'} → {v or '(empty)'}" for k, v in f.items()))
         elif act == "scale":
-            mpp = float(b["mpp"])
+            mpp = number(b, "mpp", "Enter the scale in µm per pixel.")
             if c["mpp_source"] == "file":
                 raise Refused(409, "The file states its own scale.")
             if not 0.05 <= mpp <= 4:
@@ -534,7 +546,10 @@ class Handler(BaseHTTPRequestHandler):
                     st.delete_region(cid, r["id"])
                     what = "Region removed"
                 else:
-                    pts = [[float(x), float(y)] for x, y in b["points"]]
+                    try:
+                        pts = [[float(x), float(y)] for x, y in b["points"]]
+                    except (KeyError, TypeError, ValueError):
+                        raise Refused(400, "That outline could not be read.") from None
                     pts = [[min(max(x, 0), c["width"]), min(max(y, 0), c["height"])] for x, y in pts]
                     if b["kind"] not in ("measure", "exclude") or not 3 <= len(pts) <= 5000 or not np.isfinite(pts).all():
                         raise ValueError
