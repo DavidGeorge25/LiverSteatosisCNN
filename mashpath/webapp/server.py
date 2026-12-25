@@ -49,6 +49,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
          ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain; charset=utf-8"}
 CSP = ("default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; "
        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
+DRAIN_LIMIT = 128 << 20     # refuse-and-explain up to here; bigger and we just close
 KEEP_FREE = 2 << 30
 COOKIE = "mashai_session"
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
@@ -358,13 +359,32 @@ class Handler(BaseHTTPRequestHandler):
             if code == 500:
                 traceback.print_exc()
             if not self.read_body and int(self.headers.get("Content-Length") or 0):
-                self.close_connection = True       # unread upload left on the socket
+                self.drain()                       # unread upload left on the socket
             try:
                 self.send({"error": text}, code=code)
             except OSError:
                 self.close_connection = True
 
     do_GET = do_HEAD = do_POST = do_PATCH = do_DELETE = handle_any
+
+    def drain(self) -> None:
+        """Throw away the body of a request we are refusing. The proxy in front
+        streams uploads rather than holding them, so it is still writing when we
+        answer: close on it and the reader is shown a bare 502 instead of the
+        reason they were refused. Past DRAIN_LIMIT that wait is worse than the
+        502, so the connection goes instead."""
+        left = int(self.headers.get("Content-Length") or 0)
+        if left > DRAIN_LIMIT:
+            self.close_connection = True
+            return
+        try:
+            while left:
+                b = self.rfile.read(min(left, 1 << 20))
+                if not b:
+                    break
+                left -= len(b)
+        except OSError:
+            self.close_connection = True
 
     def body(self) -> dict:
         n = int(self.headers.get("Content-Length") or 0)
