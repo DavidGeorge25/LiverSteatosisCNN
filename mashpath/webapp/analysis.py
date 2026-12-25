@@ -101,7 +101,11 @@ def probe(path: Path) -> dict:
             cfg.mpp_x = cfg.mpp_y = 1.0
             s, mpp = Slide(path, cfg), None
         except Exception as e:
-            raise InputError("This file is not a slide format the app can open.") from e
+            why = str(e).strip().rstrip(".")
+            raise InputError("This file could not be opened as a slide"
+                             + (f": {why}." if why else ".")
+                             + " It may be an unfinished copy, or a format this scanner"
+                               " writes that the reader on the server does not know.") from e
         w, h = s.dimensions
         flat = s.level_count == 1 and w * h <= MAX_FIELD_MP * 1e6 and ext in (".tif", ".tiff")
         s.close()
