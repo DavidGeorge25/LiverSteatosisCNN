@@ -22,6 +22,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from mashpath.config import Config  # noqa: E402
 from mashpath.viewer import precompute  # noqa: E402
 from mashpath.webapp import analysis as an  # noqa: E402
 from mashpath.webapp import auth  # noqa: E402
@@ -169,6 +170,31 @@ def test_tiff_scale_is_read_and_a_screen_dpi_is_not(tmp_path):
         tifffile.imwrite(p, picture(), photometric="rgb", resolution=(1e4 / mpp, 1e4 / mpp), resolutionunit="CENTIMETER")
         got = an.probe(p)
         assert got["kind"] == "field" and (got["mpp"] == pytest.approx(mpp, rel=1e-3) if ok else got["mpp"] is None)
+
+
+def test_every_scale_hands_the_model_the_tile_size_it_takes(tmp_path):
+    """The U-Net halves its tile four times and concatenates the halves back
+    against the way down, so it only accepts a multiple of 16. A scale just off
+    the training one -- 0.5 against 0.4953 -- is inside the band where the tile
+    is passed on unresampled, and reading 517 px there sent 129 rows up against
+    a skip of 128. The reader was told the analysis stopped unexpectedly.
+
+    The stub model in these tests eats any shape, so the size is asserted here
+    rather than left to a crash that only the real weights would produce."""
+    seen = set()
+
+    class Recorder(WhiteIsFat):
+        def predict_on_batch(self, x):
+            seen.add(x.shape[1:3])
+            return super().predict_on_batch(x)
+
+    img = tmp_path / "a.png"
+    cv2.imwrite(str(img), picture()[..., ::-1])
+    n = Config().tiling.tile_size
+    for mpp in (0.4953, 0.486, 0.49, 0.5, 0.504, 0.25, 1.2):
+        seen.clear()
+        an.analyse(img, "field", mpp, tmp_path / f"out{mpp}", "w.keras", Recorder(), None)
+        assert seen == {(n, n)}, f"{mpp} um/px fed the model {sorted(seen)}, not {n}"
 
 
 class Slow(WhiteIsFat):

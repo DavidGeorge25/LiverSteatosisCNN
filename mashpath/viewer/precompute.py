@@ -244,8 +244,14 @@ def precompute_slide(
     # being measured at whatever its native pixels happen to mean.
     ratio = mpp / TRAINING_MPP
     model_tile = cfg.tiling.tile_size
-    native_tile = int(round(model_tile * ratio))
     rescaled = abs(ratio - 1.0) > 0.02
+    # Inside the dead band the tile goes to the model exactly as it was read,
+    # so what we read has to be the size the model takes. Scaling the read by a
+    # ratio we have just decided to ignore sends the U-Net a tile that is not a
+    # multiple of its 16 px stride -- 0.5 um/px reads 517 -- and halving down
+    # and back up lands on 129 against a skip of 128, which does not
+    # concatenate. The slide fails with nothing a reader can act on.
+    native_tile = int(round(model_tile * ratio)) if rescaled else model_tile
 
     # The TILE GRID has to move with the resampling, not just the read size.
     # Enumerating on the 512 px grid while reading `native_tile` pixels would
