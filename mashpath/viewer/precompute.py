@@ -166,11 +166,16 @@ def _fold_provenance(checkpoint: str | Path) -> dict:
 def _droplets(mask: np.ndarray, um2_per_px: float) -> tuple[int, int, int, list]:
     """Connected components of one tile's mask, binned by physical area.
 
-    Per tile, so a droplet straddling a tile border is counted twice. That is
-    stated rather than corrected: the headline number is AREA, which is
-    measured in pixels and is unaffected, and correcting the count would mean
-    holding a 1.4 Gpx mask in memory to gain a figure the spec asks for only
-    "if it comes cheap".
+    Per tile, so a droplet straddling a tile border is counted twice, and
+    correcting that would mean holding a 1.4 Gpx mask in memory to gain a
+    figure the spec asks for only "if it comes cheap".
+
+    AREA is very nearly unaffected, not exactly: `apply_call` drops components
+    under `min_area` tile by tile, so a droplet split across a seam is tested
+    as two halves and can lose one or both. Measured on the six demo fields
+    (2026-12-26), the whole-field call finds 0.02 to 0.07 points more steatosis
+    area than the per-tile call on the NASH fields and nothing on the chow
+    ones -- 1 to 4 droplets a field, against a seam every 512 px.
     """
     if not mask.any():
         return 0, 0, 0, []
