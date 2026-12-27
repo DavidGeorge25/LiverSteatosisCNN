@@ -30,7 +30,7 @@ from ..core.tiling import Tile
 from ..core.tissue import TissueMask, detect_tissue
 from ..viewer.precompute import TRAINING_MPP, precompute_slide
 
-THRESHOLD, MIN_AREA = 0.5, 150          # the settings every reported number uses
+THRESHOLD, MIN_AREA = 0.5, 50           # the settings every reported number uses
 MAX_FIELD_MP = 64
 FIELD_TYPES = (".png", ".jpg", ".jpeg", ".bmp")
 SLIDE_TYPES = (".svs", ".tif", ".tiff", ".ndpi", ".scn", ".bif", ".svslide")

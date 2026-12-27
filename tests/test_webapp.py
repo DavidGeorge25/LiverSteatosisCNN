@@ -37,9 +37,9 @@ class WhiteIsFat:
 
 def picture(h=700, w=900):
     """Pink tissue with one 40 px square in the first field, one 30 px square
-    in the partial field on the right, and a 10 px speck under the size limit."""
+    in the partial field on the right, and a 6 px speck under the size limit."""
     a = np.full((h, w, 3), (200, 120, 170), np.uint8)
-    a[100:140, 100:140] = a[300:330, 700:730] = a[400:410, 100:110] = 255
+    a[100:140, 100:140] = a[300:330, 700:730] = a[400:406, 100:106] = 255
     return a
 
 
@@ -91,7 +91,7 @@ def test_counts_whole_image_and_partial_fields(app):
     c = add(app)
     v = c["summary"]
     assert c["status"] == "done"
-    assert v["fields"] == 4 and v["droplets"] == 2              # the speck is under 150 px
+    assert v["fields"] == 4 and v["droplets"] == 2              # the speck is under the size floor
     assert v["steatosis_pct"] == pytest.approx(100 * (1600 + 900) / (700 * 900), abs=1e-6)
     assert v["tissue_mm2"] == pytest.approx(700 * 900 * 0.4953 ** 2 / 1e6, abs=1e-9)
 

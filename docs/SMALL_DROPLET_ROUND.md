@@ -144,3 +144,80 @@ threshold and minimum size with the floor as a constraint; the floor is a
 constraint, not a selection criterion, so searching under it does not spend the
 held-back set. It is still a weaker claim than the blind pick was, and it is
 recorded here as such.
+
+## A correction, and a much simpler answer
+
+The pick rule above optimises recall of droplets under 7 µm. That was the wrong
+target and I set it myself. Dr Wang's five marks measure 9.2 to 12.3 µm, which
+I had measured off his own image before any of this sweeping. His complaint is
+about the 7 to 15 µm band, not the band below 7. The diagnosis found that size
+explains the misses and I then went after the smallest size there is, rather
+than the size he circled.
+
+Read at the band he actually marked, single scale, no magnification anywhere:
+
+| 1x, threshold 0.5 | 7-15 µm found | under 7 µm | false fat | pooled Dice |
+|---|---|---|---|---|
+| minimum 150 px (live) | 71.9% | 1.3% | 28.7% | .727 |
+| **minimum 50 px** | **80.7%** | 10.6% | 29.0% | .742 |
+| minimum 0 px | 81.7% | 12.6% | 29.1% | .745 |
+
+1,207 droplets in that band over the 69 work fields. Dropping the minimum
+component size from 150 px to 50 px recovers nine tenths of the gap in his band
+for three tenths of a point of false fat, and pooled Dice goes up.
+
+**It passes every gate, and they were already measured.**
+
+| | live, 150 px | 50 px | gate |
+|---|---|---|---|
+| CCl4 worst slide | 0.245% | 0.257% | 0.35% ceiling, passes |
+| worst chow slide | 0.197% | 0.330% | below every NASH slide, passes |
+| lowest NASH slide | 12.32% | 13.19% | separated |
+| held-back missed | 25.7% | 22.1% | |
+| held-back false fat | 12.5% | 13.8% | |
+| held-back pooled Dice | .804 | .819 | |
+
+The held-back line needs no new read: those numbers come from the threshold and
+minimum-size sweep already run on 2026-12-27, so the set is not spent again.
+
+Why 50 and not 0. A minimum of 0 lets a single pixel over the threshold become
+fat, and the gain over 50 px is one point in his band. 50 px is 12 µm², about
+4 µm across, which is under anything a pathologist would call a droplet and
+still a real floor against speckle.
+
+So the answer to his email is a one-line change, not a new model, and not
+magnification. Multi-scale was chasing a band he did not ask about and it fails
+the floor doing it.
+
+## Multi-scale against the one-line fix, on his band
+
+Sweeping multi-scale up to threshold 0.95 to find a point under the floor, and
+reading the same band:
+
+| setting | 7-15 µm | under 7 µm | false fat | pooled Dice |
+|---|---|---|---|---|
+| **1x, 0.5, 50 px** | **80.7%** | 10.6% | 29.0% | .742 |
+| 1x+1.25x+1.5x, 0.7, 50 px | 81.4% | 20.2% | 29.4% | .742 |
+| 1x+1.25x+1.5x, 0.8, 50 px | 77.1% | 17.4% | 28.6% | .733 |
+| 1x+1.25x+1.5x, 0.9, 50 px | 71.2% | 13.6% | 26.8% | .715 |
+
+On the band he circled, multi-scale buys seven tenths of a point over the
+one-line change, for four to five times the inference cost and a floor it does
+not clear until the threshold is so high that his band is worse than live. Its
+only real advantage is the band under 7 µm, which is not what he asked about.
+
+So multi-scale is parked. It is written up because the scale band is a real
+property of this model and worth knowing, and because the retrained arms are
+aimed at the same band from a better direction.
+
+## What shipped
+
+`MIN_AREA` 150 to 50 in the analysis settings, one line. The record panel in
+the app printed "about 7 µm across" as a constant; it now works the figure out
+from the case's own scale and the setting, so it cannot drift from the number
+it describes again. The test fixture's deliberate under-the-floor speck was
+100 px, which the new floor would have counted, so it is 36 px now and still
+tests what it says it does.
+
+Not deployed. The change is on the branch and the live site is untouched,
+because Dr Wang may have written numbers down from it.
