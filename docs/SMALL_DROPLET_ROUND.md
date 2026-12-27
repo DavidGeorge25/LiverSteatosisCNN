@@ -91,3 +91,32 @@ This is a workaround at inference, not a model that understands small droplets.
 Under 5 µm it reaches about a third of what she marks, from a twentieth. The
 training-side fix is a loss that does not weight an object by its area, and that
 is the next round.
+
+## Results as they land
+
+**Pick, made on the work fields by the rule above (27 Dec).**
+1x + 1.25x + 1.5x, threshold 0.7, no minimum component size.
+
+| work fields | live (1x, 0.5, 150 px) | pick |
+|---|---|---|
+| under-7 µm droplets found | 1.3% | 25.4% |
+| false fat | 28.7% | 29.7% |
+| pooled Dice | .727 | .746 |
+
+**Gate (c), chow against NASH on the reserved R22-354 slides: passes.**
+
+| setting | worst chow | mean chow | lowest NASH | separated |
+|---|---|---|---|---|
+| live: 1x, 0.5, 150 px | 0.197% | 0.118% | 12.32% | yes |
+| 1x, 0.5, 50 px | 0.330% | 0.155% | 13.19% | yes |
+| 1x+1.5x, 0.7, 0 px | 0.469% | 0.197% | 13.73% | yes |
+| **pick: 1x+1.25x+1.5x, 0.7, 0 px** | **0.490%** | 0.203% | 13.80% | yes |
+| 1x+1.25x+1.5x, 0.6, 0 px | 0.622% | 0.244% | 14.27% | yes |
+
+The diet comparison is never close to failing: twenty-eight fold between the
+worst chow slide and the lowest NASH one at the pick. But false fat on lean
+liver more than doubles, 0.197% to 0.490%, and that is the number gate (b) is
+about. Read against the standing 0.35% floor, chow would fail. Gate (b) is on
+CCl4, which is the cohort the floor was written for, and it is running.
+
+**Gate (b), CCl4 floor: running.**
