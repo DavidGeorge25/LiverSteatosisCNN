@@ -120,3 +120,27 @@ about. Read against the standing 0.35% floor, chow would fail. Gate (b) is on
 CCl4, which is the cohort the floor was written for, and it is running.
 
 **Gate (b), CCl4 floor: running.**
+
+**Gate (b), the CCl4 floor: FAILS.** r8 seed 0 with the CCl4 fold held out,
+5,500 tiles over 37 slides. Ship gate is worst slide at or under 0.35%.
+
+| setting | worst slide | mean | verdict |
+|---|---|---|---|
+| live: 1x, 0.5, 150 px | 0.245% | 0.106% | pass |
+| 1x, 0.5, 50 px | 0.257% | 0.114% | pass |
+| 1x+1.5x, 0.7, 0 px | 0.398% | 0.157% | fail |
+| **pick: 1x+1.25x+1.5x, 0.7, 0 px** | **0.406%** | 0.159% | **fail** |
+| 1x+1.25x+1.5x, 0.6, 0 px | 0.469% | 0.178% | fail |
+
+So the pick does not ship. The held-back fields stay unread, and the web app
+stays on the live setting. Magnification does find the small droplets, and it
+also invents fat on scarred liver, which is exactly what this gate exists to
+catch. The chow reading had already pointed the same way.
+
+Two honest readings of this. Either a stricter multi-scale point clears the
+floor and keeps enough of the gain to be worth the cost, or the union of scales
+is not the answer and the retrained model is. The first is a search over
+threshold and minimum size with the floor as a constraint; the floor is a
+constraint, not a selection criterion, so searching under it does not spend the
+held-back set. It is still a weaker claim than the blind pick was, and it is
+recorded here as such.
