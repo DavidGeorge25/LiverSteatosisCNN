@@ -35,7 +35,7 @@ MAX_FIELD_MP = 64
 FIELD_TYPES = (".png", ".jpg", ".jpeg", ".bmp")
 SLIDE_TYPES = (".svs", ".tif", ".tiff", ".ndpi", ".scn", ".bif", ".svslide")
 LOCAL_ONLY_TYPES = (".mrxs", ".vms", ".vmu")   # several files each, so no upload
-DIAM_BINS = [(0, 10, "7 to 10"), (10, 15, "10 to 15"), (15, 20, "15 to 20"), (20, 1e9, "over 20")]
+DIAM_BINS = [(0, 10, "under 10"), (10, 15, "10 to 15"), (15, 20, "15 to 20"), (20, 1e9, "over 20")]  # first label says no floor, so it holds whatever MIN_AREA is
 REFERENCE = json.loads(p.read_text()) if (p := Path(__file__).with_name("reference.json")).exists() else {}
 
 
