@@ -38,3 +38,13 @@ review_sets/study_frame.csv
 # Packaged hand-offs (viewer sites, code zips, tile JPEGs): ~320 MB, rebuilt by
 # mashpath.labelview.publish / mashpath.baselines.export_compare_site.
 share/
+
+# Rendered figure and report output: ~90 MB of PNG/PDF/PPTX rebuilt by the
+# scripts in figures/ and reports/. The scripts and the numbers they print are
+# worth tracking; the renders are not, and a stray `git add -A` once swept the
+# whole lot into a commit on a public repo.
+figures/**/out/
+reports/**/*.pptx
+reports/**/*.zip
+reports/lab_meeting_*/shots/
+reports/webapp_screenshots_*/
