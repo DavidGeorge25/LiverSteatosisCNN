@@ -330,14 +330,23 @@ async function casePage(id, me_) {
     const st = c.status; mid.hidden = st === 'done'; if (st === 'done') return;
     const stopBtn = h('button', {cls: 'btn', onclick: () => act('/cancel', 'POST')}, 'Stop');
     const again = h('button', {cls: 'btn main', onclick: () => act('/run', 'POST')}, 'Run again');
-    mid.replaceChildren(h('div', null, ...(st === 'needs_scale' ? [h('h2', null, 'What is the scale of this image?'), h('p', {cls: 'muted'}, 'The file does not say. Steatosis cannot be measured without it. Scanners usually give about 0.50 µm per pixel at 20× and 0.25 at 40×.'), ...scaleForm()]
+    mid.replaceChildren(h('div', null, ...(st === 'needs_scale' ? [h('h2', null, 'What is the scale of this image?'), h('p', {cls: 'muted'}, 'The file does not say. Pick the objective you scanned with, or type the scale if you know it.'), ...scaleForm()]
       : st === 'running' ? [h('h2', null, 'Analysing'), h('div', {cls: 'prog'}, h('i', {style: `width:${c.total ? 100 * c.done / c.total : 2}%`})), h('p', {cls: 'muted num'}, c.total ? `${fmt(c.done, 0)} of ${fmt(c.total, 0)} fields` : 'Finding tissue'), stopBtn]
       : st === 'queued' ? [h('h2', null, STATUS?.state === 'loading' ? 'Waiting for the model to load' : 'Waiting for the slides ahead of it'), stopBtn]
       : st === 'failed' ? [h('h2', null, 'The analysis did not finish'), h('p', {cls: 'muted'}, c.error), again] : [h('h2', null, 'Analysis stopped'), again])));
   }
+  const OBJECTIVES = [['40\u00d7', .25], ['20\u00d7', .50], ['10\u00d7', 1.00]];
   function scaleForm() {
-    const v = h('input', {type: 'number', step: 'any', min: .05, max: 4, placeholder: '0.50', required: true, 'aria-label': 'Micrometres per pixel'});
-    const f = h('form', {style: 'display:grid;gap:12px', onsubmit: e => { e.preventDefault(); const m = parseFloat(v.value); if (!isFinite(m)) return v.reportValidity(); act('/scale', 'POST', {mpp: m}); }}, h('label', {cls: 'f'}, 'µm per pixel', v), h('button', {cls: 'btn main'}, 'Analyse')); return [f];
+    const v = h('input', {type: 'number', step: 'any', min: .05, max: 4, value: '0.50', required: true, 'aria-label': 'Micrometres per pixel'});
+    const pick = h('div', {cls: 'grp'});
+    const set = m => { v.value = String(m); [...pick.children].forEach(b => b.classList.toggle('on', parseFloat(b.dataset.mpp) === m)); };
+    OBJECTIVES.forEach(([name, m]) => pick.append(h('button', {type: 'button', 'data-mpp': String(m), onclick: () => set(m)}, name)));
+    set(.50);
+    const f = h('form', {style: 'display:grid;gap:12px', onsubmit: e => { e.preventDefault(); const m = parseFloat(v.value); if (!isFinite(m)) return v.reportValidity(); act('/scale', 'POST', {mpp: m}); }},
+      h('label', {cls: 'f'}, 'Objective used', pick),
+      h('label', {cls: 'f'}, 'µm per pixel', v),
+      h('button', {cls: 'btn main'}, 'Analyse'));
+    return [f];
   }
 
   function results() {

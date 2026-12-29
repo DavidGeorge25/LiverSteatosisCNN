@@ -28,6 +28,7 @@ from ..config import Config
 from ..core.slide import MissingScaleError, Slide
 from ..core.tiling import Tile
 from ..core.tissue import TissueMask, detect_tissue
+from . import scalecheck
 from ..viewer.precompute import TRAINING_MPP, precompute_slide
 
 THRESHOLD, MIN_AREA = 0.5, 50           # the settings every reported number uses
@@ -146,6 +147,10 @@ def analyse(path: Path, kind: str, mpp: float, out: Path, checkpoint: str, model
     out = Path(out)
     sl = open_image(path, kind, mpp)
     try:
+        try:
+            scale_note = scalecheck.check(sl, mpp)
+        except Exception:
+            scale_note = None
         if kind == "field":
             w, h = sl.dimensions
             tissue = TissueMask(np.ones((h, w), bool), 0, 1.0, sl.mpp_x ** 2, 0.0)
@@ -169,6 +174,11 @@ def analyse(path: Path, kind: str, mpp: float, out: Path, checkpoint: str, model
                                                   interpolation=cv2.INTER_AREA))
                            for x, y in zip(pick.tile_x, pick.tile_y)]).median().to_dict()
         (out / "stain.json").write_text(json.dumps(st))
+        if scale_note is not None:
+            mp = out / "meta.json"
+            m = json.loads(mp.read_text())
+            m["scale_check"] = scale_note
+            mp.write_text(json.dumps(m, indent=2, default=float))
     finally:
         sl.close()
 
@@ -283,6 +293,8 @@ def checks(out: Path, kind: str, summary: dict) -> list[dict]:
         add("Scale", False, f"{mpp:.3f} µm per pixel is too coarse to show small droplets. Scan at 20× or higher.")
     else:
         add("Scale", False, f"{mpp:.3f} µm per pixel, resampled to {TRAINING_MPP}. The model has not been tested on other scanners.")
+    # The nucleus-size estimate is recorded in meta.json but deliberately not
+    # shown yet: see mashpath/webapp/scalecheck.py for what it still needs.
     if ref:
         off = [n for k, n in (("L", "brightness"), ("a", "red"), ("b", "blue")) if not ref[k][0] <= st[k] <= ref[k][2]]
         add("Stain", not off, "Colour is within the range of the training slides." if not off else
